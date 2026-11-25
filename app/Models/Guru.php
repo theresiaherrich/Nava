@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Profil guru. Tabel: guru. PK: id_guru.
- * Guru BK tidak lagi punya tabel guru_bk — info BK ada di penugasan_bk.
- */
 class Guru extends Model
 {
     protected $table = 'guru';
@@ -19,33 +17,32 @@ class Guru extends Model
     protected $fillable = [
         'id_user',
         'nip',
-        'nama',
-        'email',
-        'no_telepon',
         'status_kepegawaian',
+        'nama',
         'agama',
         'jenis_kelamin',
         'alamat',
+        'email',
+        'no_telepon',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
-    /**
-     * Semua penugasan BK guru ini (berbeda semester / tingkat).
-     */
-    public function penugasanBk()
+    public function waliKelas(): HasMany
+    {
+        return $this->hasMany(WaliKelas::class, 'id_guru', 'id_guru');
+    }
+
+    public function penugasanBk(): HasMany
     {
         return $this->hasMany(PenugasanBk::class, 'id_guru', 'id_guru');
     }
 
-    /**
-     * Penugasan BK aktif pada semester tertentu.
-     */
     public function penugasanBkAktif(int $idSemester)
     {
-        return $this->penugasanBk()->where('id_semester', $idSemester)->get();
+        return $this->penugasanBk()->where('id_semester',$idSemester)->get();
     }
 }

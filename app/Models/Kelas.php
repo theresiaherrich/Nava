@@ -3,10 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Master kelas. Tabel: kelas. PK: id_kelas.
- */
 class Kelas extends Model
 {
     protected $table = 'kelas';
@@ -15,20 +14,30 @@ class Kelas extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['nama', 'tingkat', 'fase', 'id_tahun_ajaran'];
+    protected $fillable = [
+        'nama',
+        'tingkat',
+        'fase',
+        'id_tahun_ajaran',
+    ];
 
     public function getNamaKelasAttribute()
     {
         return $this->nama;
     }
 
-    public function tahunAjaran()
+    public function riwayatKelas(): HasMany
+    {
+        return $this->hasMany(RiwayatKelas::class, 'id_kelas', 'id_kelas');
+    }
+
+    public function tahunAjaran(): BelongsTo
     {
         return $this->belongsTo(TahunAjaran::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
     }
 
-    public function riwayatKelas()
+    public function waliKelas(): HasMany
     {
-        return $this->hasMany(RiwayatKelas::class, 'id_kelas', 'id_kelas');
+        return $this->hasMany(WaliKelas::class, 'id_kelas', 'id_kelas');
     }
 }

@@ -3,20 +3,20 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Master tahun ajaran. Tabel: tahun_ajaran. PK: id_tahun_ajaran.
- */
 class TahunAjaran extends Model
 {
     protected $table = 'tahun_ajaran';
 
     protected $primaryKey = 'id_tahun_ajaran';
 
-    // timestamps: ada created_at/updated_at
     public $timestamps = true;
 
-    protected $fillable = ['nama', 'aktif'];
+    protected $fillable = [
+        'nama',
+        'aktif',
+    ];
 
     protected $casts = [
         'aktif' => 'boolean',
@@ -27,14 +27,14 @@ class TahunAjaran extends Model
         return $this->nama;
     }
 
-    public function semester()
-    {
-        return $this->hasMany(Semester::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
-    }
-
-    public function kelas()
+    public function kelas(): HasMany
     {
         return $this->hasMany(Kelas::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
+    }
+
+    public function semester(): HasMany
+    {
+        return $this->hasMany(Semester::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
     }
 
     public static function aktif()

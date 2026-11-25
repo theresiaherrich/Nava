@@ -1,6 +1,6 @@
 @props([
     'menu' => null,
-    'academicYear' => '2025/2026 · Ganjil',
+    'academicYear' => '2026/2027 • Ganjil',
     'role' => null,
     'context' => null,
 ])
@@ -14,29 +14,40 @@
     $tingkat = strtoupper($context['grade'] ?? (auth()->user()?->siswa?->kelas?->tingkat ?? 'X'));
 
     // Tahun ajaran
-    $academicYear = $academicYear ?? ($context['academicYear'] ?? '2025/2026 · Ganjil');
+    $academicYear = $academicYear ?? ($context['academicYear'] ?? '2026/2027 • Ganjil');
 
     // ==============================================================
-    // A1 - PRESENSI MENU ITEMS
+    // A1 - PRESENSI MENU ITEMS (Gabungan dev & fitur presensi)
     // ==============================================================
     $presensiMenus = [
         'siswa' => [
+            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.siswa', 'pattern' => 'presensi.siswa'],
             ['label' => 'Presensi QR Code', 'icon' => 'qr', 'route' => 'presensi.qr-code', 'pattern' => 'presensi.qr-code*'],
             ['label' => 'Presensi Manual', 'icon' => 'map-pin', 'route' => 'presensi.manual', 'pattern' => 'presensi.manual*'],
             ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
         ],
+        'admin' => [
+            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.admin.riwayat', 'pattern' => 'presensi.admin.riwayat'],
+            ['label' => 'Admin Presensi', 'icon' => 'scan', 'route' => 'presensi.admin', 'pattern' => 'presensi.admin'],
+            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
+            ['label' => 'Edit Presensi', 'icon' => 'pencil', 'route' => 'presensi.edit', 'pattern' => 'presensi.edit*'],
+            ['label' => 'Scan Presensi', 'icon' => 'scan', 'route' => 'presensi.scan', 'pattern' => 'presensi.scan*'],
+        ],
+        'budaya_positif' => [
+            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.budaya-positif', 'pattern' => 'presensi.budaya-positif'],
+            ['label' => 'Admin Presensi', 'icon' => 'scan', 'route' => 'presensi.budaya-positif.admin-presensi', 'pattern' => 'presensi.budaya-positif.admin-presensi'],
+            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
+            ['label' => 'Scan Presensi', 'icon' => 'scan', 'route' => 'presensi.scan', 'pattern' => 'presensi.scan*'],
+        ],
+        'guru' => [
+            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.guru', 'pattern' => 'presensi.guru'],
+        ],
+        'kurikulum' => [
+            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.kurikulum', 'pattern' => 'presensi.kurikulum'],
+        ],
         'wali_kelas' => [
             ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
             ['label' => 'Edit Presensi', 'icon' => 'pencil', 'route' => 'presensi.edit', 'pattern' => 'presensi.edit*'],
-        ],
-        'budaya_positif' => [
-            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
-            ['label' => 'Scan Presensi', 'icon' => 'scan', 'route' => 'presensi.scan', 'pattern' => 'presensi.scan*'],
-        ],
-        'admin' => [
-            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
-            ['label' => 'Edit Presensi', 'icon' => 'pencil', 'route' => 'presensi.edit', 'pattern' => 'presensi.edit*'],
-            ['label' => 'Scan Presensi', 'icon' => 'scan', 'route' => 'presensi.scan', 'pattern' => 'presensi.scan*'],
         ],
     ];
 
@@ -154,6 +165,7 @@
 
     $icons = [
         'calendar'  => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        'presensi'  => '<g transform="translate(2 2) scale(1.4286)" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.39 2.41c-.87.04-1.722.134-2.553.23a2.094 2.094 0 0 0-1.835 1.84C.882 5.558.766 6.673.766 7.813s.116 2.256.236 3.335c.108.96.875 1.727 1.835 1.838c1.084.125 2.204.25 3.35.25c1.147 0 2.267-.125 3.351-.25a2.094 2.094 0 0 0 1.834-1.838a39 39 0 0 0 .212-2.38"/><path d="m10.108 1.303l-3.685 4.18l-.504 2.375c-.082.382.317.744.69.626l2.362-.742l3.806-4.005c.633-.665.522-1.778-.243-2.455c-.747-.66-1.833-.652-2.426.02Z"/></g>',
         'file'      => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
         'shield'    => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         'home'      => '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
@@ -183,7 +195,6 @@
         'target'    => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
         'clock'     => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'file-text' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
-        // Ikon tambahan khas A3
         'clipboard' => '<rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
         'chart'     => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
         'message'   => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -194,7 +205,7 @@
 
 <aside class="sb" id="app-sidebar" aria-label="Navigasi utama">
     <a href="{{ url('/') }}" class="sb-brand">
-        <img class="sb-brand__logo" src="{{ asset('images/logo-sman1.png') }}" alt="Logo SIAKAD SMA Negeri 1 Malang">
+        <img class="sb-brand__logo" src="{{ asset('images/logo-siakad.png') }}" alt="Logo SIAKAD SMA Negeri 1 Malang">
         <span class="sb-brand__text">
             <span class="sb-brand__name sb-brand__title font-extrabold text-lg">SIAKAD</span>
             <span class="sb-brand__school sb-brand__sub text-[11.5px]">SMA Negeri 1 Malang</span>
@@ -217,7 +228,9 @@
                                 class="sb-item sb-toggle {{ $groupActive ? 'is-active' : '' }}"
                                 aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
                             {!! $svg($m['icon']) !!}
-                            <span class="sb-item__code">{{ $m['code'] }}</span>
+                            @if (! empty($m['code']))
+                                <span class="sb-item__code">{{ $m['code'] }}</span>
+                            @endif
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                             {!! $svg('chev', 'sb-chevron') !!}
                         </button>
@@ -240,9 +253,17 @@
                             </nav>
                         </div>
                     @else
-                        <a href="{{ $m['href'] ?? '#' }}" class="sb-item">
+                        @php
+                            $active = $isActive($m['pattern'] ?? null);
+                        @endphp
+
+                        <a href="{{ $m['href'] ?? '#' }}"
+                           class="sb-item {{ $active ? 'is-active' : '' }}"
+                           @if ($active) aria-current="page" @endif>
                             {!! $svg($m['icon']) !!}
-                            <span class="sb-item__code">{{ $m['code'] }}</span>
+                            @if (! empty($m['code']))
+                                <span class="sb-item__code">{{ $m['code'] }}</span>
+                            @endif
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                         </a>
                     @endif
@@ -292,7 +313,7 @@
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
 
-        // Drawer di layar kecil
+        // Drawer di layar kecil. Tombol pembuka cukup diberi atribut data-sidebar-toggle.
         var overlay = document.querySelector('.sb-overlay');
         document.addEventListener('click', function (e) {
             if (!e.target.closest('[data-sidebar-toggle]')) return;

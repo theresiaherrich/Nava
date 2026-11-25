@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/**
- * Riwayat kelas siswa per semester. Tabel: riwayat_kelas. PK: id_riwayat_kelas.
- */
 class RiwayatKelas extends Model
 {
     protected $table = 'riwayat_kelas';
@@ -15,39 +15,33 @@ class RiwayatKelas extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['id_siswa', 'id_kelas', 'id_semester'];
+    protected $fillable = [
+        'id_siswa',
+        'id_kelas',
+        'id_semester',
+    ];
 
-    // ─── Relasi ─────────────────────────────────────────────────────────────
-
-    public function siswa()
+    public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'id_siswa', 'id_siswa');
     }
 
-    public function kelas()
+    public function kelas(): BelongsTo
     {
         return $this->belongsTo(Kelas::class, 'id_kelas', 'id_kelas');
     }
 
-    public function semester()
+    public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class, 'id_semester', 'id_semester');
     }
 
-    /**
-     * Semua sesi tes pada riwayat kelas ini.
-     * Sesuai ATURAN_A3: siswa boleh tes berkali-kali → hasMany.
-     * Gunakan scope 'selesai' untuk mendapatkan yang sudah selesai.
-     */
-    public function sesiTes()
+    public function sesiTes(): HasMany
     {
         return $this->hasMany(SesiTes::class, 'id_riwayat_kelas', 'id_riwayat_kelas');
     }
 
-    /**
-     * Sesi tes terakhir yang selesai.
-     */
-    public function sesiTesTerakhir()
+    public function sesiTesTerakhir(): HasOne
     {
         return $this->hasOne(SesiTes::class, 'id_riwayat_kelas', 'id_riwayat_kelas')
             ->where('status', 'selesai')

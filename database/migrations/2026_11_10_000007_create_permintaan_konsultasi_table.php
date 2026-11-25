@@ -36,7 +36,7 @@ return new class extends Migration
             $t->foreign('id_riwayat_kelas', 'fk_pbk_riwayat')
                 ->references('id_riwayat_kelas')->on('riwayat_kelas');
             $t->foreign('id_guru', 'fk_pbk_guru')
-                ->references('id_guru')->on('guru_bk');
+                ->references('id_guru')->on('guru');
             $t->index(['status', 'created_at'], 'idx_pbk_status_created');
         });
     }

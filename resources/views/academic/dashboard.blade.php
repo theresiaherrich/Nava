@@ -1,8 +1,17 @@
 @extends('layouts.app')
+@php($dashboardGuru = ($endpoint ?? null) === '/guru/dashboard')
 @push('styles')
-    @vite('resources/js/academic.js')
+    @if ($dashboardGuru)
+        @vite('resources/css/dashboard-guru.css')
+    @else
+        @vite('resources/js/academic.js')
+    @endif
 @endpush
 @section('content')
+@if ($dashboardGuru)
+    {{-- Dashboard Guru Mapel sesuai Figma (data dummy); peran lain tetap memakai tampilan di bawah. --}}
+    @include('guru.dashboard')
+@else
 <div class="space-y-5 p-7" x-data="dashboardAkademik(@js($endpoint ?? null))">
     <x-ui.page-header :title="$title" :subtitle="'Selamat datang, '.auth()->user()->nama" />
     <p x-show="error" x-text="error" role="alert" class="text-danger"></p>
@@ -21,4 +30,5 @@
         <x-ui.card><strong x-text="kelas.nama"></strong><p class="text-sm text-muted" x-text="kelas.jumlah_siswa + ' siswa'"></p></x-ui.card>
     </template>
 </div>
+@endif
 @endsection

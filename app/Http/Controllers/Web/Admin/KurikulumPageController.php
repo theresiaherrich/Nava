@@ -329,6 +329,38 @@ class KurikulumPageController extends AdminPageController
         ]);
     }
 
+    /** KKTP & Deskripsi Capaian — Figma 3.16 (2222:70803). KKTP lewat PUT /api/kurikulum/tp/{tp}/kktp, templat lewat PUT /api/kurikulum/mapel/{id}. */
+    public function kktp(Request $request): View
+    {
+        $sem = $this->semester();
+        $dummy = $this->dummy();
+        $daftarMapel = Mapel::where('aktif', true)->whereIn('id_mapel', Rombel::where('id_semester', $sem->id_semester)->select('id_mapel'))->orderBy('nama')->get();
+        $mapel = $daftarMapel->firstWhere('id_mapel', (int) $request->query('mapel')) ?? $daftarMapel->firstWhere('kode', 'WJB-04') ?? $daftarMapel->first();
+        $daftarRombel = Rombel::with('guru:id_guru,nama')->where('id_semester', $sem->id_semester)->where('id_mapel', $mapel?->id_mapel)->orderBy('nama')->get();
+        $rombel = $daftarRombel->firstWhere('id_rombel', (int) $request->query('rombel')) ?? $daftarRombel->firstWhere('nama', 'X-B') ?? $daftarRombel->first();
+        $tp = $rombel ? $rombel->tp()->get() : collect();
+
+        // Nilai per TP setiap peserta (untuk pratinjau deskripsi). Ambil nilai periode terakhir bila TP dinilai di STS & SAS.
+        $peserta = $rombel ? DB::table('siswa_rombel')->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'siswa_rombel.id_riwayat_kelas')
+            ->join('siswa', 'siswa.id_siswa', '=', 'riwayat_kelas.id_siswa')->join('kelas', 'kelas.id_kelas', '=', 'riwayat_kelas.id_kelas')
+            ->where('siswa_rombel.id_rombel', $rombel->id_rombel)->orderBy('siswa.nama')
+            ->get(['siswa_rombel.id_siswa_rombel', 'siswa.nama', 'kelas.nama as kelas']) : collect();
+        $nilai = DB::table('nilai_tp')->whereIn('id_siswa_rombel', $peserta->pluck('id_siswa_rombel'))->orderBy('id_periode')
+            ->get(['id_siswa_rombel', 'id_tp', 'nilai'])->groupBy('id_siswa_rombel')->map(fn ($n) => $n->keyBy('id_tp')->map(fn ($x) => (float) $x->nilai));
+        $contoh = $peserta->map(fn ($p) => ['nama' => $p->nama, 'kelas' => $p->kelas, 'nilai' => $nilai[$p->id_siswa_rombel] ?? (object) []])
+            ->sortByDesc(fn ($p) => ($p['nama'] === ($dummy['pratinjau_siswa'] ?? '') ? 1000 : 0) + count((array) $p['nilai']))->values();
+
+        $tersimpan = collect([$mapel?->updated_at, $tp->max('updated_at')])->filter()->max();
+
+        return view('admin.kurikulum.kktp', [
+            'sem' => $sem, 'daftarMapel' => $daftarMapel, 'mapel' => $mapel, 'daftarRombel' => $daftarRombel, 'rombel' => $rombel, 'tersimpan' => $tersimpan,
+            'tp' => $tp->map(fn ($t) => ['id' => $t->id_tp, 'kode' => $t->kode ?: 'TP'.$t->urutan, 'deskripsi' => $t->deskripsi,
+                'kktp' => $t->kktp === null ? null : (float) $t->kktp, 'sts' => (bool) $t->hanya_sts])->values(),
+            'contoh' => $contoh->take(40), 'interval' => $dummy['interval_capaian'] ?? [],
+            'templat' => ['kuat' => $mapel?->deskripsi_kuat ?: config('siakad.deskripsi_capaian.kuat'), 'penguatan' => $mapel?->deskripsi_penguatan ?: config('siakad.deskripsi_capaian.penguatan')],
+        ]);
+    }
+
     /** "21 September – 23 Oktober 2026" + keterangan relatif (dibuka/ditutup dalam N hari). */
     public static function jadwal(?PeriodeNilai $p): array
     {

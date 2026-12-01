@@ -319,3 +319,25 @@
 .ad-datebox > span:last-child strong { display: block; font-weight: 700; color: var(--ad-ink); }
 .ad-datebox > span:last-child small { display: block; margin-top: 2px; color: var(--ad-muted); }
 .ad-page textarea.is-invalid, .ad-form textarea.is-invalid { border-color: #dc2626; }
+
+/* Kurikulum · KKTP & Deskripsi (3.16) */
+.ad-saved { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #157a46; }
+.ad-saved.is-dirty { color: var(--ad-link); }
+.ad-range { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid; border-radius: 6px; font-size: 11px; font-weight: 700; background: #fff; }
+.ad-range.is-red { border-color: #f3b4b4; color: #c0392b; }
+.ad-range.is-orange { border-color: #f5c58f; color: #b35c00; }
+.ad-range.is-blue { border-color: #9fd0f0; color: #0b6aa8; }
+.ad-range.is-green { border-color: #a8dcbc; color: #157a46; }
+.ad-num { width: 64px; height: 32px; padding: 0 6px; text-align: center; font-weight: 700; }
+.ad-tpbox { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ad-tpbox > span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border: 1px solid var(--ad-line); border-radius: 8px; }
+.ad-tpbox small { font-size: 9px; color: var(--ad-muted); }
+.ad-tpbox strong { font-size: 14px; color: var(--ad-ink); }
+.ad-tpbox .is-best { border-color: #a8dcbc; background: #e7f6ee; }
+.ad-tpbox .is-best strong { color: #157a46; }
+.ad-tpbox .is-low { border-color: #f3b4b4; background: #fdeaea; }
+.ad-tpbox .is-low strong { color: #c0392b; }
+.ad-preview { padding: 12px 14px; border: 1px solid var(--ad-line-soft); border-radius: 8px; background: #f7f9fb; font-size: 12px; line-height: 1.65; color: var(--ad-ink-2); }
+.ad-preview b.is-best { color: #157a46; }
+.ad-preview b.is-low { color: #c0392b; }
+.ad-sticky-side { position: sticky; top: 16px; }

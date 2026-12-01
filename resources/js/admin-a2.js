@@ -484,3 +484,56 @@ Alpine.data('adPeriode', ({ idPeriode, jenis, semLabel, paketKunci }) => ({
         } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · KKTP & Deskripsi Capaian (Figma 3.16) ---------- */
+const TOKEN_KUAT = '[TP Tertinggi]';
+const TOKEN_LEMAH = '[TP di Bawah KKTP]';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+Alpine.data('adKktp', ({ tp, contoh, templat, kktpDefault, idMapel, mapel, tersimpan }) => ({
+    tp: tp.map(t => ({ ...t, kktpAwal: t.kktp ?? kktpDefault, kktpBaru: t.kktp ?? kktpDefault })),
+    contoh, kktpDefault, tersimpan, idx: 0, fokus: 'kuat', error: '', sibuk: false, inisial,
+    kuatAwal: templat.kuat.replace(':tp', TOKEN_KUAT), lemahAwal: templat.penguatan.replace(':tp', TOKEN_LEMAH),
+    kuat: '', penguatan: '',
+    init() { this.kuat = this.kuatAwal; this.penguatan = this.lemahAwal; },
+    get siswa() { return this.contoh[this.idx] ?? null; },
+    ganti() { this.idx = (this.idx + 1) % this.contoh.length; },
+    berubah() { return this.tp.some(t => t.kktpBaru !== t.kktpAwal) || this.kuat !== this.kuatAwal || this.penguatan !== this.lemahAwal; },
+    terapkanSemua() { this.tp.forEach(t => { t.kktpBaru = this.kktpDefault; }); },
+    sisip(field, token) {
+        const el = this.$refs[field];
+        const pos = el.selectionStart ?? this[field].length;
+        this[field] = this[field].slice(0, pos) + token + this[field].slice(el.selectionEnd ?? pos);
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(pos + token.length, pos + token.length); });
+    },
+    // Sama dengan RaporService::deskripsi: maksimal 2 TP ≥ KKTP tertinggi, maksimal 2 TP < KKTP terendah.
+    hasil() {
+        const n = this.siswa?.nilai ?? {};
+        const terisi = this.tp.filter(t => n[t.id] !== undefined && n[t.id] !== null).map(t => ({ ...t, n: n[t.id], k: Number(t.kktpBaru) || 0 }));
+        return {
+            kuat: terisi.filter(x => x.n >= x.k).sort((a, b) => b.n - a.n).slice(0, 2),
+            lemah: terisi.filter(x => x.n < x.k).sort((a, b) => a.n - b.n).slice(0, 2),
+        };
+    },
+    deskripsiHtml() {
+        const { kuat, lemah } = this.hasil();
+        const teks = (xs, cls) => `<b class="${cls}">${xs.map(x => esc(x.deskripsi.replace(/\.$/, '').replace(/^./, c => c.toLowerCase()))).join('; ')}</b>`;
+        const kalimat = (tpl, token, xs, cls) => esc(tpl).replace(esc(token), teks(xs, cls));
+        const bagian = [kuat.length ? kalimat(this.kuat, TOKEN_KUAT, kuat, 'is-best') : '', lemah.length ? kalimat(this.penguatan, TOKEN_LEMAH, lemah, 'is-low') : ''];
+        return bagian.filter(Boolean).join(' ') || '<span style="color:#6b7789">Belum ada nilai TP untuk siswa ini.</span>';
+    },
+    async simpan() {
+        if (!this.kuat.includes(TOKEN_KUAT)) { this.error = `Templat TP terbaik harus memuat ${TOKEN_KUAT}.`; return; }
+        if (!this.penguatan.includes(TOKEN_LEMAH)) { this.error = `Templat TP perlu penguatan harus memuat ${TOKEN_LEMAH}.`; return; }
+        const salah = this.tp.find(t => t.kktpBaru === '' || t.kktpBaru < 0 || t.kktpBaru > 100);
+        if (salah) { this.error = `KKTP ${salah.kode} harus 0–100.`; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            for (const t of this.tp.filter(t => t.kktpBaru !== t.kktpAwal)) await api(`/kurikulum/tp/${t.id}/kktp`, 'PUT', { kktp: t.kktpBaru });
+            if (this.kuat !== this.kuatAwal || this.penguatan !== this.lemahAwal) {
+                await api(`/kurikulum/mapel/${idMapel}`, 'PUT', { deskripsi_kuat: this.kuat.replace(TOKEN_KUAT, ':tp'), deskripsi_penguatan: this.penguatan.replace(TOKEN_LEMAH, ':tp') });
+            }
+            flash(`KKTP & deskripsi ${mapel} disimpan`); window.location.reload();
+        } catch (e) { this.error = e.message; toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

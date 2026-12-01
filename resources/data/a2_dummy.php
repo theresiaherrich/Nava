@@ -74,4 +74,16 @@ return [
         'PIL-02' => ['E' => 'Wajib', 'F' => 'Pilihan'],
         'PIL-03' => ['E' => 'Wajib', 'F' => 'Pilihan'],
     ],
+
+    // TODO: data dari backend — interval capaian (predikat) belum punya tabel/konfigurasi.
+    // Batas bawah tiap predikat; urut dari terendah.
+    'interval_capaian' => [
+        ['min' => 0, 'label' => 'Perlu bimbingan', 'warna' => 'red'],
+        ['min' => 60, 'label' => 'Cukup', 'warna' => 'orange'],
+        ['min' => 75, 'label' => 'Baik', 'warna' => 'blue'],
+        ['min' => 90, 'label' => 'Sangat baik', 'warna' => 'green'],
+    ],
+
+    // Siswa contoh default pada pratinjau deskripsi (KKTP & Deskripsi).
+    'pratinjau_siswa' => 'Dimas Saputra',
 ];

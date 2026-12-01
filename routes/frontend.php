@@ -36,13 +36,14 @@ Route::middleware(['auth', 'account.active'])->group(function () {
             Route::get('/tahun-ajaran', [KurikulumPageController::class, 'tahunAjaran']);
             Route::get('/mapel', [KurikulumPageController::class, 'mapel']);
             Route::get('/rombel', [KurikulumPageController::class, 'rombel']);
+            Route::get('/wali-kelas', [KurikulumPageController::class, 'waliKelas']);
             Route::get('/rombel/{rombel}', [KurikulumPageController::class, 'rombelDetail'])->whereNumber('rombel');
             Route::view('/periode-penguncian', 'academic.penilaian', ['mode' => 'periode', 'title' => 'Periode dan Penguncian']);
             Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Cetak, Terbitkan dan Arsip Rapor']);
             Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Rekap Nilai', 'dkn' => true]);
             Route::view('/data-akademik', 'academic.master', ['title' => 'Data Akademik', 'kurikulum' => true]);
             // Menu Admin Kurikulum sesuai Figma (halaman dibangun bertahap).
-            foreach (['wali-kelas' => 'Penetapan Wali Kelas', 'kktp' => 'KKTP & Deskripsi Capaian', 'format-rapor' => 'Format Rapor',
+            foreach (['kktp' => 'KKTP & Deskripsi Capaian', 'format-rapor' => 'Format Rapor',
                 'terbitkan-rapor' => 'Terbitkan Rapor', 'arsip-rapor' => 'Arsip & Versi Rapor'] as $path => $judul) {
                 Route::view('/'.$path, 'academic.segera', ['title' => $judul, 'peran' => 'Kurikulum']);
             }

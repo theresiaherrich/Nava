@@ -413,3 +413,28 @@ Alpine.data('adRombelDetail', ({ id, nama, calon, asal, guru, beban, pengampu })
         } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Penetapan Wali Kelas (Figma 3.11) ---------- */
+Alpine.data('adWaliKelas', ({ baris, guru, waliDi, idSemester }) => ({
+    baris: baris.map(b => ({ ...b, awal: b.guru })), guru, waliDi, sibuk: false,
+    diubah: b => (b.guru || null) !== (b.awal || null),
+    perubahan() { return this.baris.filter(b => this.diubah(b)); },
+    // Guru dipakai bila sedang dipilih di baris lain, atau menjadi wali kelas di tingkat lain (tidak tampil di tabel ini).
+    kelasLain(id, b) {
+        const lain = this.baris.find(x => x !== b && x.guru === id);
+        if (lain) return lain.nama;
+        const asal = this.waliDi[id];
+        return asal && !this.baris.some(x => x.nama === asal) ? asal : null;
+    },
+    dipakai(id, b) { return !!this.kelasLain(id, b); },
+    label(g, b) { const k = this.kelasLain(g.id, b); return k ? `${g.nama} · wali ${k}` : g.nama; },
+    batal() { this.baris.forEach(b => { b.guru = b.awal; }); },
+    async simpan() {
+        const ubah = this.perubahan().filter(b => b.guru);
+        this.sibuk = true;
+        try {
+            for (const b of ubah) await api(`/kurikulum/kelas/${b.id}/wali`, 'PUT', { id_guru: b.guru, id_semester: idSemester });
+            flash(`${ubah.length} wali kelas disimpan · ${ubah.map(b => b.nama).join(', ')}`); window.location.reload();
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

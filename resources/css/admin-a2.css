@@ -301,3 +301,10 @@
 .ad-kode.is-blue { background: #e6f2fc; color: #0b6aa8; }
 .ad-check.is-disabled { background: #f7f8fa; }
 .ad-check.is-disabled strong { color: var(--ad-muted); }
+
+/* Kurikulum · Wali Kelas (3.11) */
+.ad-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--ad-link); }
+.ad-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--ad-primary); }
+.ad-sticky > span > .ad-dot { margin-right: 6px; vertical-align: middle; }
+.ad-table select.ad-input { width: 100%; max-width: 300px; height: 34px; padding: 0 10px; }
+.ad-table select.ad-input.is-empty { border-color: #f0a24b; color: var(--ad-muted); }

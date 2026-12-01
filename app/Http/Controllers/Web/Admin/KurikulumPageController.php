@@ -218,7 +218,7 @@ class KurikulumPageController extends AdminPageController
         $idAsal = $perKelas->keys()->merge(array_filter(array_map('intval', explode(',', (string) $request->query('asal')))))->unique();
         $wali = WaliKelas::with('guru:id_guru,nama')->where('id_semester', $sem->id_semester)->whereIn('id_kelas', $idAsal)->get()->keyBy('id_kelas');
         $asal = Kelas::whereIn('id_kelas', $idAsal)->orderBy('nama')->get(['id_kelas', 'nama', 'tingkat'])
-            ->map(fn ($k) => (object) ['id' => $k->id_kelas, 'nama' => $k->nama, 'n' => (int) ($perKelas[$k->id_kelas]->n ?? 0), 'wali' => $wali[$k->id_kelas]?->guru?->nama]);
+            ->map(fn ($k) => (object) ['id' => $k->id_kelas, 'nama' => $k->nama, 'n' => (int) ($perKelas[$k->id_kelas]->n ?? 0), 'wali' => $wali->get($k->id_kelas)?->guru?->nama]);
 
         $kelasPilih = (int) $request->query('kelas');
         $q = trim((string) $request->query('q'));
@@ -266,6 +266,36 @@ class KurikulumPageController extends AdminPageController
             'guru' => Guru::where('aktif', true)->orderBy('nama')->get(['id_guru', 'nama', 'status_kepegawaian'])
                 ->map(fn ($g) => ['id' => $g->id_guru, 'nama' => $g->nama, 'status' => $g->status_kepegawaian, 'rombel' => (int) ($beban[$g->id_guru] ?? 0)]),
             'bebanPenuh' => self::BEBAN_PENUH,
+        ]);
+    }
+
+    /** Penetapan Wali Kelas — Figma 3.11 (2222:69572). Simpan lewat PUT /api/kurikulum/kelas/{kelas}/wali. */
+    public function waliKelas(Request $request): View
+    {
+        $aktif = $this->semester();
+        $daftarSemester = Semester::with('tahunAjaran')->get()->sortByDesc(fn ($s) => $s->tahunAjaran->nama.($s->nama === 'GENAP' ? 2 : 1))
+            ->mapWithKeys(fn ($s) => [$s->id_semester => ucfirst(strtolower($s->nama)).' '.$s->tahunAjaran->nama]);
+        $sem = Semester::find((int) $request->query('semester')) ?? $aktif;
+        $semuaKelas = Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->orderBy('nama')->get(['id_kelas', 'nama', 'tingkat']);
+        $wali = WaliKelas::with('guru:id_guru,nama')->where('id_semester', $sem->id_semester)->get()->keyBy('id_kelas');
+        $tanpa = $semuaKelas->reject(fn ($k) => $wali->has($k->id_kelas))->pluck('nama');
+        // Default: tingkat yang masih punya kelas tanpa wali.
+        $tingkat = $request->query('tingkat') ?: ($semuaKelas->first(fn ($k) => ! $wali->has($k->id_kelas))?->tingkat ?? 'X');
+        $jumlah = RiwayatKelas::where('id_semester', $sem->id_semester)->groupBy('id_kelas')->selectRaw('id_kelas, COUNT(*) n')->pluck('n', 'id_kelas');
+        $q = strtolower(trim((string) $request->query('q')));
+
+        $baris = $semuaKelas->where('tingkat', $tingkat)->map(fn ($k) => [
+            'id' => $k->id_kelas, 'nama' => $k->nama, 'tingkat' => $k->tingkat, 'jumlah' => (int) ($jumlah[$k->id_kelas] ?? 0),
+            'guru' => $wali->get($k->id_kelas)?->id_guru, 'namaGuru' => $wali->get($k->id_kelas)?->guru?->nama,
+        ])->filter(fn ($k) => $q === '' || str_contains(strtolower($k['nama'].' '.$k['namaGuru']), $q))->values();
+
+        $namaKelas = $semuaKelas->pluck('nama', 'id_kelas');
+
+        return view('admin.kurikulum.wali-kelas', [
+            'sem' => $sem, 'daftarSemester' => $daftarSemester, 'tingkat' => $tingkat, 'baris' => $baris, 'tanpa' => $tanpa,
+            // Guru yang dapat dipilih: aktif & punya akun (syarat backend). Guru yang sudah menjadi wali kelas lain diberi tanda.
+            'guru' => Guru::where('aktif', true)->whereNotNull('id_user')->orderBy('nama')->get(['id_guru', 'nama'])->map(fn ($g) => ['id' => $g->id_guru, 'nama' => $g->nama]),
+            'waliDi' => $wali->mapWithKeys(fn ($w) => [$w->id_guru => $namaKelas[$w->id_kelas] ?? '']),
         ]);
     }
 

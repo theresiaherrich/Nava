@@ -308,3 +308,14 @@
 .ad-sticky > span > .ad-dot { margin-right: 6px; vertical-align: middle; }
 .ad-table select.ad-input { width: 100%; max-width: 300px; height: 34px; padding: 0 10px; }
 .ad-table select.ad-input.is-empty { border-color: #f0a24b; color: var(--ad-muted); }
+
+/* Kurikulum · Periode & Penguncian (3.12) */
+.ad-tip { position: relative; display: inline-flex; }
+.ad-tip:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 25; padding: 6px 10px; border-radius: 6px; background: #1f2a44; font-size: 11px; color: #fff; white-space: nowrap; }
+.ad-datebox { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--ad-line-soft); border-radius: 10px; background: #f7f9fb; font-size: 12px; }
+.ad-datebox__cal { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 56px; border: 1px solid var(--ad-line); border-radius: 8px; background: #fff; }
+.ad-datebox__cal small { font-size: 10px; font-weight: 700; color: #c0392b; }
+.ad-datebox__cal strong { font-size: 20px; line-height: 1; color: var(--ad-ink); }
+.ad-datebox > span:last-child strong { display: block; font-weight: 700; color: var(--ad-ink); }
+.ad-datebox > span:last-child small { display: block; margin-top: 2px; color: var(--ad-muted); }
+.ad-page textarea.is-invalid, .ad-form textarea.is-invalid { border-color: #dc2626; }

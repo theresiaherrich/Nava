@@ -299,6 +299,61 @@ class KurikulumPageController extends AdminPageController
         ]);
     }
 
+    /** Periode & Penguncian — Figma 3.12 (2222:70215), pop-up Ubah jadwal (2222:70492), Kunci (2222:72257), Buka koreksi (2222:72562). */
+    public function periode(Request $request): View
+    {
+        $aktif = $this->semester();
+        $semesterTa = Semester::where('id_tahun_ajaran', $aktif->id_tahun_ajaran)->orderByRaw("nama = 'GENAP'")->get();
+        $sem = $semesterTa->firstWhere('id_semester', (int) $request->query('semester')) ?? $aktif;
+        $periode = $this->periode->pastikanAda($sem->loadMissing('tahunAjaran'));
+        $jenis = $request->query('jenis') === 'SAS' ? 'SAS' : 'STS';
+        $utama = $periode->firstWhere('jenis', $jenis);
+        $lain = $periode->firstWhere('jenis', $jenis === 'STS' ? 'SAS' : 'STS');
+        $tingkat = in_array($request->query('tingkat'), ['XI', 'XII'], true) ? $request->query('tingkat') : 'X';
+
+        $semua = $this->statusKelas($utama);
+        $kelas = $semua->where('tingkat', $tingkat)->values();
+        $idKelas = $kelas->pluck('id_kelas');
+        $paket = PaketNilai::with(['rombel.mapel:id_mapel,nama', 'rombel.guru:id_guru,nama'])->where('id_periode', $utama->id_periode)->whereIn('id_kelas', $idKelas)->get();
+        $alasan = $paket->where('koreksi', true)->groupBy('id_kelas')->map(fn ($p) => $p->pluck('alasan_koreksi')->filter()->implode('; '));
+        $sejak = $paket->where('status', 'dikunci')->groupBy('id_kelas')->map(fn ($p) => $p->max('updated_at'));
+
+        return view('admin.kurikulum.periode', [
+            'sem' => $sem, 'semesterTa' => $semesterTa, 'utama' => $utama, 'lain' => $lain, 'jenis' => $jenis, 'tingkat' => $tingkat,
+            'kelas' => $kelas, 'alasan' => $alasan, 'sejak' => $sejak, 'siap' => $kelas->where('status', 'siap_dikunci')->values(),
+            'semLabel' => ucfirst(strtolower($sem->nama)).' '.$sem->tahunAjaran->nama,
+            // Mapel terkunci per kelas untuk pop-up Buka Koreksi.
+            'paketKunci' => $paket->where('status', 'dikunci')->groupBy('id_kelas')->map(fn ($p) => $p->map(fn ($x) => [
+                'id' => $x->id_paket_nilai, 'mapel' => $x->rombel->mapel->nama, 'guru' => $x->rombel->guru->pluck('nama')->first() ?? '—',
+            ])->sortBy('mapel')->values()),
+        ]);
+    }
+
+    /** "21 September – 23 Oktober 2026" + keterangan relatif (dibuka/ditutup dalam N hari). */
+    public static function jadwal(?PeriodeNilai $p): array
+    {
+        if (! $p?->tgl_buka || ! $p->tgl_tutup) {
+            return ['rentang' => 'Jadwal belum diatur', 'ket' => null, 'persen' => 0];
+        }
+        $buka = $p->tgl_buka->copy()->setTimezone('Asia/Jakarta')->locale('id');
+        $tutup = $p->tgl_tutup->copy()->setTimezone('Asia/Jakarta')->locale('id');
+        $hari = fn (Carbon $t) => (int) ceil(now()->diffInDays($t, false));
+        $ket = match ($p->status_efektif) {
+            'belum_dibuka' => 'dibuka dalam '.$hari($buka).' hari',
+            'dibuka' => 'ditutup dalam '.max(0, $hari($tutup)).' hari',
+            'ditutup' => 'ditutup sejak '.$tutup->translatedFormat('j M Y'),
+            'dikunci' => 'dikunci',
+            default => null,
+        };
+        $total = max(1, $buka->diffInSeconds($tutup));
+
+        return [
+            'rentang' => $buka->translatedFormat($buka->year === $tutup->year ? 'j F' : 'j F Y').' – '.$tutup->translatedFormat('j F Y'),
+            'ket' => $ket, 'buka' => $buka, 'tutup' => $tutup, 'hari' => $hari($buka),
+            'persen' => (int) round(min(1, max(0, $buka->diffInSeconds(now(), false) / $total)) * 100),
+        ];
+    }
+
     /** Batas beban mengajar (rombel per semester) pada dropdown Pilih Guru. TODO: data dari backend — belum ada aturan beban di backend. */
     public const BEBAN_PENUH = 8;
 

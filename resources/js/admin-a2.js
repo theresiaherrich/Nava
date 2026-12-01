@@ -438,3 +438,49 @@ Alpine.data('adWaliKelas', ({ baris, guru, waliDi, idSemester }) => ({
         } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Periode & Penguncian (Figma 3.12) ---------- */
+Alpine.data('adPeriode', ({ idPeriode, jenis, semLabel, paketKunci }) => ({
+    paketKunci, jadwal: { id: null, label: '', buka: '', tutup: '', alasan: '' }, daftarKunci: [], semua: false,
+    kelasKoreksi: {}, mapelKoreksi: [], alasanKoreksi: '', batasKoreksi: '', errAlasan: false, error: '', sibuk: false,
+    ubahJadwal(j) { this.jadwal = { ...j, alasan: '' }; this.error = ''; this.$dispatch('open-modal', 'jadwal'); },
+    async simpanJadwal() {
+        const j = this.jadwal;
+        if (!j.buka || !j.tutup) { this.error = 'Tanggal buka dan tutup wajib diisi.'; return; }
+        if (j.tutup < j.buka) { this.error = 'Tanggal tutup tidak boleh sebelum tanggal buka.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            await api(`/kurikulum/periode/${j.id}`, 'PUT', { tgl_buka: `${j.buka}T00:00:00+07:00`, tgl_tutup: `${j.tutup}T23:59:00+07:00` });
+            flash(`Jadwal ${j.label} disimpan`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    kunci(kelas, semua = false) { this.daftarKunci = kelas; this.semua = semua; this.error = ''; this.$dispatch('open-modal', 'kunci'); },
+    async simpanKunci() {
+        this.sibuk = true; this.error = '';
+        try {
+            if (this.semua) await api(`/kurikulum/periode/${idPeriode}/kunci-semua-siap`, 'POST');
+            else for (const k of this.daftarKunci) await api(`/kurikulum/periode/${idPeriode}/kelas/${k.id}/kunci`, 'POST');
+            flash(`Nilai ${this.daftarKunci.map(k => k.nama).join(', ')} berhasil dikunci`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    koreksi(k) {
+        this.kelasKoreksi = k; this.mapelKoreksi = []; this.alasanKoreksi = ''; this.batasKoreksi = ''; this.errAlasan = false; this.error = '';
+        this.$dispatch('open-modal', 'koreksi');
+    },
+    tambahMapel(e) {
+        const p = (this.paketKunci[this.kelasKoreksi.id] ?? []).find(x => x.id === Number(e.target.value));
+        e.target.value = '';
+        if (p) this.mapelKoreksi.push(p);
+    },
+    async simpanKoreksi() {
+        this.errAlasan = !this.alasanKoreksi.trim();
+        if (!this.mapelKoreksi.length) { this.error = 'Pilih minimal satu mata pelajaran yang dikoreksi.'; return; }
+        if (this.errAlasan) { this.error = ''; return; }
+        if (this.alasanKoreksi.trim().length < 5) { this.error = 'Alasan koreksi minimal 5 karakter.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            for (const p of this.mapelKoreksi) await api(`/kurikulum/paket/${p.id}/buka-koreksi`, 'POST', { catatan: this.alasanKoreksi.trim() });
+            flash(`Koreksi ${this.mapelKoreksi.map(p => p.mapel).join(', ')} ${this.kelasKoreksi.nama} dibuka`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));

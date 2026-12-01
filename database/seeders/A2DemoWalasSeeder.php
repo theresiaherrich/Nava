@@ -113,7 +113,7 @@ class A2DemoWalasSeeder extends Seeder
         'FIS' => [76, 75, 65], 'BIO' => [84, 84, 84], 'KIM' => [78, 68, 64], 'WJB-07' => [87, 87, 87], 'BA-03' => [91, 91, 91],
     ];
 
-    private const TP_MATEMATIKA = [
+    public const TP_MATEMATIKA = [
         'Menjelaskan sifat-sifat bilangan berpangkat dan bentuk akar',
         'Menerapkan barisan dan deret aritmetika dalam masalah kontekstual',
         'Menyelesaikan sistem persamaan linear tiga variabel',

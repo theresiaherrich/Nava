@@ -76,7 +76,7 @@
     $ikonAkademik = fn (string $label) => match (true) {
         str_contains($label, 'Dashboard'), str_contains($label, 'Beranda') => 'grid',
         str_contains($label, 'Verifikasi') => 'check',
-        str_contains($label, 'Input'), str_contains($label, 'TP') => 'pencil',
+        str_contains($label, 'Input'), str_contains($label, 'TP'), str_contains($label, 'Pelengkap') => 'pencil',
         str_contains($label, 'Rekap'), str_contains($label, 'Nilai') => 'table',
         str_contains($label, 'Cetak'), str_contains($label, 'Rapor') => 'printer',
         default => 'file',
@@ -154,7 +154,7 @@
     $svg = fn (string $name, string $class = 'sb-icon') => '<svg class="'.$class.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($icons[$name] ?? '').'</svg>';
 @endphp
 
-<aside class="sb" id="app-sidebar" aria-label="Navigasi utama">
+<aside @class(['sb', 'sb--walas' => $peranAktif === 'WALI_KELAS']) id="app-sidebar" aria-label="Navigasi utama">
     <a href="{{ url('/') }}" class="sb-brand">
         <img class="sb-brand__logo" src="{{ asset('images/logo-siakad.png') }}" alt="">
         <span class="sb-brand__text">
@@ -199,7 +199,8 @@
                                     </a>
                                 @endforeach
 
-                                @if ($m['label'] === 'Akademik')
+                                {{-- Sidebar Wali Kelas (Figma 6.01) hanya berisi menu Wali Kelas, tanpa "Masuk sebagai …". --}}
+                                @if ($m['label'] === 'Akademik' && $peranAktif !== 'WALI_KELAS')
                                     @foreach ($peranLain as $kode => $labelPeran)
                                         <form method="POST" action="/api/auth/switch-role" data-auth="switch-role">
                                             @csrf

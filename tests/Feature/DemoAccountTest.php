@@ -23,7 +23,7 @@ class DemoAccountTest extends TestCase
         'kurikulum' => ['/kurikulum/dashboard', ['Dashboard Kurikulum', 'Periode dan Penguncian', 'Rekap Nilai'], ['/api/kurikulum/dashboard', '/api/kurikulum/periode']],
         'kesiswaan' => ['/kesiswaan/dashboard', ['Dashboard Kesiswaan', 'Predikat Ekstrakurikuler'], ['/api/kesiswaan/dashboard']],
         'guru_mapel' => ['/guru/dashboard', ['Dashboard Guru', 'Kelola TP', 'Input Nilai'], ['/api/guru/dashboard']],
-        'wali_kelas' => ['/wali-kelas/dashboard', ['Dashboard Kelas', 'Verifikasi Nilai', 'Cetak dan Arsip Rapor', 'Masuk sebagai Guru Mapel'], ['/api/wali/dashboard', '/api/wali/periode']],
+        'wali_kelas' => ['/wali-kelas/dashboard', ['Dashboard Kelas', 'Verifikasi Nilai', 'Pelengkap Rapor', 'Rekap Nilai (DKN)', 'Cetak Rapor'], ['/api/wali/dashboard', '/api/wali/periode']],
         'guru_bk' => ['/bk/dashboard', ['Dashboard Guru BK'], []],
         'siswa_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
         'ortu_demo' => ['/orang-tua/beranda', ['Nilai Anak', 'Rapor Anak'], ['/api/portal/anak']],
@@ -65,6 +65,10 @@ class DemoAccountTest extends TestCase
             $halaman = $this->get($beranda)->assertOk();
             foreach ($menu as $label) {
                 $halaman->assertSee($label, false);
+            }
+            if ($username === 'wali_kelas') {
+                // Sidebar Wali Kelas (Figma 6.01) tidak memuat tombol ganti peran.
+                $halaman->assertDontSee('Masuk sebagai', false);
             }
 
             // Semua menu Akademik peran ini (yang tampil di sidebar) bisa dibuka.

@@ -23,6 +23,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         Route::middleware('role:WALI_KELAS')->prefix('wali-kelas')->group(function () {
             Route::get('/dashboard', DashboardWaliKelasController::class);
             Route::view('/verifikasi-nilai', 'academic.penilaian', ['mode' => 'verifikasi', 'title' => 'Verifikasi Nilai']);
+            Route::view('/pelengkap-rapor', 'wali-kelas.pelengkap', ['title' => 'Pelengkap Rapor']);
             Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'wali', 'title' => 'Cetak dan Arsip Rapor']);
             Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'wali', 'title' => 'Rekap Nilai', 'dkn' => true]);
         });

@@ -250,3 +250,36 @@ Alpine.data('adKelas', ({ tujuan, idTa, idSemester, kelas }) => ({
         catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Operator · Relasi Orang Tua – Anak (Figma 2.09/2.10) ---------- */
+Alpine.data('adRelasi', () => ({
+    cariOrtu: '', ortu: [], pilihOrtu: null, hubungan: 'Ayah', cariSiswa: '', siswa: [], anak: [],
+    idUbah: null, ubahNama: '', error: '', sibuk: false,
+    async muatOrtu() { this.pilihOrtu = null; this.ortu = this.cariOrtu.trim().length < 2 ? [] : await read('/master/orang-tua?per_page=8&q=' + encodeURIComponent(this.cariOrtu.trim())); },
+    async muatSiswa() { this.siswa = this.cariSiswa.trim().length < 2 ? this.siswa.filter(s => this.anak.includes(s.id_siswa)) : await read('/master/siswa?per_page=10&q=' + encodeURIComponent(this.cariSiswa.trim())); },
+    hubungkanSiswa(s) {
+        this.siswa = [{ id_siswa: s.id, nama: s.nama, nis: s.nis, kelas: { nama: s.kelas } }]; this.anak = [s.id];
+        this.cariSiswa = ''; this.error = ''; this.$dispatch('open-modal', 'hubungkan');
+    },
+    async simpan() {
+        if (!this.pilihOrtu) { this.error = 'Pilih akun orang tua.'; return; }
+        if (!this.anak.length) { this.error = 'Pilih minimal satu anak.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            for (const id of this.anak) await api('/master/siswa/' + id + '/orang-tua', 'POST', { id_orang_tua: this.pilihOrtu.id_orang_tua, hubungan: this.hubungan });
+            flash(`${this.pilihOrtu.nama} terhubung ke ${this.anak.length} anak`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    ubah(o) { this.idUbah = o.id; this.ubahNama = o.nama; this.error = ''; this.$dispatch('open-modal', 'ortu-ubah'); },
+    async simpanUbah() {
+        if (!this.ubahNama.trim()) { this.error = 'Nama wajib diisi.'; return; }
+        this.sibuk = true;
+        try { await api('/master/orang-tua/' + this.idUbah, 'PUT', { nama: this.ubahNama.trim() }); flash('Data orang tua diperbarui'); window.location.reload(); }
+        catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    async putuskan(idOrtu, nama, anak) {
+        if (!await this.$store.confirm.ask({ title: `Putuskan relasi ${nama}?`, message: `Akun ini tidak lagi dapat melihat rapor ${anak.map(a => a.nama).join(', ')}.`, confirmLabel: 'Putuskan', tone: 'danger' })) return;
+        try { for (const a of anak) await api('/master/siswa/' + a.id + '/orang-tua/' + idOrtu, 'DELETE'); flash(`Relasi ${nama} diputuskan`, 'info'); window.location.reload(); }
+        catch (e) { toast(e.message, 'danger'); }
+    },
+}));

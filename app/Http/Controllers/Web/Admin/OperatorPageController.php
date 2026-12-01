@@ -195,4 +195,39 @@ class OperatorPageController extends AdminPageController
             'tujuan' => $semua->map(fn ($k) => ['id' => $k->id_kelas, 'nama' => $k->nama, 'wali' => $waliSemua[$k->id_kelas] ?? '—', 'jumlah' => $jumlahSemua[$k->id_kelas] ?? 0]),
         ]);
     }
+
+    public function relasi(Request $request): View
+    {
+        $sem = $this->semester();
+        $f = ['status' => $request->query('status'), 'hubungan' => $request->query('hubungan'), 'q' => trim((string) $request->query('q'))];
+        $kelasSiswa = fn ($q) => $q->leftJoin('riwayat_kelas as rk', fn ($j) => $j->on('rk.id_siswa', '=', 'siswa.id_siswa')->where('rk.id_semester', $sem->id_semester))
+            ->leftJoin('kelas', 'kelas.id_kelas', '=', 'rk.id_kelas');
+        $siswaTerhubung = DB::table('orang_tua_siswa')->select('id_siswa');
+        $belum = DB::table('riwayat_kelas')->where('id_semester', $sem->id_semester)->whereNotIn('id_siswa', $siswaTerhubung)->count();
+
+        if ($f['status'] === 'belum') {
+            // Daftar siswa yang belum punya akun orang tua terhubung ("Lihat daftar →").
+            $data = $kelasSiswa(Siswa::query())->whereNotNull('rk.id_riwayat_kelas')->whereNotIn('siswa.id_siswa', $siswaTerhubung)
+                ->when($f['q'] !== '', fn ($x) => $x->where('siswa.nama', 'like', "%{$f['q']}%"))
+                ->select('siswa.id_siswa', 'siswa.nis', 'siswa.nama', 'kelas.nama as kelas')->orderBy('siswa.nama')->paginate(10)->withQueryString();
+        } else {
+            $data = OrangTua::query()->with('user:id_user,username')
+                ->whereHas('anak')
+                ->when($f['status'], fn ($x) => $x->where('status_verifikasi', $f['status']))
+                ->when($f['hubungan'], fn ($x) => $x->whereHas('anak', fn ($a) => $a->where('orang_tua_siswa.hubungan', $f['hubungan'])))
+                ->when($f['q'] !== '', fn ($x) => $x->where(fn ($w) => $w->where('nama', 'like', "%{$f['q']}%")->orWhereHas('anak', fn ($a) => $a->where('siswa.nama', 'like', "%{$f['q']}%"))))
+                ->orderByRaw("CASE WHEN id_user IN (SELECT id_user FROM user WHERE username NOT LIKE 'ortu.%') THEN 0 ELSE 1 END")->orderBy('nama')
+                ->paginate(10)->withQueryString();
+            $idOrtu = $data->pluck('id_orang_tua');
+            $anak = $kelasSiswa(DB::table('orang_tua_siswa')->join('siswa', 'siswa.id_siswa', '=', 'orang_tua_siswa.id_siswa'))
+                ->whereIn('orang_tua_siswa.id_orang_tua', $idOrtu)
+                ->select('orang_tua_siswa.id_orang_tua', 'orang_tua_siswa.hubungan', 'siswa.id_siswa', 'siswa.nama', 'kelas.nama as kelas')->get()->groupBy('id_orang_tua');
+        }
+
+        return view('admin.operator.relasi', [
+            'data' => $data, 'anak' => $anak ?? collect(), 'belum' => $belum,
+            'terhubung' => DB::table('orang_tua_siswa')->distinct()->count('id_orang_tua'),
+            'filter' => $f,
+        ]);
+    }
 }

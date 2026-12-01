@@ -219,20 +219,20 @@
                 </div>
 
                 {{-- Chart 6 Dimensi (Persis Screenshot) --}}
-                <div class="h-64 px-8 pt-6 pb-5 flex justify-between items-end gap-3 sm:gap-5">
+                <div class="h-64 px-3 sm:px-8 pt-6 pb-5 flex justify-between items-end gap-2 sm:gap-5">
                     @foreach (['R', 'I', 'A', 'S', 'E', 'C'] as $dim)
                         @php
                             $dInfo = $scores[$dim];
                             $val = $dInfo['val'];
                             $barHeight = max(8, min(100, $val));
                         @endphp
-                        <div class="flex-1 flex flex-col justify-end items-center">
+                        <div class="flex-1 min-w-0 flex flex-col justify-end items-center">
                             {{-- Persentase di atas --}}
                             <div class="pb-1.5 text-slate-500 text-[10px] font-bold font-['Plus_Jakarta_Sans']">
                                 {{ $val }}%
                             </div>
                             {{-- Bar Track & Fill --}}
-                            <div class="w-10 h-40 bg-slate-100 rounded-t-xl rounded-b-xs relative overflow-hidden flex items-end">
+                            <div class="w-full max-w-[40px] h-40 bg-slate-100 rounded-t-xl rounded-b-xs relative overflow-hidden flex items-end">
                                 <div class="w-full {{ $dInfo['bg_bar'] }} rounded-t-lg rounded-b-xs transition-all duration-500"
                                      style="height: {{ $barHeight }}%; background-color: {{ $dInfo['color'] }};">
                                 </div>

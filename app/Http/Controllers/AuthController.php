@@ -245,6 +245,7 @@ class AuthController extends Controller
             // 3. Buat akun orang tua.
             $user = User::create([
                 'username' => $validated['username'],
+                'nama' => $validated['nama'],
                 'password' => $validated['password'],
                 'must_change_password' => false,
                 'role' => 'ORANG_TUA',

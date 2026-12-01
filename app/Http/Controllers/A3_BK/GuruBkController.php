@@ -261,11 +261,35 @@ class GuruBkController extends Controller
             ->where('latest.status', 'selesai')
             ->groupBy('latest.id_riwayat_kelas');
 
+        $latestTimesX = DB::table('sesi_tes as stx')
+            ->join('riwayat_kelas as rkx', 'rkx.id_riwayat_kelas', '=', 'stx.id_riwayat_kelas')
+            ->join('kelas as kx', 'kx.id_kelas', '=', 'rkx.id_kelas')
+            ->select('rkx.id_siswa')
+            ->selectRaw('MAX(stx.waktu_selesai) as waktu_selesai')
+            ->where('stx.status', 'selesai')
+            ->where('kx.tingkat', 'X')
+            ->groupBy('rkx.id_siswa');
+        $subLatestTesX = DB::table('sesi_tes as latest_x')
+            ->join('riwayat_kelas as rkx', 'rkx.id_riwayat_kelas', '=', 'latest_x.id_riwayat_kelas')
+            ->join('kelas as kx', 'kx.id_kelas', '=', 'rkx.id_kelas')
+            ->joinSub($latestTimesX, 'ltx', function ($join): void {
+                $join->on('ltx.id_siswa', '=', 'rkx.id_siswa')
+                    ->on('ltx.waktu_selesai', '=', 'latest_x.waktu_selesai');
+            })
+            ->select('rkx.id_siswa')
+            ->selectRaw('MAX(latest_x.id_sesi_tes) as max_sesi_tes')
+            ->where('latest_x.status', 'selesai')
+            ->where('kx.tingkat', 'X')
+            ->groupBy('rkx.id_siswa');
+
         $query = DB::table('riwayat_kelas as rk')
             ->join('siswa as sw', 'sw.id_siswa', '=', 'rk.id_siswa')
             ->join('kelas as k', 'k.id_kelas', '=', 'rk.id_kelas')
             ->leftJoinSub($subLatestTes, 'lt', fn ($join) => $join->on('lt.id_riwayat_kelas', '=', 'rk.id_riwayat_kelas'))
-            ->leftJoin('sesi_tes as st', 'st.id_sesi_tes', '=', 'lt.max_sesi_tes')
+            ->leftJoinSub($subLatestTesX, 'ltx', fn ($join) => $join->on('ltx.id_siswa', '=', 'rk.id_siswa'))
+            ->leftJoin('sesi_tes as st', function ($join): void {
+                $join->on('st.id_sesi_tes', '=', DB::raw("CASE WHEN k.tingkat = 'XI' THEN ltx.max_sesi_tes ELSE lt.max_sesi_tes END"));
+            })
             ->where('rk.id_semester', $idSemester)
             ->whereIn('k.tingkat', $tingkatDitugaskan)
             ->select(
@@ -321,12 +345,17 @@ class GuruBkController extends Controller
             ->whereHas('kelas', fn ($query) => $query->whereIn('tingkat', $tingkatDitugaskan))
             ->findOrFail($id);
 
-        // Ambil sesi tes selesai terakhir
-        $sesi = SesiTes::with('hasilTes.dimensi')
-            ->where('id_riwayat_kelas', $rk->id_riwayat_kelas)
-            ->where('status', 'selesai')
-            ->orderByDesc('waktu_selesai')
-            ->first();
+        // Ambil sesi tes selesai terakhir (Kelas XI memakai riwayat tes Kelas X)
+        $sesiQuery = SesiTes::with('hasilTes.dimensi')->where('status', 'selesai');
+        if ($rk->kelas->tingkat === 'XI') {
+            $riwayatKelasX = RiwayatKelas::where('id_siswa', $rk->id_siswa)
+                ->whereHas('kelas', fn ($q) => $q->where('tingkat', 'X'))
+                ->pluck('id_riwayat_kelas');
+            $sesiQuery->whereIn('id_riwayat_kelas', $riwayatKelasX);
+        } else {
+            $sesiQuery->where('id_riwayat_kelas', $rk->id_riwayat_kelas);
+        }
+        $sesi = $sesiQuery->orderByDesc('waktu_selesai')->orderByDesc('id_sesi_tes')->first();
 
         $skorMap = [];
         if ($sesi) {
@@ -372,7 +401,7 @@ class GuruBkController extends Controller
         $ctx = $this->getKonteksGuru();
         $idSemester = $ctx['semester']->id_semester;
 
-        $query = PengajuanBk::with(['siswa'])
+        $query = PengajuanBk::with(['siswa.riwayatKelasAktif.kelas'])
             ->where('id_semester', $idSemester)
             ->where('id_guru', $ctx['guru']->id_guru)
             ->whereIn('status', ['menunggu', 'diproses', 'dijadwalkan']);
@@ -459,7 +488,7 @@ class GuruBkController extends Controller
         $ctx = $this->getKonteksGuru();
         $idSemester = $ctx['semester']->id_semester;
 
-        $query = PengajuanBk::with(['siswa', 'guru'])
+        $query = PengajuanBk::with(['siswa.riwayatKelasAktif.kelas', 'guru'])
             ->where('id_semester', $idSemester)
             ->where('id_guru', $ctx['guru']->id_guru)
             ->whereIn('status', ['selesai', 'ditolak']);

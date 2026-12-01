@@ -1,4 +1,4 @@
-/* ==========================================================
+﻿/* ==========================================================
    PRESENSI SISWA
    Semua style dibatasi pada halaman Presensi Siswa.
    ========================================================== */
@@ -14,7 +14,7 @@
     --ps-text: #1f2937;
     --ps-muted: #6b7a90;
     --ps-line: #b9c3d0;
-    --ps-font: "Plus Jakarta Sans", "Instrument Sans", Inter, system-ui,
+    --ps-font: "Plus Jakarta Sans", Inter, system-ui,
         -apple-system, "Segoe UI", Roboto, sans-serif;
 
     min-height: 100%;
@@ -408,7 +408,7 @@
     overflow-y: auto;
     padding: 24px 72px;
     background: rgba(40, 48, 58, .55);
-    font-family: "Plus Jakarta Sans", "Instrument Sans", Inter, system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
     font-size: 14px;
     color: #1f2937;
 }

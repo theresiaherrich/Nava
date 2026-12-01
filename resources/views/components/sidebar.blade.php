@@ -22,22 +22,14 @@
     $presensiMenus = [
         'siswa' => [
             ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.siswa', 'pattern' => 'presensi.siswa'],
-            ['label' => 'Presensi QR Code', 'icon' => 'qr', 'route' => 'presensi.qr-code', 'pattern' => 'presensi.qr-code*'],
-            ['label' => 'Presensi Manual', 'icon' => 'map-pin', 'route' => 'presensi.manual', 'pattern' => 'presensi.manual*'],
-            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
         ],
         'admin' => [
             ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.admin.riwayat', 'pattern' => 'presensi.admin.riwayat'],
             ['label' => 'Admin Presensi', 'icon' => 'scan', 'route' => 'presensi.admin', 'pattern' => 'presensi.admin'],
-            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
-            ['label' => 'Edit Presensi', 'icon' => 'pencil', 'route' => 'presensi.edit', 'pattern' => 'presensi.edit*'],
-            ['label' => 'Scan Presensi', 'icon' => 'scan', 'route' => 'presensi.scan', 'pattern' => 'presensi.scan*'],
         ],
         'budaya_positif' => [
             ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.budaya-positif', 'pattern' => 'presensi.budaya-positif'],
             ['label' => 'Admin Presensi', 'icon' => 'scan', 'route' => 'presensi.budaya-positif.admin-presensi', 'pattern' => 'presensi.budaya-positif.admin-presensi'],
-            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
-            ['label' => 'Scan Presensi', 'icon' => 'scan', 'route' => 'presensi.scan', 'pattern' => 'presensi.scan*'],
         ],
         'guru' => [
             ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.guru', 'pattern' => 'presensi.guru'],
@@ -73,7 +65,7 @@
 
     if ($role === 'admin') {
         $a3Label = 'Pemetaan Minat & Konseling';
-        $a3SubTitle = 'Admin Modul A3';
+        $a3SubTitle = 'Administrator';
         $a3Items = [
             ['label' => 'Dashboard', 'icon' => 'home', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard*'],
             ['label' => 'Dimensi RIASEC', 'icon' => 'sliders', 'route' => 'admin.dimensi', 'pattern' => 'admin.dimensi*'],
@@ -127,6 +119,9 @@
                 ['label' => 'Pengajuan BK', 'icon' => 'message', 'route' => 'siswa.pengajuan-bk', 'pattern' => 'siswa.pengajuan-bk*'],
             ];
         }
+    } elseif (in_array($role, ['budaya_positif', 'kurikulum'], true)) {
+        $a3Label = 'BK';
+        $a3Items = [];
     } else {
         // Fallback jika role lain
         $a3Label = 'Bimbingan Konseling';
@@ -137,7 +132,7 @@
         ];
     }
 
-    // Menu default gabungan A1, A2, A3, A4
+    // Menu default gabungan A1 (langsung tanpa sub-sidebar), A2, A3, A4
     $defaultMenu = [
         [
             'code' => 'A1', 'label' => 'Presensi', 'icon' => 'calendar', 'sub_title' => 'Presensi', 'items' => $presensiItems,
@@ -153,7 +148,10 @@
         ],
     ];
 
-    $menu = $menu ?? $defaultMenu;
+    $menu = $menu ?? array_merge(
+        $presensiItems,
+        array_slice($defaultMenu, 1)
+    );
 
     $resolve = function (?string $route) {
         if (! $route) {
@@ -229,9 +227,6 @@
                                 class="sb-item sb-toggle {{ $groupActive ? 'is-active' : '' }}"
                                 aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
                             {!! $svg($m['icon']) !!}
-                            @if (! empty($m['code']))
-                                <span class="sb-item__code">{{ $m['code'] }}</span>
-                            @endif
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                             {!! $svg('chev', 'sb-chevron') !!}
                         </button>
@@ -255,16 +250,13 @@
                         </div>
                     @else
                         @php
-                            $active = $isActive($m['pattern'] ?? null);
+                            $active = $isActive($m['pattern'] ?? $m['route'] ?? null);
                         @endphp
 
-                        <a href="{{ $m['href'] ?? '#' }}"
+                        <a href="{{ $m['href'] ?? $resolve($m['route'] ?? null) }}"
                            class="sb-item {{ $active ? 'is-active' : '' }}"
                            @if ($active) aria-current="page" @endif>
                             {!! $svg($m['icon']) !!}
-                            @if (! empty($m['code']))
-                                <span class="sb-item__code">{{ $m['code'] }}</span>
-                            @endif
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                         </a>
                     @endif

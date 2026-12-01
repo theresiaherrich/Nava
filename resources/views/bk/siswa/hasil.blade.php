@@ -293,7 +293,7 @@
             </p>
         </div>
         @if(in_array($tingkat, ['X', 'XI']))
-            <a href="{{ route('siswa.mapel-pilihan') }}"
+            <a href="{{ route('siswa.mapel-pilihan', ['sesi' => $sesiTes->id_sesi_tes]) }}"
                class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2 flex-none"
                style="background-color: #0284c7;">
                 <span>Lihat Rekomendasi Mapel</span>
@@ -302,7 +302,7 @@
                 </svg>
             </a>
         @else
-            <a href="{{ route('siswa.rekomendasi-prodi') }}"
+            <a href="{{ route('siswa.rekomendasi-prodi', ['sesi' => $sesiTes->id_sesi_tes]) }}"
                class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2 flex-none"
                style="background-color: #0284c7;">
                 <span>Lihat Rekomendasi Prodi</span>

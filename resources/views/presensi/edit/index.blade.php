@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Admin Presensi')
@@ -9,7 +9,7 @@
         min-height: 100vh;
         padding: 20px;
         background: #f4f6fa;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         color: #292331;
     }
 
@@ -242,7 +242,7 @@
 
             <div class="form-bottom">
                 <div class="location-status">
-                    <span>📍</span>
+                    <span>ðŸ“</span>
                     <span id="locationStatus">Memeriksa lokasi...</span>
                 </div>
 

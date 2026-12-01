@@ -1,7 +1,8 @@
 // Topbar (<x-topbar>): dropdown, pencarian, dan pintasan Ctrl/⌘ + K.
 document.addEventListener('DOMContentLoaded', () => {
     const bar = document.querySelector('[data-topbar]');
-    if (!bar) return;
+    if (!bar || bar.dataset.tbBound === '1') return;
+    bar.dataset.tbBound = '1';
 
     /* ---------- Dropdown (tahun ajaran, notifikasi, profil) ---------- */
     const dropdowns = [...bar.querySelectorAll('[data-tb-dd]')];

@@ -87,7 +87,7 @@
                                     <span class="text-xs font-semibold text-gray-800">{{ $namaSiswa }}</span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-xs text-gray-800">{{ $item->siswa->kelas ?? $item->kelas ?? '-' }}</td>
+                            <td class="px-4 py-3 text-xs text-gray-800">{{ $item->siswa?->riwayatKelasAktif?->kelas?->nama ?? '-' }}</td>
                             <td class="px-4 py-3 text-xs text-gray-800 max-w-[160px] truncate" title="{{ $item->topik ?? '-' }}">{{ $item->topik ?? '-' }}</td>
                             <td class="px-4 py-3 text-xs text-gray-800">
                                 {{ $item->updated_at ? \Carbon\Carbon::parse($item->updated_at)->format('d M Y') : '-' }}

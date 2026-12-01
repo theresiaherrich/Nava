@@ -46,7 +46,7 @@
                                 </span>
                             </td>
                             <td class="px-5 py-4">
-                                <a href="{{ route('siswa.hasil') }}"
+                                <a href="{{ route('siswa.hasil', ['sesi' => $item->id_sesi_tes]) }}"
                                     class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#009bf2] text-white text-[10px] font-bold rounded-lg hover:bg-blue-600 transition">
                                     Lihat Hasil
                                 </a>

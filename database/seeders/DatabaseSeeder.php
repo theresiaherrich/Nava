@@ -53,9 +53,27 @@ class DatabaseSeeder extends Seeder
             'must_change_password' => 0,
         ]);
 
-        // 4. Akun Guru / Guru BK (username: rina.wulandari | password: password123)
+        // 3b. Akun Budaya Positif & Kurikulum (password: password123)
+        DB::table('user')->insert([
+            [
+                'username'             => 'budaya.positif',
+                'nama'                 => 'Petugas Budaya Positif',
+                'password'             => $password,
+                'role'                 => 'BUDAYA_POSITIF',
+                'must_change_password' => 0,
+            ],
+            [
+                'username'             => 'kurikulum',
+                'nama'                 => 'Admin Kurikulum',
+                'password'             => $password,
+                'role'                 => 'KURIKULUM',
+                'must_change_password' => 0,
+            ],
+        ]);
+
+        // 4. Akun Guru / Guru BK (username: guru | password: password123)
         $idUserGuru = DB::table('user')->insertGetId([
-            'username'             => 'rina.wulandari',
+            'username'             => 'guru',
             'nama'                 => 'Rina Wulandari, S.Pd.',
             'password'             => $password,
             'role'                 => 'GURU',

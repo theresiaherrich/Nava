@@ -16,7 +16,7 @@
         <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm max-w-2xl">
 
             {{-- Info Readonly --}}
-            <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <div>
                     <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1">Kode</p>
                     <p class="text-sm font-extrabold text-[#089BD5] tracking-widest">{{ $dimensi->kode }}</p>

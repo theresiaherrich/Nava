@@ -48,7 +48,7 @@
         <div class="lg:col-span-2 space-y-5">
 
             {{-- Ilustrasi & Pesan Utama --}}
-            <div class="bg-white p-10 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center">
+            <div class="bg-white p-6 sm:p-10 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center">
                 <div class="w-20 h-20 rounded-full bg-sky-50 flex items-center justify-center mb-5">
                     <svg class="w-10 h-10 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>

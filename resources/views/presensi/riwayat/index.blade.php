@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Presensi')
@@ -19,7 +19,7 @@
 @push('styles')
 <style>
 .presensi-page {
-    font-family:'Poppins',sans-serif;
+    font-family:'Plus Jakarta Sans',sans-serif;
     background:#f3f5f9;
     min-height:100vh;
     padding:12px;

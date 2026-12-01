@@ -1,4 +1,4 @@
-/* resources/css/presensi/guru.css
+﻿/* resources/css/presensi/guru.css
    Halaman Kelola Presensi (Guru Wali Kelas). Semua style dibatasi di .gw-page / .gw-modal. */
 
 .gw-page {
@@ -10,7 +10,7 @@
     --gw-text: #1f2937;
     --gw-muted: #6b7a90;
     --gw-line: #b9c3d0;
-    --gw-font: "Poppins", "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --gw-font: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
     min-height: 100%;
     padding: 20px 24px 32px;
@@ -206,7 +206,7 @@
 .gw-modal {
     position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
     padding: 24px 72px; background: rgba(40, 48, 58, .55);
-    font-family: "Poppins", "Plus Jakarta Sans", Inter, system-ui, sans-serif; font-size: 13px; color: #1f2937;
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; font-size: 13px; color: #1f2937;
 }
 .gw-modal.is-open { display: flex; }
 

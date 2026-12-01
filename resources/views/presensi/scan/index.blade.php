@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Admin Presensi')
@@ -10,7 +10,7 @@
 }
 
 .scan-page {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     padding: 12px;
     min-height: 100vh;
     background: #f3f5f9;

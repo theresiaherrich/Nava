@@ -1,10 +1,10 @@
-/* ==========================================================
+﻿/* ==========================================================
    TAMBAHAN (tempel di PALING BAWAH resources/css/presensi/budaya-positif.css)
    Menyesuaikan elemen baru: ikon SVG, avatar, donat dinamis, area kamera.
    ========================================================== */
 
 .bp-container {
-    font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     padding: 20px 24px 32px;
 }
 .bp-container [hidden] { display: none !important; }
@@ -68,7 +68,7 @@
    Menyesuaikan elemen baru: ikon SVG, avatar, donat dinamis, area kamera.
    ========================================================== */
 
-.bp-container { font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif; }
+.bp-container { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 .bp-container [hidden] { display: none !important; }
 
 /* ikon SVG menggantikan Font Awesome */

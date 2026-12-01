@@ -90,7 +90,7 @@
                     @endif
                 </div>
             @empty
-                <div class="col-span-3 text-center py-10 text-gray-400">
+                <div class="col-span-full text-center py-10 text-gray-400">
                     <p class="text-xs">Rekomendasi mapel belum tersedia.</p>
                 </div>
             @endforelse

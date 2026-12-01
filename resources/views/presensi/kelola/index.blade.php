@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Kelola Presensi')
@@ -107,7 +107,7 @@
 @push('styles')
 <style>
     .kelola-page {
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         color: #292d38;
         padding: 20px 24px 32px;
         background: #f3f5f9;
@@ -833,7 +833,7 @@
         <div class="search-box">
             <input type="text" id="searchSiswa"
                 placeholder="Ketik nama, nisn, atau kelas siswa">
-            <i>⌕</i>
+            <i>âŒ•</i>
         </div>
 
         <div class="profile-info">
@@ -842,7 +842,7 @@
                 <strong>Mutiara Bintang</strong>
                 <small>Wali Kelas</small>
             </div>
-            <span style="margin-left:15px;">⌄</span>
+            <span style="margin-left:15px;">âŒ„</span>
         </div>
 
     </div>
@@ -1056,7 +1056,7 @@
                                 <button type="button" class="btn-edit"
                                     onclick="openEdit(this.closest('tr'))"
                                     title="Edit Presensi">
-                                    ✎
+                                    âœŽ
                                 </button>
                             </td>
 
@@ -1084,7 +1084,7 @@
     <div class="modal-content">
 
         <button class="modal-close" onclick="closeModal('biodataModal')">
-            ×
+            Ã—
         </button>
 
         <div class="biodata-layout">
@@ -1134,7 +1134,7 @@
 
                 <button class="btn-biodata-edit"
                     onclick="editDariBiodata()">
-                    Edit ✎
+                    Edit âœŽ
                 </button>
 
             </div>
@@ -1151,7 +1151,7 @@
     <div class="modal-content edit-modal-content">
 
         <button class="modal-close" onclick="closeModal('editModal')">
-            ×
+            Ã—
         </button>
 
         <h3>Edit Presensi Siswa</h3>
@@ -1208,7 +1208,7 @@
         </div>
 
         <button type="button" class="btn-save" onclick="simpanEdit()">
-            Simpan Perubahan ✎
+            Simpan Perubahan âœŽ
         </button>
 
     </div>

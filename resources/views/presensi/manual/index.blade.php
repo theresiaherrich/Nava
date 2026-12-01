@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Admin Presensi')
@@ -6,7 +6,7 @@
 @push('styles')
 <style>
     .manual-page {
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
         padding: 20px 24px 32px;
         background: #f3f5f9;
         min-height: 100vh;

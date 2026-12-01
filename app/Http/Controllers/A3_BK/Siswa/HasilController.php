@@ -7,6 +7,7 @@ use App\Models\DimensiRiasec;
 use App\Models\RiwayatKelas;
 use App\Models\SesiTes;
 use App\Services\RekomendasiService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -16,7 +17,7 @@ class HasilController extends Controller
 {
     public function __construct(private RekomendasiService $rekomendasiService) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $ctx = $this->getKonteksSiswa();
         $tingkat = $ctx['riwayat']->kelas->tingkat;
@@ -24,7 +25,13 @@ class HasilController extends Controller
         $sesiTesQuery = SesiTes::with(['hasilTes.dimensi'])
             ->where('status', 'selesai');
 
-        if ($tingkat === 'XI') {
+        if ($request->filled('sesi')) {
+            $riwayatSiswaIds = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
+                ->pluck('id_riwayat_kelas');
+
+            $sesiTesQuery->whereIn('id_riwayat_kelas', $riwayatSiswaIds)
+                ->where('id_sesi_tes', (int) $request->query('sesi'));
+        } elseif ($tingkat === 'XI') {
             $riwayatKelasX = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
                 ->whereHas('kelas', fn ($q) => $q->where('tingkat', 'X'))
                 ->pluck('id_riwayat_kelas');
@@ -36,6 +43,10 @@ class HasilController extends Controller
         $sesiTes = $sesiTesQuery->orderByDesc('waktu_selesai')->orderByDesc('id_sesi_tes')->first();
 
         if (! $sesiTes) {
+            if ($request->filled('sesi')) {
+                return redirect()->route('siswa.riwayat-tes')
+                    ->with('info', 'Data sesi tes yang dipilih tidak ditemukan.');
+            }
             if ($tingkat === 'XI') {
                 return redirect()->route('siswa.dashboard')
                     ->with('info', 'Data tes RIASEC kelas X belum tersedia.');
@@ -49,14 +60,15 @@ class HasilController extends Controller
 
         $rekomendasiMapel = null;
         $rekomendasiProdi = null;
+        $tingkatSesi = strtoupper($sesiTes->tingkat ?? $tingkat);
 
-        if (in_array($tingkat, ['X', 'XI'])) {
+        if (in_array($tingkatSesi, ['X', 'XI'])) {
             $rekomendasiMapel = $this->rekomendasiService->rekomendasiMapel($sesiTes->id_sesi_tes)->take(5);
             if ($rekomendasiMapel->isEmpty()) {
                 $rekomendasiMapel = $this->rekomendasiService->hitungDanSimpanMapel($sesiTes)->take(5);
             }
         }
-        if ($tingkat === 'XII') {
+        if ($tingkatSesi === 'XII') {
             $rekomendasiProdi = $this->rekomendasiService->rekomendasiProdi($sesiTes->id_sesi_tes)->take(5);
             if ($rekomendasiProdi->isEmpty()) {
                 $rekomendasiProdi = $this->rekomendasiService->hitungDanSimpanProdi($sesiTes)->take(5);
@@ -72,7 +84,7 @@ class HasilController extends Controller
         )));
     }
 
-    public function mapelPilihan()
+    public function mapelPilihan(Request $request)
     {
         $ctx = $this->getKonteksSiswa();
         $tingkat = $ctx['riwayat']->kelas->tingkat;
@@ -81,33 +93,32 @@ class HasilController extends Controller
             abort(403, 'Rekomendasi mata pelajaran tidak tersedia untuk jenjang Anda.');
         }
 
-        if ($tingkat === 'X') {
-            // Ambil sesi tes kelas X semester aktif
-            $sesiTesX = SesiTes::with(['hasilTes.dimensi'])
-                ->where('id_riwayat_kelas', $ctx['riwayat']->id_riwayat_kelas)
-                ->where('status', 'selesai')
-                ->orderByDesc('waktu_selesai')
-                ->first();
+        $riwayatKelasX = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
+            ->whereHas('kelas', fn ($q) => $q->where('tingkat', 'X'))
+            ->pluck('id_riwayat_kelas');
 
-            if (! $sesiTesX) {
+        $sesiTesQuery = SesiTes::with(['hasilTes.dimensi'])
+            ->where('status', 'selesai');
+
+        if ($request->filled('sesi')) {
+            $sesiTesQuery->whereIn('id_riwayat_kelas', $riwayatKelasX)
+                ->where('id_sesi_tes', (int) $request->query('sesi'));
+        } elseif ($tingkat === 'X') {
+            $sesiTesQuery->where('id_riwayat_kelas', $ctx['riwayat']->id_riwayat_kelas);
+        } else {
+            $sesiTesQuery->whereIn('id_riwayat_kelas', $riwayatKelasX);
+        }
+
+        $sesiTesX = $sesiTesQuery->orderByDesc('waktu_selesai')->orderByDesc('id_sesi_tes')->first();
+
+        if (! $sesiTesX) {
+            if ($tingkat === 'X') {
                 return redirect()->route('siswa.tes.petunjuk')
                     ->with('info', 'Kamu harus menyelesaikan tes RIASEC terlebih dahulu untuk melihat rekomendasi mata pelajaran pilihan.');
             }
-        } else {
-            $riwayatKelasX = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
-                ->whereHas('kelas', fn ($q) => $q->where('tingkat', 'X'))
-                ->pluck('id_riwayat_kelas');
 
-            $sesiTesX = SesiTes::with(['hasilTes.dimensi'])
-                ->whereIn('id_riwayat_kelas', $riwayatKelasX)
-                ->where('status', 'selesai')
-                ->orderByDesc('waktu_selesai')
-                ->first();
-
-            if (! $sesiTesX) {
-                return redirect()->route('siswa.dashboard')
-                    ->with('info', 'Data riwayat tes RIASEC kelas X tidak ditemukan.');
-            }
+            return redirect()->route('siswa.dashboard')
+                ->with('info', 'Data riwayat tes RIASEC kelas X tidak ditemukan.');
         }
 
         $rekomendasiMapel = $this->rekomendasiService->rekomendasiMapel($sesiTesX->id_sesi_tes)->take(5);
@@ -122,26 +133,39 @@ class HasilController extends Controller
         )));
     }
 
-    public function rekomendasiProdi()
+    public function rekomendasiProdi(Request $request)
     {
         $ctx = $this->getKonteksSiswa();
         $tingkat = $ctx['riwayat']->kelas->tingkat;
 
-        $sesiTes = SesiTes::with(['hasilTes.dimensi'])
-            ->where('id_riwayat_kelas', $ctx['riwayat']->id_riwayat_kelas)
-            ->where('status', 'selesai')
-            ->orderByDesc('waktu_selesai')
-            ->first();
-
-        if (! $sesiTes) {
-            $riwayatLain = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
+        if ($request->filled('sesi')) {
+            $riwayatSiswaIds = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
                 ->pluck('id_riwayat_kelas');
 
             $sesiTes = SesiTes::with(['hasilTes.dimensi'])
-                ->whereIn('id_riwayat_kelas', $riwayatLain)
+                ->whereIn('id_riwayat_kelas', $riwayatSiswaIds)
+                ->where('status', 'selesai')
+                ->where('id_sesi_tes', (int) $request->query('sesi'))
+                ->first();
+        } else {
+            $sesiTes = SesiTes::with(['hasilTes.dimensi'])
+                ->where('id_riwayat_kelas', $ctx['riwayat']->id_riwayat_kelas)
                 ->where('status', 'selesai')
                 ->orderByDesc('waktu_selesai')
+                ->orderByDesc('id_sesi_tes')
                 ->first();
+
+            if (! $sesiTes) {
+                $riwayatLain = RiwayatKelas::where('id_siswa', $ctx['siswa']->id_siswa)
+                    ->pluck('id_riwayat_kelas');
+
+                $sesiTes = SesiTes::with(['hasilTes.dimensi'])
+                    ->whereIn('id_riwayat_kelas', $riwayatLain)
+                    ->where('status', 'selesai')
+                    ->orderByDesc('waktu_selesai')
+                    ->orderByDesc('id_sesi_tes')
+                    ->first();
+            }
         }
 
         if (! $sesiTes) {

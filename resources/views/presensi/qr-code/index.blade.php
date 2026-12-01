@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.app')
 
 @section('title', 'Presensi QR Code')
@@ -93,13 +93,13 @@
                 <div class="search-box">
                     <input type="search" id="searchHistory"
                            placeholder="Cari riwayat presensi...">
-                    <span>⌕</span>
+                    <span>âŒ•</span>
                 </div>
             </div>
 
             <div class="history-content" id="historyContent">
                 <div class="empty-history">
-                    <div class="empty-icon">▤</div>
+                    <div class="empty-icon">â–¤</div>
                     <strong>Belum ada riwayat presensi</strong>
                     <p>Riwayat presensi akan ditampilkan setelah data tersedia.</p>
                 </div>
@@ -114,7 +114,7 @@
 <div class="modal-overlay" id="aturanModal">
     <div class="aturan-modal">
 
-        <button class="modal-close" onclick="closeAturan()">×</button>
+        <button class="modal-close" onclick="closeAturan()">Ã—</button>
 
         <div class="aturan-tabs">
             <button class="tab-button active" onclick="showTab('presensi', this)">
@@ -181,7 +181,7 @@
 <!-- MODAL QR CODE -->
 <div class="modal-overlay" id="qrModal">
     <div class="qr-modal">
-        <button class="modal-close" onclick="closeQR()">×</button>
+        <button class="modal-close" onclick="closeQR()">Ã—</button>
 
         <div class="qr-large">
             <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -220,7 +220,7 @@
 .presensi-wrapper {
     min-height: 100vh;
     background: #f4f6f9;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     color: #333b46;
     padding: 0 25px 30px;
 }

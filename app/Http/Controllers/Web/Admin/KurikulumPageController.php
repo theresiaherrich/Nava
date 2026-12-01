@@ -9,8 +9,11 @@ use App\Models\PeriodeNilai;
 use App\Models\Rapor;
 use App\Models\RiwayatKelas;
 use App\Models\Rombel;
+use App\Models\Semester;
+use App\Models\TahunAjaran;
 use App\Models\WaliKelas;
 use App\Services\PeriodeService;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -96,6 +99,43 @@ class KurikulumPageController extends AdminPageController
                 'kunci' => $kelas->where('status', 'dikunci')->count(),
                 'terbit' => $kelas->filter(fn ($k) => $k['terbit'] > 0)->count(),
                 'total' => $kelas->count(),
+            ],
+        ]);
+    }
+
+    /** Tahun Ajaran & Semester — Figma 3.02 (2222:66779), pop-up Aktifkan 3.03 (2222:67019). */
+    public function tahunAjaran(): View
+    {
+        $aktif = $this->semester();
+        $tanggal = $this->dummy()['semester_tanggal'] ?? [];
+        $urut = fn (Semester $s) => (int) substr($s->tahunAjaran->nama, 0, 4) * 2 + ($s->nama === 'GENAP' ? 1 : 0);
+        $kunciAktif = $urut($aktif);
+
+        $daftar = Semester::with('tahunAjaran')->get()->map(function (Semester $s) use ($tanggal, $urut, $kunciAktif) {
+            [$mulai, $selesai] = $tanggal[$s->tahunAjaran->nama.' '.$s->nama] ?? [null, null];
+            $k = $urut($s);
+
+            return (object) [
+                'id' => $s->id_semester, 'ta' => $s->tahunAjaran->nama, 'nama' => ucfirst(strtolower($s->nama)), 'kunci' => $k,
+                'mulai' => $mulai ? Carbon::parse($mulai) : null, 'selesai' => $selesai ? Carbon::parse($selesai) : null,
+                'status' => $s->aktif ? 'Aktif' : ($k > $kunciAktif ? 'Akan datang' : 'Selesai'),
+            ];
+        })->sortBy(fn ($s) => [['Aktif' => 0, 'Akan datang' => 1, 'Selesai' => 2][$s->status], $s->status === 'Akan datang' ? $s->kunci : -$s->kunci])->values();
+
+        $sts = $this->sts();
+        $kelasTerbit = Rapor::where('id_periode', $sts->id_periode)->where('rapor.status', 'terbit')
+            ->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'rapor.id_riwayat_kelas')->distinct()->count('riwayat_kelas.id_kelas');
+
+        return view('admin.kurikulum.tahun-ajaran', [
+            'aktif' => $daftar->firstWhere('status', 'Aktif'), 'daftar' => $daftar,
+            'jumlahTa' => TahunAjaran::count(),
+            'saran' => ($t = (int) substr(TahunAjaran::max('nama'), 0, 4) + 1).'/'.($t + 1),
+            'aktivasi' => [
+                'semester' => ucfirst(strtolower($aktif->nama)),
+                'kelasTerbit' => $kelasTerbit,
+                'kelas' => Kelas::where('id_tahun_ajaran', $aktif->id_tahun_ajaran)->count(),
+                'rombel' => Rombel::where('id_semester', $aktif->id_semester)->count(),
+                'wali' => WaliKelas::where('id_semester', $aktif->id_semester)->count(),
             ],
         ]);
     }

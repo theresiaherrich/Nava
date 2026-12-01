@@ -283,3 +283,25 @@ Alpine.data('adRelasi', () => ({
         catch (e) { toast(e.message, 'danger'); }
     },
 }));
+
+/* ---------- Kurikulum · Tahun Ajaran & Semester (Figma 3.02/3.03) ---------- */
+Alpine.data('adTahunAjaran', saran => ({
+    nama: saran, pilih: { id: null, label: '', nama: '' }, error: '', sibuk: false,
+    tambah() { this.nama = saran; this.error = ''; this.$dispatch('open-modal', 'ta-baru'); },
+    konfirmasi(s) { this.pilih = s; this.error = ''; this.$dispatch('open-modal', 'aktifkan'); },
+    async simpan() {
+        if (!/^\d{4}\/\d{4}$/.test(this.nama.trim())) { this.error = 'Format tahun ajaran harus TTTT/TTTT, misalnya ' + saran + '.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            await api('/kurikulum/tahun-ajaran', 'POST', { nama: this.nama.trim() });
+            flash(`Tahun ajaran ${this.nama.trim()} ditambahkan`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    async aktifkan() {
+        this.sibuk = true; this.error = '';
+        try {
+            await api(`/kurikulum/semester/${this.pilih.id}/aktifkan`, 'POST');
+            flash(`Semester ${this.pilih.label} diaktifkan`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));

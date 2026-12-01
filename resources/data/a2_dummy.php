@@ -50,4 +50,15 @@ return [
         'Perlu meningkatkan kehadiran' => 'Ananda perlu meningkatkan kehadiran dan ketepatan waktu.',
         'Pertahankan prestasi' => 'Pertahankan prestasi belajar yang sudah baik.',
     ],
+
+    // TODO: data dari backend — tabel `semester` belum punya kolom tanggal mulai/selesai.
+    // Kunci: "<nama tahun ajaran> <GANJIL|GENAP>" => [mulai, selesai] (Y-m-d).
+    'semester_tanggal' => [
+        '2026/2027 GANJIL' => ['2026-07-15', '2026-12-19'],
+        '2026/2027 GENAP' => ['2027-01-04', '2027-06-25'],
+        '2025/2026 GENAP' => ['2026-01-05', '2026-06-26'],
+        '2025/2026 GANJIL' => ['2025-07-14', '2025-12-19'],
+        '2024/2025 GENAP' => ['2025-01-06', '2025-06-27'],
+        '2024/2025 GANJIL' => ['2024-07-15', '2024-12-20'],
+    ],
 ];

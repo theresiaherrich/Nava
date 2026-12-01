@@ -252,3 +252,15 @@
     .ad-cols--60, .ad-cols--68, .ad-cols--70, .ad-cols--35, .ad-cols--40 { grid-template-columns: minmax(0, 1fr); }
 }
 .ad-check.is-selected { border-color: var(--ad-primary); background: #eaf5fd; }
+
+/* Kurikulum · Tahun Ajaran (3.02/3.03) */
+.ad-page .ad-hero { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 18px 20px; border: 1px solid #c9e3f5; border-radius: 12px; background: #eaf5fd; }
+.ad-page .ad-hero__icon { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #d7e6f2; border-radius: 10px; background: #fff; color: var(--ad-link); }
+.ad-page .ad-hero__label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ad-link); }
+.ad-page .ad-hero__title { margin: 2px 0; font-size: 20px; font-weight: 700; color: #0a3d63; }
+.ad-page .ad-hero__sub { font-size: 12px; color: #4a6680; }
+.ad-page .ad-rules { display: grid; gap: 12px; padding: 4px 16px 16px; font-size: 12px; color: #2b3546; }
+.ad-page .ad-rules li { display: flex; gap: 10px; line-height: 1.5; }
+.ad-page .ad-rules li > svg { flex: none; margin-top: 2px; color: #5d687a; }
+.ad-page .ad-rules li.is-warn > svg { color: #d97706; }
+.ad-modal-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 999px; background: #fdecd9; color: #c25e00; }

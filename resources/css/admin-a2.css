@@ -251,3 +251,4 @@
     .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ad-cols--60, .ad-cols--68, .ad-cols--70, .ad-cols--35, .ad-cols--40 { grid-template-columns: minmax(0, 1fr); }
 }
+.ad-check.is-selected { border-color: var(--ad-primary); background: #eaf5fd; }

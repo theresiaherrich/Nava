@@ -551,3 +551,36 @@ Alpine.data('adDkn', ({ idPeriode, kelas }) => ({
         } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Format Rapor (Figma 7.01) & pratinjau kertas rapor ---------- */
+export const tanggalId = ymd => ymd ? new Date(`${ymd}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+export const kolomTp = d => [...new Set((d?.mapel ?? []).flatMap(m => Object.keys(m.tp ?? {}).map(Number)))].sort((a, b) => a - b);
+
+Alpine.data('adFormatRapor', ({ template, contoh, form }) => ({
+    template, contoh, form: structuredClone(form), awal: JSON.stringify(form), jenis: 'SAS', error: '', sibuk: false,
+    berubah() { return JSON.stringify(this.form) !== this.awal; },
+    get kertas() {
+        const f = this.form;
+        const t = this.template[this.jenis];
+        const sts = this.jenis === 'STS';
+        return {
+            kop1: f.kop_1, kop2: f.kop_2, sekolah: f.sekolah, alamat: f.alamat, kontak: f.kontak, jenis: this.jenis,
+            judul: t.judul || (sts ? 'LAPORAN HASIL BELAJAR — SUMATIF TENGAH SEMESTER' : 'LAPORAN HASIL BELAJAR'),
+            d: this.contoh?.[this.jenis] ?? null, tempat: f.tempat, tanggal: tanggalId(sts ? f.tgl_sts : f.tgl_sem), komp: f.komp,
+            kolomTp: sts ? kolomTp(this.contoh?.STS) : [], halaman: sts ? 1 : 2,
+        };
+    },
+    async simpan() {
+        if (!this.form.tempat.trim()) { this.error = 'Tempat cetak wajib diisi.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            for (const jenis of ['STS', 'SAS']) {
+                const t = this.template[jenis];
+                const data = { tempat_cetak: this.form.tempat.trim(), tampilkan_deskripsi: jenis === 'SAS' ? !!this.form.komp.capaian : !!t.tampilkan_deskripsi };
+                if (t.id_template) await api(`/kurikulum/template-rapor/${t.id_template}`, 'PUT', data);
+                else await api('/kurikulum/template-rapor', 'POST', { ...data, jenis, nama: t.nama, versi: t.versi, view: t.view, judul: t.judul, aktif: true });
+            }
+            flash('Format rapor disimpan'); window.location.reload();
+        } catch (e) { this.error = e.message; toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

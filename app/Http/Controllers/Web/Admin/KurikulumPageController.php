@@ -10,11 +10,14 @@ use App\Models\PeriodeNilai;
 use App\Models\Rapor;
 use App\Models\RiwayatKelas;
 use App\Models\Rombel;
+use App\Models\Sekolah;
 use App\Models\Semester;
 use App\Models\TahunAjaran;
+use App\Models\TemplateRapor;
 use App\Models\WaliKelas;
 use App\Services\DknService;
 use App\Services\PeriodeService;
+use App\Services\RaporService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -411,6 +414,41 @@ class KurikulumPageController extends AdminPageController
                 'sekolah' => RiwayatKelas::where('id_semester', $sem->id_semester)->count(), 'jumlahKelasSekolah' => Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->count(),
             ],
             'siswa' => $kelasSiswa ? $hasil[$kelasSiswa] : null, 'kelasSiswa' => $kelasSiswa, 'singkat' => $singkat,
+        ]);
+    }
+
+    /** Template aktif per jenis; bila belum ada, objek sementara (tidak disimpan) dengan nilai bawaan. */
+    protected function templateRapor(string $jenis): TemplateRapor
+    {
+        return TemplateRapor::aktifUntuk($jenis) ?? new TemplateRapor([
+            'jenis' => $jenis, 'nama' => $jenis === 'STS' ? 'Rapor STS Kurikulum Merdeka' : 'Rapor Semester Kurikulum Merdeka',
+            'versi' => '2026.1', 'view' => $jenis === 'STS' ? 'rapor.sts' : 'rapor.semester', 'tempat_cetak' => 'Malang',
+            'judul' => $jenis === 'STS' ? 'LAPORAN HASIL BELAJAR — SUMATIF TENGAH SEMESTER' : 'LAPORAN HASIL BELAJAR — SEMESTER GANJIL',
+            'tampilkan_deskripsi' => $jenis === 'SAS', 'aktif' => true,
+        ]);
+    }
+
+    /** Snapshot data rapor satu siswa untuk pratinjau (RaporService::bangun, hanya baca). */
+    protected function contohRapor(RiwayatKelas $anggota, PeriodeNilai $periode, TemplateRapor $template): array
+    {
+        return app(RaporService::class)->bangun($anggota, $periode, $template);
+    }
+
+    /** Format Rapor — Figma 7.01 (2222:72904). Template lewat /api/kurikulum/template-rapor; identitas sekolah dikelola Operator. */
+    public function formatRapor(): View
+    {
+        $sem = $this->semester();
+        $f = $this->dummy()['format_rapor'] ?? [];
+        $periode = $this->periode->pastikanAda($sem);
+        $tpl = ['STS' => $this->templateRapor('STS'), 'SAS' => $this->templateRapor('SAS')];
+        $anggota = RiwayatKelas::where('id_semester', $sem->id_semester)
+            ->whereHas('siswa', fn ($q) => $q->where('nis', $f['contoh_siswa'] ?? ''))->first()
+            ?? RiwayatKelas::where('id_semester', $sem->id_semester)->first();
+
+        return view('admin.kurikulum.format-rapor', [
+            'sekolah' => Sekolah::find(1), 'f' => $f,
+            'template' => collect($tpl)->map(fn ($t) => $t->only(['id_template', 'jenis', 'nama', 'versi', 'view', 'judul', 'tempat_cetak', 'tampilkan_deskripsi'])),
+            'contoh' => $anggota ? collect($tpl)->map(fn ($t, $j) => $this->contohRapor($anggota, $periode->firstWhere('jenis', $j), $t)) : null,
         ]);
     }
 

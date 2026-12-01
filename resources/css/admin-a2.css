@@ -357,3 +357,12 @@
 .ad-xls { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; background: #e7f6ee; color: #157a46; }
 .ad-avg { background: #f2f9fe; }
 .ad-pop__item > span:last-child { flex: 1; min-width: 0; }
+
+/* Kurikulum · Format Rapor (7.01) */
+.ad-sections > * + * { padding-top: 16px; border-top: 1px solid var(--ad-line-soft); }
+.ad-sections { gap: 16px; }
+.ad-sec-title { font-size: 13px; font-weight: 700; color: var(--ad-ink); }
+.ad-dropzone { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px dashed #cfd6e0; border-radius: 10px; font-size: 12px; color: var(--ad-soft); }
+.ad-dropzone > span { flex: 1; }
+.ad-toggle { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: var(--ad-ink-2); cursor: pointer; }
+.ad-paper p { margin: 0; }

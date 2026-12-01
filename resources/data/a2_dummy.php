@@ -97,4 +97,17 @@ return [
 
     // Siswa contoh default pada pratinjau deskripsi (KKTP & Deskripsi).
     'pratinjau_siswa' => 'Dimas Saputra',
+
+    // TODO: data dari backend — pengaturan Format Rapor yang belum punya kolom (template_rapor/sekolah):
+    // kop baris 1–2, logo, kontak, tanda tangan, tanggal rapor, dan komponen selain capaian kompetensi.
+    'format_rapor' => [
+        'kop_1' => 'PEMERINTAH PROVINSI JAWA TIMUR',
+        'kop_2' => 'DINAS PENDIDIKAN',
+        'logo' => ['nama' => 'logo_sman1.png', 'info' => 'PNG · 512×512 px'],
+        'situs' => 'sman1malang.sch.id',
+        'tanggal_sts' => '2026-10-30',
+        'tanggal_semester' => '2026-12-18',
+        'komponen' => ['kokurikuler' => true, 'ekstrakurikuler' => true, 'ketidakhadiran' => true, 'catatan_wali' => true, 'qr' => false],
+        'contoh_siswa' => '2526003', // NIS Citra Lestari (X-B)
+    ],
 ];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Models\Guru;
 use App\Models\Kelas;
+use App\Models\Mapel;
 use App\Models\PaketNilai;
 use App\Models\PeriodeNilai;
 use App\Models\Rapor;
@@ -17,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /** Halaman Admin Kurikulum (Figma "A2 administrator pov" 3.01–7.05). */
 class KurikulumPageController extends AdminPageController
@@ -101,6 +103,34 @@ class KurikulumPageController extends AdminPageController
                 'total' => $kelas->count(),
             ],
         ]);
+    }
+
+    /** Mata Pelajaran — Figma 3.04 (2222:67288), pop-up Tambah/Edit 3.05 (2222:67720). */
+    public function mapel(Request $request): View
+    {
+        $sem = $this->semester();
+        $fase = $request->query('fase') === 'F' ? 'F' : 'E';
+        $q = trim((string) $request->query('q'));
+        $peta = $this->dummy()['mapel_fase'] ?? [];
+
+        // Jumlah rombel per mapel untuk tingkat fase ini (tingkat rombel = tingkat kelas asal pesertanya).
+        $jumlah = DB::table('rombel')->join('siswa_rombel', 'siswa_rombel.id_rombel', '=', 'rombel.id_rombel')
+            ->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'siswa_rombel.id_riwayat_kelas')
+            ->join('kelas', 'kelas.id_kelas', '=', 'riwayat_kelas.id_kelas')
+            ->where('rombel.id_semester', $sem->id_semester)->whereIn('kelas.tingkat', $fase === 'E' ? ['X'] : ['XI', 'XII'])
+            ->groupBy('rombel.id_mapel')->selectRaw('rombel.id_mapel, COUNT(DISTINCT rombel.id_rombel) n')->pluck('n', 'id_mapel');
+
+        $semua = Mapel::orderBy('kode')->get();
+        $jenisAgama = $semua->where('kelompok', 'Agama')->count();
+        $mapel = $semua->filter(fn ($m) => $q === '' || str_contains(strtolower($m->kode.' '.$m->nama), strtolower($q)))
+            ->map(fn ($m) => (object) [
+                'id' => $m->id_mapel, 'kode' => $m->kode, 'nama' => $m->nama, 'aktif' => $m->aktif, 'kelompokAsli' => $m->kelompok,
+                'kelompok' => $peta[$m->kode][$fase] ?? ($m->kelompok ?: 'Wajib'),
+                // Mapel agama umum (WJB-01) diwujudkan lewat mapel per agama.
+                'rombel' => $m->kode === 'WJB-01' ? $jenisAgama.' jenis' : (int) ($jumlah[$m->id_mapel] ?? 0),
+            ])->groupBy('kelompok');
+
+        return view('admin.kurikulum.mapel', ['fase' => $fase, 'mapel' => $mapel, 'total' => $semua->count()]);
     }
 
     /** Tahun Ajaran & Semester — Figma 3.02 (2222:66779), pop-up Aktifkan 3.03 (2222:67019). */

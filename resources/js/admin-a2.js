@@ -305,3 +305,21 @@ Alpine.data('adTahunAjaran', saran => ({
         } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Mata Pelajaran (Figma 3.04/3.05) ---------- */
+Alpine.data('adMapel', fase => ({
+    form: {}, error: '', sibuk: false,
+    kosong() { return { id: null, kode: '', nama: '', fase, kelompok: 'Wajib', aktif: true }; },
+    init() { this.form = this.kosong(); },
+    tambah() { this.form = this.kosong(); this.error = ''; this.$dispatch('open-modal', 'mapel'); },
+    ubah(m) { this.form = { ...this.kosong(), ...m }; this.error = ''; this.$dispatch('open-modal', 'mapel'); },
+    async simpan() {
+        if (!this.form.kode.trim() || !this.form.nama.trim()) { this.error = 'Kode dan nama wajib diisi.'; return; }
+        this.sibuk = true; this.error = '';
+        const data = { kode: this.form.kode.trim(), nama: this.form.nama.trim(), kelompok: this.form.kelompok, aktif: this.form.aktif };
+        try {
+            await api('/kurikulum/mapel' + (this.form.id ? '/' + this.form.id : ''), this.form.id ? 'PUT' : 'POST', data);
+            flash(this.form.id ? `${data.nama} diperbarui` : `${data.nama} ditambahkan`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));

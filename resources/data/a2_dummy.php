@@ -61,4 +61,17 @@ return [
         '2024/2025 GENAP' => ['2025-01-06', '2025-06-27'],
         '2024/2025 GANJIL' => ['2024-07-15', '2024-12-20'],
     ],
+
+    // TODO: data dari backend — tabel `mapel` belum punya kolom fase. Kelompok tampilan per fase
+    // untuk mapel yang berbeda dari kolom `kelompok` (default: kolom `kelompok` di kedua fase).
+    // Fase E = Kelas X, Fase F = Kelas XI & XII.
+    'mapel_fase' => [
+        'FIS' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+        'BIO' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+        'KIM' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+        'INF' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+        'SOS' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+        'PIL-02' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+        'PIL-03' => ['E' => 'Wajib', 'F' => 'Pilihan'],
+    ],
 ];

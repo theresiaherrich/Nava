@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\DashboardWaliKelasController;
 use App\Http\Controllers\Web\GuruPageController;
+use App\Http\Controllers\Web\WaliKelasPageController;
 use App\Support\WebNavigation;
 use Illuminate\Support\Facades\Route;
 
@@ -23,9 +24,9 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         Route::middleware('role:WALI_KELAS')->prefix('wali-kelas')->group(function () {
             Route::get('/dashboard', DashboardWaliKelasController::class);
             Route::view('/verifikasi-nilai', 'academic.penilaian', ['mode' => 'verifikasi', 'title' => 'Verifikasi Nilai']);
-            Route::view('/pelengkap-rapor', 'wali-kelas.pelengkap', ['title' => 'Pelengkap Rapor']);
+            Route::get('/pelengkap-rapor', [WaliKelasPageController::class, 'pelengkap']);
             Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'wali', 'title' => 'Cetak dan Arsip Rapor']);
-            Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'wali', 'title' => 'Rekap Nilai', 'dkn' => true]);
+            Route::get('/rekap-nilai', [WaliKelasPageController::class, 'rekap']);
         });
 
         Route::middleware('role:KURIKULUM')->prefix('kurikulum')->group(function () {

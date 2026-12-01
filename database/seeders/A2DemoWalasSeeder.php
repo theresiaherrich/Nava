@@ -286,7 +286,14 @@ class A2DemoWalasSeeder extends Seeder
 
         $this->pelengkap($anggotaXb, $walas);
 
-        $this->command?->info('Data demo Wali Kelas X-B siap. Login: siti.walas (Wali Kelas X-B) / siti.guru (Guru Mapel Matematika), sandi = NAVA_DEMO_PASSWORD.');
+        // Akun demo peran lain (satu akun per peran).
+        $this->akun('andi.pratama', 'Andi Pratama', 'ADMIN');
+        $this->akun('wahyuni', 'Dra. Wahyuni, M.Pd.', 'KURIKULUM');
+        $citra = $this->akun('citra.lestari', 'Citra Lestari', 'SISWA');
+        Siswa::where('nis', '2526003')->whereNull('id_user')->update(['id_user' => $citra->id_user]);
+
+        $this->command?->info('Data demo siap (sandi = NAVA_DEMO_PASSWORD): siti.walas (Wali Kelas X-B), siti.guru (Guru Mapel), '
+            .'andi.pratama (Operator), wahyuni (Admin Kurikulum), citra.lestari (Siswa X-B).');
     }
 
     /** Nilai 0–100 atau null (belum diisi). Matematika X-B dari tabel; Citra punya nilai tertentu; sisanya acak tetap 70–95. */

@@ -136,3 +136,64 @@ Alpine.data('adAkun', (rolesPilih) => ({
         catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Operator · Data Siswa (Figma 2.04/2.05) ---------- */
+const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
+async function unggah(path, file) {
+    const body = new FormData();
+    body.append('file', file);
+    const r = await fetch('/api' + path, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() }, body });
+    const hasil = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(Object.values(hasil.errors ?? {}).flat()[0] ?? hasil.message ?? `Unggah gagal (HTTP ${r.status}).`);
+    return hasil;
+}
+
+Alpine.data('adSiswa', () => ({
+    form: {}, error: '', sibuk: false,
+    berkas: null, hasil: null, langkah: 1, pilihan: 'valid',
+    kosong() { return { id: null, nis: '', nisn: '', nama: '', jenis_kelamin: '', id_agama: '', id_kelas: '' }; },
+    init() { this.form = this.kosong(); },
+    unduhFormat() { unduh('/master/siswa-impor/template', 'GET', undefined, 'format-impor-siswa.xlsx').catch(e => toast(e.message, 'danger')); },
+    tambah() { this.form = this.kosong(); this.error = ''; this.$dispatch('open-modal', 'siswa'); },
+    ubah(s) { this.form = { ...this.kosong(), ...s }; this.error = ''; this.$dispatch('open-modal', 'siswa'); },
+    async simpan() {
+        if (!this.form.nis.trim() || !this.form.nama.trim()) { this.error = 'NIS dan nama wajib diisi.'; return; }
+        if (!this.form.id && !this.form.id_kelas) { this.error = 'Pilih kelas asal.'; return; }
+        this.sibuk = true; this.error = '';
+        const data = { nis: this.form.nis.trim(), nisn: this.form.nisn.trim() || null, nama: this.form.nama.trim(),
+            jenis_kelamin: this.form.jenis_kelamin || null, id_agama: this.form.id_agama ? Number(this.form.id_agama) : null };
+        try {
+            if (this.form.id) {
+                await api('/master/siswa/' + this.form.id, 'PUT', data);
+                flash(`Data ${data.nama} diperbarui`);
+            } else {
+                const baru = await api('/master/siswa', 'POST', data);
+                await api('/master/kelas/' + this.form.id_kelas + '/anggota', 'POST', { id_siswa: [baru.data.id_siswa] });
+                flash(`${data.nama} ditambahkan`);
+            }
+            window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    get masalah() {
+        return (this.hasil?.gagal ?? []).flatMap((g, i) => Object.entries(g.errors ?? {}).map(([kolom, pesan], j) => ({
+            k: `${i}-${j}`, baris: g.baris, kolom: kolom.replace(/^\w/, c => c.toUpperCase()),
+            nilai: kolom === 'nis' ? g.nis : (kolom === 'nama' ? g.nama : '—'), pesan: [].concat(pesan).join(', '),
+        })));
+    },
+    async pilih(file) {
+        if (!file) return;
+        this.berkas = file; this.hasil = null; this.error = ''; this.sibuk = true; this.langkah = 1;
+        try { this.hasil = (await unggah('/master/siswa-impor/pratinjau', file)).data; this.langkah = 2; this.pilihan = 'valid'; }
+        catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    async simpanImpor() {
+        if (!this.hasil?.token) return;
+        this.sibuk = true; this.langkah = 3;
+        try {
+            const r = (await api('/master/siswa-impor/simpan', 'POST', { token: this.hasil.token })).data;
+            const gagal = (r.gagal?.length ?? 0) + this.hasil.gagal.length;
+            flash(gagal ? `Impor gagal — ${gagal} baris bermasalah` : `${r.dibuat} data siswa berhasil diimpor`, gagal ? 'danger' : 'success');
+            window.location.reload();
+        } catch (e) { this.error = e.message; this.langkah = 2; } finally { this.sibuk = false; }
+    },
+}));

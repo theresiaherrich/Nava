@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Models\Agama;
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\LogAktivitas;
 use App\Models\OrangTua;
 use App\Models\RiwayatKelas;
+use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -105,5 +107,30 @@ class OperatorPageController extends AdminPageController
             $t->isYesterday() => 'Kemarin, '.$t->format('H.i'),
             default => self::waktu($t, false),
         };
+    }
+
+    public function siswa(Request $request): View
+    {
+        $sem = $this->semester();
+        $f = ['tingkat' => $request->query('tingkat'), 'kelas' => $request->query('kelas'), 'agama' => $request->query('agama'), 'q' => trim((string) $request->query('q'))];
+        $siswa = Siswa::query()
+            ->join('riwayat_kelas as rk', fn ($j) => $j->on('rk.id_siswa', '=', 'siswa.id_siswa')->where('rk.id_semester', $sem->id_semester))
+            ->join('kelas', 'kelas.id_kelas', '=', 'rk.id_kelas')
+            ->leftJoin('agama', 'agama.id_agama', '=', 'siswa.id_agama')
+            ->when($f['tingkat'], fn ($x) => $x->where('kelas.tingkat', $f['tingkat']))
+            ->when($f['kelas'], fn ($x) => $x->where('kelas.id_kelas', $f['kelas']))
+            ->when($f['agama'], fn ($x) => $x->where('siswa.id_agama', $f['agama']))
+            ->when($f['q'] !== '', fn ($x) => $x->where(fn ($w) => $w->where('siswa.nama', 'like', "%{$f['q']}%")->orWhere('siswa.nis', 'like', "%{$f['q']}%")->orWhere('siswa.nisn', 'like', "%{$f['q']}%")))
+            ->select('siswa.*', 'kelas.nama as kelas', 'kelas.id_kelas', 'agama.nama as agama')
+            ->selectRaw('EXISTS (SELECT 1 FROM orang_tua_siswa ots WHERE ots.id_siswa = siswa.id_siswa) as terhubung')
+            ->orderBy('siswa.nama')->paginate(10)->withQueryString();
+
+        return view('admin.operator.siswa', [
+            'siswa' => $siswa,
+            'total' => DB::table('riwayat_kelas')->where('id_semester', $sem->id_semester)->count(),
+            'kelas' => Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->orderBy('tingkat')->orderBy('nama')->pluck('nama', 'id_kelas'),
+            'agama' => Agama::orderBy('id_agama')->pluck('nama', 'id_agama'),
+            'filter' => $f,
+        ]);
     }
 }

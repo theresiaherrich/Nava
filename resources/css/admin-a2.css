@@ -147,7 +147,7 @@
 .ad-badge.is-violet { background: #f1ebfd; color: #6b3fc4; }
 .ad-badge.is-red { background: #fdeaea; color: #b42323; }
 .ad-badge.is-yellow { background: #fff6d6; color: #8a6400; }
-.ad-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.ad-badges { display: flex; flex-wrap: nowrap; gap: 4px; }
 .ad-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border: 1px solid #e1e7ee; border-radius: 999px; background: #fff; font-size: 11px; color: var(--ad-ink-2); white-space: nowrap; }
 .ad-chip.is-kelas { height: 20px; border: 0; border-radius: 6px; background: #eef1f5; font-weight: 700; }
 .ad-chip.is-violet { border: 0; background: #f1ebfd; color: #6b3fc4; font-weight: 700; }

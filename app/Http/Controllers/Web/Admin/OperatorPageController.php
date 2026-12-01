@@ -6,6 +6,7 @@ use App\Models\Agama;
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\LogAktivitas;
+use App\Models\Mapel;
 use App\Models\OrangTua;
 use App\Models\RiwayatKelas;
 use App\Models\Siswa;
@@ -130,6 +131,32 @@ class OperatorPageController extends AdminPageController
             'total' => DB::table('riwayat_kelas')->where('id_semester', $sem->id_semester)->count(),
             'kelas' => Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->orderBy('tingkat')->orderBy('nama')->pluck('nama', 'id_kelas'),
             'agama' => Agama::orderBy('id_agama')->pluck('nama', 'id_agama'),
+            'filter' => $f,
+        ]);
+    }
+
+    public function guru(Request $request): View
+    {
+        $sem = $this->semester();
+        $f = ['status' => $request->query('status'), 'mapel' => $request->query('mapel'), 'akun' => $request->query('akun'), 'q' => trim((string) $request->query('q'))];
+        $guru = Guru::with(['user.roles:id_role,kode'])
+            ->when($f['status'], fn ($x) => $x->where('status_kepegawaian', $f['status']))
+            ->when($f['akun'] === 'belum', fn ($x) => $x->whereNull('id_user'))
+            ->when($f['mapel'], fn ($x) => $x->whereHas('rombel', fn ($r) => $r->where('id_semester', $sem->id_semester)->where('id_mapel', $f['mapel'])))
+            ->when($f['q'] !== '', fn ($x) => $x->where(fn ($w) => $w->where('nama', 'like', "%{$f['q']}%")->orWhere('nip', 'like', "%{$f['q']}%")))
+            ->orderBy('nama')->paginate(10)->withQueryString();
+        $ids = $guru->pluck('id_guru');
+        $mapel = DB::table('guru_rombel')->join('rombel', 'rombel.id_rombel', '=', 'guru_rombel.id_rombel')->join('mapel', 'mapel.id_mapel', '=', 'rombel.id_mapel')
+            ->where('rombel.id_semester', $sem->id_semester)->whereIn('guru_rombel.id_guru', $ids)
+            ->select('guru_rombel.id_guru', 'mapel.nama')->distinct()->get()->groupBy('id_guru')->map(fn ($g) => $g->pluck('nama')->all());
+        $wali = DB::table('wali_kelas')->join('kelas', 'kelas.id_kelas', '=', 'wali_kelas.id_kelas')
+            ->where('wali_kelas.id_semester', $sem->id_semester)->whereIn('wali_kelas.id_guru', $ids)->pluck('kelas.nama', 'wali_kelas.id_guru');
+
+        return view('admin.operator.guru', [
+            'guru' => $guru, 'mapelDiampu' => $mapel, 'wali' => $wali,
+            'total' => Guru::count(), 'asn' => Guru::where('status_kepegawaian', 'ASN')->count(), 'gtt' => Guru::where('status_kepegawaian', 'GTT')->count(),
+            'daftarMapel' => Mapel::orderBy('urutan_rapor')->orderBy('nama')->pluck('nama', 'id_mapel'),
+            'roles' => config('siakad.roles'),
             'filter' => $f,
         ]);
     }

@@ -197,3 +197,24 @@ Alpine.data('adSiswa', () => ({
         } catch (e) { this.error = e.message; this.langkah = 2; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Operator · Data Guru (Figma 2.06) ---------- */
+Alpine.data('adGuru', () => ({
+    form: {}, error: '', sibuk: false,
+    kosong() { return { id: null, nama: '', nip: '', status_kepegawaian: 'ASN', jenis_kelamin: '' }; },
+    init() { this.form = this.kosong(); },
+    tambah() { this.form = this.kosong(); this.error = ''; this.$dispatch('open-modal', 'guru'); },
+    ubah(g) { this.form = { ...this.kosong(), ...g }; this.error = ''; this.$dispatch('open-modal', 'guru'); },
+    async simpan() {
+        if (!this.form.nama.trim()) { this.error = 'Nama wajib diisi.'; return; }
+        if (this.form.status_kepegawaian === 'ASN' && !this.form.nip.trim()) { this.error = 'NIP wajib diisi untuk guru ASN.'; return; }
+        this.sibuk = true; this.error = '';
+        const data = { nama: this.form.nama.trim(), status_kepegawaian: this.form.status_kepegawaian,
+            nip: this.form.status_kepegawaian === 'ASN' ? this.form.nip.trim() : null, jenis_kelamin: this.form.jenis_kelamin || null };
+        try {
+            await api('/master/guru' + (this.form.id ? '/' + this.form.id : ''), this.form.id ? 'PUT' : 'POST', data);
+            flash(this.form.id ? `Data ${data.nama} diperbarui` : `${data.nama} ditambahkan`);
+            window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));

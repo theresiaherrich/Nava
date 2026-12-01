@@ -32,6 +32,7 @@ use RuntimeException;
 
 /**
  * Data demo Wali Kelas X-B, skenario "STS sedang berjalan" (acuan Senin, 12 Oktober 2026).
+ * Akun: siti.walas (Wali Kelas X-B) dan siti.guru (Guru Mapel Matematika), sandi = NAVA_DEMO_PASSWORD.
  *
  * Idempoten (firstOrCreate/updateOrCreate) dan TIDAK didaftarkan di DatabaseSeeder. Jalankan di database
  * kosong yang sudah dimigrasi:  php artisan db:seed --class=A2DemoWalasSeeder
@@ -210,20 +211,24 @@ class A2DemoWalasSeeder extends Seeder
         $xa = Kelas::firstOrCreate(['id_tahun_ajaran' => $ta->id_tahun_ajaran, 'nama' => 'X-A'], ['tingkat' => 'X', 'fase' => 'E']);
         $xb = Kelas::firstOrCreate(['id_tahun_ajaran' => $ta->id_tahun_ajaran, 'nama' => 'X-B'], ['tingkat' => 'X', 'fase' => 'E']);
 
-        // Guru: Siti (Guru Mapel Matematika + Wali Kelas X-B) punya akun; guru lain cukup profil.
-        $siti = $this->guru('Siti Rahmawati, S.Pd.', '198602142011012008', 'ASN', 'P');
-        $user = User::firstOrCreate(['username' => 'siti.rahmawati'], [
-            'nama' => 'Siti Rahmawati, S.Pd.', 'password' => $this->password, 'status_akun' => 'aktif', 'must_change_password' => false,
-        ]);
-        if ($siti->id_user === null) {
+        // Siti punya dua peran, dibuat SATU AKUN PER PERAN agar tidak perlu ganti peran:
+        //  siti.guru  = Guru Mapel Matematika (profil guru ber-NIP, pengampu rombel Matematika)
+        //  siti.walas = Wali Kelas X-B (profil guru kedua dengan nama sama, tanpa NIP)
+        // Satu profil guru hanya bisa ditautkan ke satu akun (guru.id_user unik), jadi wali memakai profil terpisah.
+        $siti = Guru::firstOrCreate(['nip' => '198602142011012008'], ['nama' => 'Siti Rahmawati, S.Pd.', 'status_kepegawaian' => 'ASN', 'jenis_kelamin' => 'P']);
+        User::where('username', 'siti.rahmawati')->update(['username' => 'siti.guru']); // akun lama (dua peran) dari versi seeder sebelumnya
+        $user = $this->akun('siti.guru', 'Siti Rahmawati, S.Pd.', 'GURU');
+        if ($siti->id_user !== $user->id_user) {
             $siti->forceFill(['id_user' => $user->id_user])->save();
         }
-        foreach (['WALI_KELAS', 'GURU'] as $kode) {
-            $user->roles()->syncWithoutDetaching([Role::where('kode', $kode)->value('id_role') => ['created_at' => now()]]);
+        $walas = $this->akun('siti.walas', 'Siti Rahmawati, S.Pd.', 'WALI_KELAS');
+        $sitiWali = Guru::where('id_user', $walas->id_user)->first();
+        if (! $sitiWali) {
+            $sitiWali = new Guru(['nama' => 'Siti Rahmawati, S.Pd.', 'status_kepegawaian' => 'ASN', 'jenis_kelamin' => 'P']);
+            $sitiWali->forceFill(['id_user' => $walas->id_user])->save();
         }
-        $user->sinkronkanRoleA1();
 
-        WaliKelas::updateOrCreate(['id_kelas' => $xb->id_kelas, 'id_semester' => $this->semester->id_semester], ['id_guru' => $siti->id_guru]);
+        WaliKelas::updateOrCreate(['id_kelas' => $xb->id_kelas, 'id_semester' => $this->semester->id_semester], ['id_guru' => $sitiWali->id_guru]);
         WaliKelas::updateOrCreate(['id_kelas' => $xa->id_kelas, 'id_semester' => $this->semester->id_semester],
             ['id_guru' => $this->guru('Andini Pratiwi, S.Pd.', null, 'ASN', 'P')->id_guru]);
 
@@ -237,7 +242,7 @@ class A2DemoWalasSeeder extends Seeder
                 'nama' => $nama, 'kelompok' => $kelompok, 'urutan_rapor' => $urut, 'kktp_default' => 75,
                 'id_agama' => $kode === 'AGM-01' ? $agama['Islam'] : null,
             ]);
-            $guru = $this->guru($namaGuru, null, 'ASN', 'P');
+            $guru = $kode === 'WJB-04' ? $siti : $this->guru($namaGuru, null, 'ASN', 'P');
 
             // Peserta: rombel reguler "X-B"; PAI & Mandarin 1 = rombel campuran X-A + X-B.
             [$namaRombel, $peserta] = match ($kode) {
@@ -279,9 +284,9 @@ class A2DemoWalasSeeder extends Seeder
             $this->paket($rombel, $xb, $status, $kirim);
         }
 
-        $this->pelengkap($anggotaXb, $user);
+        $this->pelengkap($anggotaXb, $walas);
 
-        $this->command?->info('Data demo Wali Kelas X-B siap. Login: siti.rahmawati (sandi = NAVA_DEMO_PASSWORD).');
+        $this->command?->info('Data demo Wali Kelas X-B siap. Login: siti.walas (Wali Kelas X-B) / siti.guru (Guru Mapel Matematika), sandi = NAVA_DEMO_PASSWORD.');
     }
 
     /** Nilai 0–100 atau null (belum diisi). Matematika X-B dari tabel; Citra punya nilai tertentu; sisanya acak tetap 70–95. */
@@ -372,6 +377,18 @@ class A2DemoWalasSeeder extends Seeder
                 );
             }
         }
+    }
+
+    /** Akun demo aktif dengan tepat satu peran. */
+    private function akun(string $username, string $nama, string $peran): User
+    {
+        $user = User::firstOrCreate(['username' => $username], [
+            'nama' => $nama, 'password' => $this->password, 'status_akun' => 'aktif', 'must_change_password' => false,
+        ]);
+        $user->roles()->sync([Role::where('kode', $peran)->value('id_role') => ['created_at' => now()]]);
+        $user->sinkronkanRoleA1();
+
+        return $user;
     }
 
     private function anggota(string $nis, string $nisn, string $nama, string $jk, int $idAgama, Kelas $kelas): RiwayatKelas

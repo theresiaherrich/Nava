@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\KurikulumPageController;
 use App\Http\Controllers\Web\Admin\OperatorPageController;
 use App\Http\Controllers\Web\DashboardWaliKelasController;
 use App\Http\Controllers\Web\GuruPageController;
@@ -31,7 +32,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         });
 
         Route::middleware('role:KURIKULUM')->prefix('kurikulum')->group(function () {
-            Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Kurikulum', 'endpoint' => '/kurikulum/dashboard']);
+            Route::get('/dashboard', [KurikulumPageController::class, 'dashboard']);
             Route::view('/periode-penguncian', 'academic.penilaian', ['mode' => 'periode', 'title' => 'Periode dan Penguncian']);
             Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Cetak, Terbitkan dan Arsip Rapor']);
             Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Rekap Nilai', 'dkn' => true]);

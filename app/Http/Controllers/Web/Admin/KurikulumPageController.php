@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Web\Admin;
+
+use App\Models\Guru;
+use App\Models\Kelas;
+use App\Models\PaketNilai;
+use App\Models\PeriodeNilai;
+use App\Models\Rapor;
+use App\Models\RiwayatKelas;
+use App\Models\Rombel;
+use App\Models\WaliKelas;
+use App\Services\PeriodeService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
+/** Halaman Admin Kurikulum (Figma "A2 administrator pov" 3.01–7.05). */
+class KurikulumPageController extends AdminPageController
+{
+    public function __construct(private PeriodeService $periode) {}
+
+    protected function sts(): PeriodeNilai
+    {
+        $sem = $this->semester();
+
+        return $this->periode->pastikanAda($sem)->firstWhere('jenis', 'STS');
+    }
+
+    /** Status per kelas (dari PeriodeService::ringkasan) + label verifikasi/kunci/rapor untuk tabel. */
+    protected function statusKelas(PeriodeNilai $periode): Collection
+    {
+        $pdf = Rapor::where('id_periode', $periode->id_periode)->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'rapor.id_riwayat_kelas')
+            ->selectRaw('riwayat_kelas.id_kelas, COUNT(*) n, SUM(rapor.status = \'terbit\') terbit')->groupBy('riwayat_kelas.id_kelas')->get()->keyBy('id_kelas');
+
+        return collect($this->periode->ringkasan($periode))->map(function (array $k) use ($pdf) {
+            $p = collect($k['paket']);
+            $siap = $p->whereIn('status', ['disetujui', 'dikunci'])->count();
+
+            return $k + [
+                'verifikasi' => $p->isNotEmpty() && $siap === $p->count() ? 'Selesai' : ($p->whereIn('status', ['terkirim', 'disetujui', 'dikunci', 'perlu_revisi'])->isNotEmpty() ? 'Berjalan' : 'Belum'),
+                'kunci' => match ($k['status']) {
+                    'dikunci' => 'Terkunci', 'dibuka_koreksi' => 'Koreksi', default => 'Terbuka'
+                },
+                'pdf' => (int) ($pdf[$k['id_kelas']]->n ?? 0),
+                'terbit' => (int) ($pdf[$k['id_kelas']]->terbit ?? 0),
+                'koreksi' => $p->firstWhere('koreksi', true),
+            ];
+        });
+    }
+
+    public function dashboard(Request $request): View
+    {
+        $sem = $this->semester();
+        $sts = $this->sts();
+        $kelas = $this->statusKelas($sts);
+        $tingkat = $request->query('tingkat', 'X');
+        $q = trim((string) $request->query('q'));
+        $paket = PaketNilai::where('id_periode', $sts->id_periode)->join('kelas', 'kelas.id_kelas', '=', 'paket_nilai.id_kelas')
+            ->get(['paket_nilai.status', 'paket_nilai.lengkap', 'kelas.tingkat']);
+        $progres = collect(['X', 'XI', 'XII'])->mapWithKeys(function ($t) use ($paket) {
+            $p = $paket->where('tingkat', $t);
+            $n = max(1, $p->count());
+
+            return [$t => [
+                'terisi' => round($p->filter(fn ($x) => $x->lengkap || $x->status !== 'draf')->count() / $n * 100),
+                'verifikasi' => round($p->whereIn('status', ['disetujui', 'dikunci'])->count() / $n * 100),
+                'kunci' => round($p->where('status', 'dikunci')->count() / $n * 100),
+            ]];
+        });
+        $tanpaPengampu = Rombel::where('id_semester', $sem->id_semester)->doesntHave('guru')->count();
+        $tanpaWali = Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->whereNotIn('id_kelas', WaliKelas::where('id_semester', $sem->id_semester)->select('id_kelas'))->orderBy('nama')->pluck('nama');
+        $tanpaTp = Rombel::with('mapel:id_mapel,nama')->where('id_semester', $sem->id_semester)->doesntHave('tp')->has('peserta')->get();
+        $koreksi = $kelas->whereNotNull('koreksi')->count();
+        $aktif = $this->periode->pastikanAda($sem)->first(fn ($p) => $p->status_efektif === 'dibuka');
+
+        return view('admin.kurikulum.dashboard', [
+            'sapaan' => $this->sapaan(), 'hariIni' => $this->hariIni(), 'sts' => $sts, 'periodeAktif' => $aktif,
+            'stat' => [
+                'siswa' => RiwayatKelas::where('id_semester', $sem->id_semester)->count(),
+                'kelas' => Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->count(),
+                'guru' => Guru::count(), 'asn' => Guru::where('status_kepegawaian', 'ASN')->count(), 'gtt' => Guru::where('status_kepegawaian', 'GTT')->count(),
+                'tanpaPengampu' => $tanpaPengampu, 'tanpaWali' => $tanpaWali,
+            ],
+            'progres' => $progres,
+            'kelas' => $kelas->where('tingkat', $tingkat)->filter(fn ($k) => $q === '' || str_contains(strtolower($k['kelas'].' '.$k['wali_kelas']), strtolower($q)))->values(),
+            'totalKelas' => $kelas->count(), 'tingkat' => $tingkat,
+            'tindakan' => array_values(array_filter([
+                $tanpaPengampu ? ['layers', 'orange', $tanpaPengampu.' rombel belum ada pengampu', 'Atur', url('/kurikulum/rombel?pengampu=kosong')] : null,
+                $tanpaWali->isNotEmpty() ? ['user', 'orange', 'Kelas '.$tanpaWali->implode(', ').' belum ada wali kelas', 'Tetapkan', url('/kurikulum/wali-kelas')] : null,
+                $koreksi ? ['alert', 'violet', $koreksi.' permintaan koreksi nilai', 'Tinjau', url('/kurikulum/periode-penguncian')] : null,
+                ...$tanpaTp->take(2)->map(fn ($r) => ['target', 'red', $r->mapel->nama.' '.$r->nama.' belum ada TP', null, null])->all(),
+            ])),
+            'rapor' => [
+                'siap' => $kelas->where('status', 'siap_dikunci')->count(),
+                'kunci' => $kelas->where('status', 'dikunci')->count(),
+                'terbit' => $kelas->filter(fn ($k) => $k['terbit'] > 0)->count(),
+                'total' => $kelas->count(),
+            ],
+        ]);
+    }
+}

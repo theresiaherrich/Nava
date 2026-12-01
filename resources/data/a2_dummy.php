@@ -1,0 +1,50 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Data dummy terpusat modul A2 (tampilan)
+|--------------------------------------------------------------------------
+| Hanya untuk data yang BELUM punya tempat di skema/API. Data utama (siswa, nilai, status paket,
+| pelengkap) berasal dari database (lihat Database\Seeders\A2DemoWalasSeeder).
+|
+| TODO: data dari backend — singkatan & label kelompok mapel belum ada kolomnya di tabel `mapel`.
+*/
+
+return [
+    // kode mapel => singkatan kolom DKN & label kelompok (subteks di tabel kelengkapan).
+    // "{rombel}" diganti nama rombel (mis. "Mandarin 1").
+    'mapel' => [
+        'AGM-01' => ['singkat' => 'PAI', 'kelompok' => 'Agama · rombel campuran'],
+        'WJB-02' => ['singkat' => 'Pancasila', 'kelompok' => 'Wajib'],
+        'WJB-03' => ['singkat' => 'B. Indonesia', 'kelompok' => 'Wajib'],
+        'WJB-04' => ['singkat' => 'Matematika', 'kelompok' => 'Wajib'],
+        'WJB-05' => ['singkat' => 'B. Inggris', 'kelompok' => 'Wajib'],
+        'FIS' => ['singkat' => 'Fisika', 'kelompok' => 'Wajib'],
+        'BIO' => ['singkat' => 'Biologi', 'kelompok' => 'Wajib'],
+        'KIM' => ['singkat' => 'Kimia', 'kelompok' => 'Wajib'],
+        'WJB-07' => ['singkat' => 'Sejarah', 'kelompok' => 'Wajib'],
+        'INF' => ['singkat' => 'Informatika', 'kelompok' => 'Wajib'],
+        'BA-03' => ['singkat' => 'B. Mandarin', 'kelompok' => 'Bahasa Asing · {rombel}'],
+        'PIL-03' => ['singkat' => 'Geografi', 'kelompok' => 'Wajib'],
+        'SOS' => ['singkat' => 'Sosiologi', 'kelompok' => 'Wajib'],
+        'PIL-02' => ['singkat' => 'Ekonomi', 'kelompok' => 'Wajib'],
+        'WJB-06' => ['singkat' => 'PJOK', 'kelompok' => 'Wajib'],
+        'MLK-01' => ['singkat' => 'B. Jawa', 'kelompok' => 'Muatan Lokal'],
+    ],
+
+    // Urutan baris tab "Kelengkapan per mapel" (Figma wali kelas 4.02). Mapel lain menyusul di akhir.
+    'urutan_kelengkapan' => [
+        'WJB-04', 'WJB-03', 'WJB-05', 'FIS', 'BIO', 'KIM', 'WJB-07', 'WJB-02', 'INF',
+        'AGM-01', 'BA-03', 'PIL-03', 'SOS', 'PIL-02', 'WJB-06', 'MLK-01',
+    ],
+
+    // Jumlah kolom mapel yang tampil sebelum kolom "…" di tab Per siswa.
+    'kolom_dkn_tampil' => 10,
+
+    // Templat catatan cepat Pelengkap Rapor (Figma wali kelas 3.01).
+    'templat_catatan' => [
+        'Aktif & bertanggung jawab' => 'Ananda aktif dan bertanggung jawab dalam kegiatan belajar.',
+        'Perlu meningkatkan kehadiran' => 'Ananda perlu meningkatkan kehadiran dan ketepatan waktu.',
+        'Pertahankan prestasi' => 'Pertahankan prestasi belajar yang sudah baik.',
+    ],
+];

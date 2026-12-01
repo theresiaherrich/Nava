@@ -41,6 +41,9 @@ return [
     // Jumlah kolom mapel yang tampil sebelum kolom "…" di tab Per siswa.
     'kolom_dkn_tampil' => 10,
 
+    // Sapaan kepala dashboard admin (jenis kelamin akun belum ada di tabel user).
+    'sapaan' => ['andi.pratama' => 'Pak Andi', 'wahyuni' => 'Bu Wahyuni'],
+
     // Templat catatan cepat Pelengkap Rapor (Figma wali kelas 3.01).
     'templat_catatan' => [
         'Aktif & bertanggung jawab' => 'Ananda aktif dan bertanggung jawab dalam kegiatan belajar.',

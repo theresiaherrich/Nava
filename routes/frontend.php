@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\OperatorPageController;
 use App\Http\Controllers\Web\DashboardWaliKelasController;
 use App\Http\Controllers\Web\GuruPageController;
 use App\Http\Controllers\Web\WaliKelasPageController;
@@ -45,7 +46,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         });
 
         Route::middleware('role:ADMIN')->prefix('operator')->group(function () {
-            Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Operator', 'endpoint' => '/master/dashboard']);
+            Route::get('/dashboard', [OperatorPageController::class, 'dashboard']);
             Route::view('/data-master', 'academic.master', ['title' => 'Data Master']);
             // Menu Operator sesuai Figma (halaman dibangun bertahap).
             foreach (['akun-peran' => 'Kelola Akun & Peran', 'data-siswa' => 'Data Siswa', 'data-guru' => 'Data Guru',

@@ -544,7 +544,7 @@ class A2DemoAdminSeeder extends Seeder
         ] as [$aksi, $entitas, $judul, $detail, $waktu]) {
             if (! DB::table('log_aktivitas')->where('id_user', $andi)->where('aksi', $aksi)->exists()) {
                 DB::table('log_aktivitas')->insert(['id_user' => $andi, 'aksi' => $aksi, 'nama_entitas' => $entitas,
-                    'data_sesudah' => json_encode(['judul' => $judul, 'keterangan' => $detail]), 'created_at' => A2DemoWalasSeeder::wib($waktu)]);
+                    'data_sesudah' => json_encode(['judul' => $judul, 'keterangan' => $detail] + ($aksi === 'impor_siswa' ? ['berkas' => 'data_siswa_2026.xlsx', 'gagal' => 2] : [])), 'created_at' => A2DemoWalasSeeder::wib($waktu)]);
             }
         }
     }

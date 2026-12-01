@@ -323,3 +323,93 @@ Alpine.data('adMapel', fase => ({
         } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Rombel & Pembagian Mengajar (Figma 3.06–3.08) ---------- */
+const WARNA_AVATAR = ['#2563eb', '#7c3aed', '#0e9f6e', '#d97706', '#db2777', '#0891b2'];
+
+Alpine.data('adRombel', ({ guru, idSemester, kelas, beban }) => ({
+    guru, kelas, beban, buka: null, cariGuru: '', error: '', sibuk: false, inisial,
+    baru: { id_mapel: '', nama: '', campuran: false, kelas: [], id_guru: '' },
+    warna: id => WARNA_AVATAR[id % 6],
+    namaKelas(id) { return this.kelas.find(k => k.id_kelas === id)?.nama ?? ''; },
+    pilihGuru(r) { this.cariGuru = ''; this.buka = this.buka?.id === r.id ? null : r; },
+    kandidat() {
+        const q = this.cariGuru.trim().toLowerCase();
+        const cocok = this.guru.filter(g => !q || g.nama.toLowerCase().includes(q));
+        // Guru yang sudah mengampu mapel yang sama tampil paling atas.
+        return cocok.sort((a, b) => (b.mapel.includes(this.buka.id_mapel) - a.mapel.includes(this.buka.id_mapel)) || a.rombel - b.rombel).slice(0, 30);
+    },
+    async simpanGuru(g) {
+        this.sibuk = true;
+        try {
+            await api(`/kurikulum/rombel/${this.buka.id}/guru`, 'PUT', { id_guru: [g.id] });
+            flash(`Pengampu ${this.buka.nama} disimpan`); window.location.reload();
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+    buat() { this.baru = { id_mapel: '', nama: '', campuran: false, kelas: [], id_guru: '' }; this.error = ''; this.$dispatch('open-modal', 'rombel-baru'); },
+    tambahKelas(e) {
+        const id = Number(e.target.value); e.target.value = '';
+        if (!id) return;
+        this.baru.kelas = this.baru.campuran ? [...this.baru.kelas, id] : [id];
+    },
+    async simpanRombel() {
+        const b = this.baru;
+        if (!b.id_mapel || !b.nama.trim()) { this.error = 'Mata pelajaran dan nama rombel wajib diisi.'; return; }
+        if (!b.kelas.length) { this.error = 'Pilih minimal satu kelas asal peserta.'; return; }
+        if (b.campuran && b.kelas.length < 2) { this.error = 'Rombel campuran berisi siswa dari minimal dua kelas asal.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            const r = (await api('/kurikulum/rombel', 'POST', { id_semester: idSemester, id_mapel: Number(b.id_mapel), nama: b.nama.trim(),
+                id_guru: b.id_guru ? [Number(b.id_guru)] : [] })).data;
+            if (!b.campuran) {
+                // Rombel reguler: seluruh siswa kelas asal menjadi peserta.
+                await api(`/kurikulum/rombel/${r.id_rombel}/peserta`, 'POST', { id_kelas: b.kelas });
+                flash(`Rombel ${b.nama.trim()} dibuat`); window.location.reload(); return;
+            }
+            // Rombel campuran: lanjut memilih peserta dari kelas asal di halaman detail.
+            flash(`Rombel ${b.nama.trim()} dibuat — pilih pesertanya`);
+            window.location.href = `/kurikulum/rombel/${r.id_rombel}?asal=${b.kelas.join(',')}`;
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));
+
+/* ---------- Kurikulum · Detail Rombel (Figma 3.09/3.10) ---------- */
+Alpine.data('adRombelDetail', ({ id, nama, calon, asal, guru, beban, pengampu }) => ({
+    calon, asal, guru, beban, pengampu, pilih: [], kelasCalon: 0, cariCalon: '', hapusPeserta: {}, bukaGuru: false, cariGuru: '',
+    error: '', sibuk: false, inisial,
+    namaKelas(k) { return this.asal.find(a => a.id === k)?.nama ?? ''; },
+    daftarCalon() {
+        const q = this.cariCalon.trim().toLowerCase();
+        return this.calon.filter(c => (!this.kelasCalon || c.kelas === this.kelasCalon) && (!q || c.nama.toLowerCase().includes(q) || String(c.nis).includes(q)));
+    },
+    kandidat() {
+        const q = this.cariGuru.trim().toLowerCase();
+        return this.guru.filter(g => !q || g.nama.toLowerCase().includes(q))
+            .sort((a, b) => (this.pengampu.includes(b.id) - this.pengampu.includes(a.id)) || a.rombel - b.rombel).slice(0, 30);
+    },
+    tambah() { this.pilih = []; this.error = ''; this.$dispatch('open-modal', 'tambah-peserta'); },
+    async simpan() {
+        this.sibuk = true; this.error = '';
+        try {
+            const res = (await api(`/kurikulum/rombel/${id}/peserta`, 'POST', { id_riwayat_kelas: this.pilih })).data ?? {};
+            const gagal = res.gagal?.length ?? 0;
+            flash(`${res.ditambahkan ?? this.pilih.length} siswa ditambahkan ke ${nama}` + (gagal ? ` · ${gagal} gagal` : ''));
+            window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    hapus(p) { this.hapusPeserta = p; this.error = ''; this.$dispatch('open-modal', 'hapus-peserta'); },
+    async konfirmasiHapus() {
+        this.sibuk = true; this.error = '';
+        try {
+            await api(`/kurikulum/rombel/${id}/peserta/${this.hapusPeserta.id}`, 'DELETE');
+            flash(`${this.hapusPeserta.nama} dikeluarkan dari ${nama}`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    async simpanGuru(g) {
+        this.sibuk = true;
+        try {
+            await api(`/kurikulum/rombel/${id}/guru`, 'PUT', { id_guru: [g.id] });
+            flash(`Pengampu ${nama} disimpan`); window.location.reload();
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

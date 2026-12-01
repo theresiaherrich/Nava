@@ -17,8 +17,10 @@ use App\Services\PeriodeService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** Halaman Admin Kurikulum (Figma "A2 administrator pov" 3.01–7.05). */
 class KurikulumPageController extends AdminPageController
@@ -132,6 +134,143 @@ class KurikulumPageController extends AdminPageController
 
         return view('admin.kurikulum.mapel', ['fase' => $fase, 'mapel' => $mapel, 'total' => $semua->count()]);
     }
+
+    /** Ringkasan rombel satu semester: kelas asal, tingkat, peserta, pengampu (tingkat = tingkat kelas asal peserta). */
+    protected function daftarRombel(int $idSemester): Collection
+    {
+        $asal = DB::table('siswa_rombel')->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'siswa_rombel.id_riwayat_kelas')
+            ->join('kelas', 'kelas.id_kelas', '=', 'riwayat_kelas.id_kelas')->join('rombel', 'rombel.id_rombel', '=', 'siswa_rombel.id_rombel')
+            ->where('rombel.id_semester', $idSemester)
+            ->groupBy('siswa_rombel.id_rombel', 'kelas.id_kelas', 'kelas.nama', 'kelas.tingkat')
+            ->selectRaw('siswa_rombel.id_rombel, kelas.id_kelas, kelas.nama, kelas.tingkat, COUNT(*) n')->orderBy('kelas.nama')->get()->groupBy('id_rombel');
+        $guru = DB::table('guru_rombel')->join('guru', 'guru.id_guru', '=', 'guru_rombel.id_guru')
+            ->join('rombel', 'rombel.id_rombel', '=', 'guru_rombel.id_rombel')->where('rombel.id_semester', $idSemester)
+            ->get(['guru_rombel.id_rombel', 'guru.id_guru', 'guru.nama', 'guru.status_kepegawaian'])->groupBy('id_rombel');
+
+        $singkat = collect($this->dummy()['mapel'] ?? [])->map(fn ($m) => $m['singkat']);
+
+        return Rombel::with('mapel:id_mapel,nama,kode,kelompok')->where('id_semester', $idSemester)->orderBy('nama')->get()
+            ->map(function (Rombel $r) use ($asal, $guru, $singkat) {
+                $kelas = $asal[$r->id_rombel] ?? collect();
+
+                return (object) [
+                    'id' => $r->id_rombel,
+                    // Rombel reguler bernama kelas saja ("X-A") ditampilkan dengan nama mapelnya ("Matematika X-A").
+                    'nama' => preg_match('/^(X|XI|XII)-[A-Z]$/', $r->nama) ? ($singkat[$r->mapel->kode] ?? $r->mapel->nama).' '.$r->nama : $r->nama, 'mapel' => $r->mapel->nama, 'id_mapel' => $r->id_mapel,
+                    'kelas' => $kelas->values(), 'tingkat' => $kelas->pluck('tingkat')->unique()->values()->all(),
+                    'campuran' => $kelas->count() > 1, 'peserta' => (int) $kelas->sum('n'),
+                    'guru' => ($guru[$r->id_rombel] ?? collect())->values(),
+                ];
+            });
+    }
+
+    /** Rombel & Pembagian Mengajar — Figma 3.06 (2222:68188), dropdown Pilih Guru (2222:68523), pop-up Buat Rombel (2222:69184). */
+    public function rombel(Request $request): View
+    {
+        $aktif = $this->semester();
+        $daftarSemester = Semester::with('tahunAjaran')->get()->sortByDesc(fn ($s) => $s->tahunAjaran->nama.($s->nama === 'GENAP' ? 2 : 1))
+            ->mapWithKeys(fn ($s) => [$s->id_semester => ucfirst(strtolower($s->nama)).' '.$s->tahunAjaran->nama]);
+        $idSemester = (int) ($request->query('semester') ?: $aktif->id_semester);
+        $f = ['tingkat' => $request->query('tingkat', 'X'), 'mapel' => (string) $request->query('mapel'), 'jenis' => (string) $request->query('jenis'),
+            'pengampu' => (string) $request->query('pengampu'), 'q' => strtolower(trim((string) $request->query('q')))];
+
+        $semua = $this->daftarRombel($idSemester);
+        $hasil = $semua->filter(fn ($r) => $r->tingkat === [] || in_array($f['tingkat'], $r->tingkat, true))
+            ->filter(fn ($r) => $f['mapel'] === '' || (int) $f['mapel'] === $r->id_mapel)
+            ->filter(fn ($r) => $f['jenis'] === '' || ($f['jenis'] === 'campuran') === $r->campuran)
+            ->filter(fn ($r) => $f['pengampu'] !== 'kosong' || $r->guru->isEmpty())
+            ->filter(fn ($r) => $f['q'] === '' || str_contains(strtolower($r->nama.' '.$r->guru->pluck('nama')->implode(' ')), $f['q']))
+            // Rombel tanpa pengampu tampil paling atas agar segera diatur.
+            ->sortBy(fn ($r) => [$r->guru->isEmpty() ? 0 : 1, $r->nama])->values();
+        $hal = LengthAwarePaginator::resolveCurrentPage();
+        $data = new LengthAwarePaginator($hasil->forPage($hal, 10)->values(), $hasil->count(), 10, $hal, ['path' => $request->url(), 'query' => $request->query()]);
+
+        // Beban mengajar guru (jumlah rombel semester ini) untuk dropdown Pilih Guru.
+        $beban = DB::table('guru_rombel')->join('rombel', 'rombel.id_rombel', '=', 'guru_rombel.id_rombel')->where('rombel.id_semester', $idSemester)
+            ->groupBy('guru_rombel.id_guru')->selectRaw('guru_rombel.id_guru, COUNT(*) n, GROUP_CONCAT(DISTINCT rombel.id_mapel) mapel')->get()->keyBy('id_guru');
+        $guru = Guru::where('aktif', true)->orderBy('nama')->get(['id_guru', 'nama', 'status_kepegawaian'])->map(fn ($g) => [
+            'id' => $g->id_guru, 'nama' => $g->nama, 'status' => $g->status_kepegawaian, 'rombel' => (int) ($beban[$g->id_guru]->n ?? 0),
+            'mapel' => array_map('intval', array_filter(explode(',', (string) ($beban[$g->id_guru]->mapel ?? '')))),
+        ])->values();
+
+        return view('admin.kurikulum.rombel', [
+            'data' => $data, 'filter' => $f, 'idSemester' => $idSemester, 'daftarSemester' => $daftarSemester,
+            'ringkas' => ['total' => $semua->count(), 'ada' => $semua->filter(fn ($r) => $r->guru->isNotEmpty())->count(),
+                'kosong' => $semua->filter(fn ($r) => $r->guru->isEmpty())->count(), 'campuran' => $semua->where('campuran', true)->count()],
+            'daftarMapel' => Mapel::where('aktif', true)->orderBy('nama')->pluck('nama', 'id_mapel'),
+            'opsiMapel' => Mapel::where('aktif', true)->orderBy('nama')->pluck('nama', 'id_mapel')->map(fn ($n) => Str::limit(str_replace(' dan Budi Pekerti', '', $n), 26)),
+            'kelas' => Kelas::where('id_tahun_ajaran', Semester::find($idSemester)?->id_tahun_ajaran)->orderBy('nama')->get(['id_kelas', 'nama', 'tingkat']),
+            'guru' => $guru, 'bebanPenuh' => self::BEBAN_PENUH,
+        ]);
+    }
+
+    /** Detail Rombel — Figma 3.09 (2222:68891), pop-up Tambah Peserta 3.10 (2222:69853). */
+    public function rombelDetail(Request $request, Rombel $rombel): View
+    {
+        $rombel->load(['mapel', 'guru:id_guru,nama,status_kepegawaian', 'semester.tahunAjaran']);
+        $sem = $rombel->semester;
+        $peserta = DB::table('siswa_rombel')->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'siswa_rombel.id_riwayat_kelas')
+            ->join('siswa', 'siswa.id_siswa', '=', 'riwayat_kelas.id_siswa')->join('kelas', 'kelas.id_kelas', '=', 'riwayat_kelas.id_kelas')
+            ->where('siswa_rombel.id_rombel', $rombel->id_rombel);
+        $perKelas = (clone $peserta)->groupBy('kelas.id_kelas', 'kelas.nama')->selectRaw('kelas.id_kelas, kelas.nama, COUNT(*) n')->orderBy('kelas.nama')->get()->keyBy('id_kelas');
+
+        // Kelas asal: dari peserta + kelas yang dipilih saat membuat rombel campuran (?asal=1,2).
+        $idAsal = $perKelas->keys()->merge(array_filter(array_map('intval', explode(',', (string) $request->query('asal')))))->unique();
+        $wali = WaliKelas::with('guru:id_guru,nama')->where('id_semester', $sem->id_semester)->whereIn('id_kelas', $idAsal)->get()->keyBy('id_kelas');
+        $asal = Kelas::whereIn('id_kelas', $idAsal)->orderBy('nama')->get(['id_kelas', 'nama', 'tingkat'])
+            ->map(fn ($k) => (object) ['id' => $k->id_kelas, 'nama' => $k->nama, 'n' => (int) ($perKelas[$k->id_kelas]->n ?? 0), 'wali' => $wali[$k->id_kelas]?->guru?->nama]);
+
+        $kelasPilih = (int) $request->query('kelas');
+        $q = trim((string) $request->query('q'));
+        $data = (clone $peserta)->when($kelasPilih, fn ($w) => $w->where('kelas.id_kelas', $kelasPilih))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('siswa.nama', 'like', "%{$q}%")->orWhere('siswa.nis', 'like', "%{$q}%")))
+            ->orderBy('siswa.nama')->select('siswa_rombel.id_siswa_rombel', 'siswa.nis', 'siswa.nama', 'kelas.id_kelas', 'kelas.nama as kelas')
+            ->paginate(10)->withQueryString();
+
+        // Calon peserta (pop-up): anggota kelas asal + penanda sudah terdaftar / sudah di rombel lain mapel ini / agama tidak sesuai.
+        $lain = DB::table('siswa_rombel')->join('rombel', 'rombel.id_rombel', '=', 'siswa_rombel.id_rombel')
+            ->where('rombel.id_semester', $sem->id_semester)->where('rombel.id_mapel', $rombel->id_mapel)->where('rombel.id_rombel', '!=', $rombel->id_rombel)
+            ->pluck('rombel.nama', 'siswa_rombel.id_riwayat_kelas');
+        $sudah = (clone $peserta)->pluck('siswa_rombel.id_riwayat_kelas')->flip();
+        $calon = RiwayatKelas::with('siswa:id_siswa,nis,nama,id_agama,status')->whereIn('id_kelas', $idAsal)->where('id_semester', $sem->id_semester)->get()
+            ->sortBy('siswa.nama')->values()->map(fn ($r) => [
+                'id' => $r->id_riwayat_kelas, 'nama' => $r->siswa->nama, 'nis' => $r->siswa->nis, 'kelas' => $r->id_kelas,
+                'tanda' => match (true) {
+                    $sudah->has($r->id_riwayat_kelas) => 'Sudah terdaftar',
+                    isset($lain[$r->id_riwayat_kelas]) => 'Sudah di '.$lain[$r->id_riwayat_kelas],
+                    $rombel->mapel->id_agama && (int) $r->siswa->id_agama !== (int) $rombel->mapel->id_agama => 'Agama tidak sesuai',
+                    $r->siswa->status !== 'aktif' => 'Tidak aktif',
+                    default => null,
+                },
+            ])
+            // Siswa yang memang tidak bisa ikut (agama berbeda / tidak aktif) tidak ditampilkan agar daftar ringkas.
+            ->reject(fn ($c) => in_array($c['tanda'], ['Agama tidak sesuai', 'Tidak aktif'], true))->values();
+
+        $paket = PaketNilai::where('id_rombel', $rombel->id_rombel)->where('id_periode', $this->periode->pastikanAda($sem)->firstWhere('jenis', 'STS')?->id_periode)->pluck('status');
+        $statusSts = match (true) {
+            $paket->isEmpty() => ['Belum dibuat', 'gray'],
+            $paket->contains('perlu_revisi') => ['Dibuka untuk koreksi', 'violet'],
+            $paket->contains('draf') => ['Sedang diisi', 'orange'],
+            $paket->contains('terkirim') => ['Menunggu verifikasi', 'blue'],
+            $paket->every(fn ($s) => $s === 'dikunci') => ['Terkunci', 'green'],
+            default => ['Disetujui', 'green'],
+        };
+
+        $beban = DB::table('guru_rombel')->join('rombel', 'rombel.id_rombel', '=', 'guru_rombel.id_rombel')->where('rombel.id_semester', $sem->id_semester)
+            ->groupBy('guru_rombel.id_guru')->selectRaw('guru_rombel.id_guru, COUNT(*) n')->pluck('n', 'id_guru');
+
+        return view('admin.kurikulum.rombel-detail', [
+            'rombel' => $rombel, 'semesterLabel' => $sem->tahunAjaran->nama.' '.ucfirst(strtolower($sem->nama)),
+            'asal' => $asal, 'data' => $data, 'kelasPilih' => $kelasPilih, 'total' => $perKelas->sum('n'),
+            'jumlahTp' => $rombel->tp()->count(), 'statusSts' => $statusSts, 'calon' => $calon,
+            'guru' => Guru::where('aktif', true)->orderBy('nama')->get(['id_guru', 'nama', 'status_kepegawaian'])
+                ->map(fn ($g) => ['id' => $g->id_guru, 'nama' => $g->nama, 'status' => $g->status_kepegawaian, 'rombel' => (int) ($beban[$g->id_guru] ?? 0)]),
+            'bebanPenuh' => self::BEBAN_PENUH,
+        ]);
+    }
+
+    /** Batas beban mengajar (rombel per semester) pada dropdown Pilih Guru. TODO: data dari backend — belum ada aturan beban di backend. */
+    public const BEBAN_PENUH = 8;
 
     /** Tahun Ajaran & Semester — Figma 3.02 (2222:66779), pop-up Aktifkan 3.03 (2222:67019). */
     public function tahunAjaran(): View

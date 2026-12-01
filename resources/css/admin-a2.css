@@ -269,3 +269,35 @@
 .ad-switch:checked { background: var(--ad-primary); }
 .ad-switch:checked::after { transform: translateX(14px); }
 .ad-count.is-blue { background: #e3f1fb; color: var(--ad-link); }
+
+/* Kurikulum · Rombel (3.06–3.09) */
+.ad-avatar.is-xs { width: 18px; height: 18px; font-size: 8px; color: #fff; }
+.ad-avatar.is-sm { width: 28px; height: 28px; font-size: 10px; color: #fff; }
+.ad-person { gap: 6px; padding-left: 3px; cursor: pointer; }
+.ad-chip.is-pick { border-color: #f0a24b; background: #fff; color: #b35c00; font-weight: 700; cursor: pointer; }
+.ad-pop { position: absolute; top: calc(100% - 4px); right: 0; z-index: 30; width: 300px; padding: 10px; border: 1px solid var(--ad-line); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgb(20 28 43 / .16); text-align: left; }
+.ad-pop__label { margin: 10px 4px 6px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ad-muted); }
+.ad-pop__list { display: grid; gap: 2px; max-height: 260px; overflow-y: auto; }
+.ad-pop__item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.ad-pop__item:hover:not(:disabled) { background: #eaf5fd; }
+.ad-pop__item:disabled { cursor: not-allowed; opacity: .55; }
+.ad-pop__item strong { display: block; font-size: 12px; color: var(--ad-ink); }
+.ad-pop__item small { display: block; font-size: 11px; color: var(--ad-muted); }
+.ad-pop__item small.is-danger { color: #c0392b; }
+.ad-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; height: auto; min-height: 38px; padding: 5px 8px; }
+.ad-tags select { flex: 1; min-width: 120px; height: 26px; border: 0; background: none; font-size: 12px; color: var(--ad-muted); outline: none; }
+.ad-tags__x { margin-left: 2px; border: 0; background: none; font-size: 12px; color: inherit; cursor: pointer; }
+.ad-info.is-violet { background: #f5f0fe; color: #5b34a8; }
+.ad-select select[name="mapel"] { max-width: 150px; text-overflow: ellipsis; }
+.ad-summary { display: flex; align-items: stretch; margin-top: 18px; padding: 14px 18px; }
+.ad-summary__item { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 18px; font-size: 12px; }
+.ad-summary__item:first-child { padding-left: 0; }
+.ad-summary__item + .ad-summary__item { border-left: 1px solid var(--ad-line-soft); }
+.ad-summary__item strong { display: block; font-weight: 700; color: var(--ad-ink); }
+.ad-summary__item strong.is-big { margin-top: 2px; font-size: 15px; }
+.ad-summary__item small { display: block; margin-bottom: 3px; font-size: 11px; color: var(--ad-muted); }
+.ad-kode { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.ad-kode.is-violet { background: #f1ebfd; color: #6b3fc4; }
+.ad-kode.is-blue { background: #e6f2fc; color: #0b6aa8; }
+.ad-check.is-disabled { background: #f7f8fa; }
+.ad-check.is-disabled strong { color: var(--ad-muted); }

@@ -1,4 +1,14 @@
-<x-layouts.admin title="Tes Belum Dibuka - Peminatan & Konseling">
+@php
+    $isKelasXI = ($tingkat ?? $riwayat?->kelas?->tingkat ?? '') === 'XI';
+    $namaSemester = match (strtoupper($semester->nama ?? '')) {
+        'GASAL' => 'Ganjil',
+        'GENAP' => 'Genap',
+        default => $semester->nama ?? '-',
+    };
+    $namaKelas = $riwayat?->kelas?->nama ?? '-';
+@endphp
+
+<x-layouts.admin title="{{ $isKelasXI ? 'Informasi Tes RIASEC Kelas XI' : 'Tes Belum Dibuka' }} - Peminatan & Konseling">
 
     <div class="max-w-6xl mx-auto py-3">
 
@@ -7,8 +17,12 @@
         <x-page-label />
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mt-1">
             <div>
-                <h1 class="text-slate-900 text-3xl sm:text-4xl font-black font-['Plus_Jakarta_Sans'] leading-tight tracking-tight">Periode Tes Tidak Aktif</h1>
-                <p class="text-slate-500 text-xs font-normal font-['Plus_Jakarta_Sans'] mt-1.5">Tes RIASEC belum dibuka untuk semester ini.</p>
+                <h1 class="text-slate-900 text-3xl sm:text-4xl font-black font-['Plus_Jakarta_Sans'] leading-tight tracking-tight">
+                    {{ $isKelasXI ? 'Tes RIASEC Tidak Tersedia untuk Kelas XI' : 'Periode Tes Tidak Aktif' }}
+                </h1>
+                <p class="text-slate-500 text-xs font-normal font-['Plus_Jakarta_Sans'] mt-1.5">
+                    {{ $isKelasXI ? 'Asesmen minat RIASEC dikerjakan pada jenjang Kelas X dan Kelas XII.' : 'Tes RIASEC belum dibuka untuk semester ini.' }}
+                </p>
             </div>
         </div>
     </div>
@@ -20,7 +34,11 @@
         </svg>
         <div>
             <p class="text-xs font-semibold text-sky-700">Informasi</p>
-            <p class="text-[11px] text-sky-600 mt-0.5">Periode pengerjaan tes RIASEC belum dibuka oleh guru BK. Harap tunggu pemberitahuan lebih lanjut.</p>
+            <p class="text-[11px] text-sky-600 mt-0.5">
+                {{ $isKelasXI
+                    ? 'Untuk jenjang Kelas XI, kamu tidak perlu mengikuti tes ulang. Kamu tetap dapat melihat hasil tes RIASEC Kelas X, rekomendasi mata pelajaran, dan riwayat tesmu.'
+                    : 'Periode pengerjaan tes RIASEC belum dibuka oleh guru BK. Harap tunggu pemberitahuan lebih lanjut.' }}
+            </p>
         </div>
     </div>
 
@@ -36,10 +54,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <h2 class="text-lg font-extrabold text-[#0f1b33] mb-2">Tes Belum Dibuka</h2>
+                <h2 class="text-lg font-extrabold text-[#0f1b33] mb-2">
+                    {{ $isKelasXI ? 'Asesmen Menggunakan Hasil Kelas X' : 'Tes Belum Dibuka' }}
+                </h2>
                 <p class="text-sm text-gray-500 max-w-md">
-                    Guru BK belum membuka periode pengerjaan tes RIASEC untuk semester ini.
-                    Kamu akan mendapat pemberitahuan ketika tes sudah dapat dikerjakan.
+                    {{ $isKelasXI
+                        ? 'Tes RIASEC hanya dilaksanakan pada Kelas X (peminatan mapel) dan Kelas XII (peminatan program studi). Silakan lihat hasil tes dan rekomendasi mapel pilihanmu.'
+                        : 'Guru BK belum membuka periode pengerjaan tes RIASEC untuk semester ini. Kamu akan mendapat pemberitahuan ketika tes sudah dapat dikerjakan.' }}
                 </p>
 
                 @if($semester)
@@ -48,28 +69,41 @@
                         <div class="space-y-2">
                             <div class="flex justify-between items-center">
                                 <span class="text-xs text-gray-500">Nama Semester</span>
-                                <span class="text-xs font-semibold text-gray-800">{{ $semester->nama_semester ?? '-' }}</span>
+                                <span class="text-xs font-semibold text-gray-800">{{ $namaSemester }}</span>
                             </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-xs text-gray-500">Tahun Ajaran</span>
-                                <span class="text-xs font-semibold text-gray-800">{{ $semester->tahun_ajaran ?? '-' }}</span>
+                                <span class="text-xs font-semibold text-gray-800">{{ $semester->tahunAjaran?->nama ?? '-' }}</span>
                             </div>
                             <div class="flex justify-between items-center">
                                 <span class="text-xs text-gray-500">Status</span>
-                                <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full">Belum Dibuka</span>
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full">
+                                    {{ $isKelasXI ? 'Khusus Kelas X & XII' : 'Belum Dibuka' }}
+                                </span>
                             </div>
                         </div>
                     </div>
                 @endif
 
                 <div class="mt-8 flex flex-col sm:flex-row gap-3">
-                    <a href="{{ route('siswa.riwayat-tes') }}"
-                        class="px-6 py-2.5 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
-                        Lihat Riwayat Tes
-                    </a>
+                    @if($isKelasXI)
+                        <a href="{{ route('siswa.hasil') }}"
+                            class="px-6 py-2.5 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition flex items-center gap-2">
+                            Lihat Hasil Tes Kelas X
+                        </a>
+                        <a href="{{ route('siswa.mapel-pilihan') }}"
+                            class="px-6 py-2.5 bg-white border border-gray-200 text-slate-700 text-xs font-bold rounded-xl hover:bg-gray-50 transition flex items-center gap-2">
+                            Rekomendasi Mapel
+                        </a>
+                    @else
+                        <a href="{{ route('siswa.riwayat-tes') }}"
+                            class="px-6 py-2.5 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            Lihat Riwayat Tes
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -85,7 +119,7 @@
                     </div>
                     <div>
                         <p class="text-xs font-bold text-slate-800">{{ $siswa->nama ?? '-' }}</p>
-                        <p class="text-[11px] text-gray-500">{{ $siswa->kelas->nama_kelas ?? '-' }}</p>
+                        <p class="text-[11px] text-gray-500">{{ $namaKelas }}</p>
                     </div>
                 </div>
                 <div class="space-y-2 border-t border-gray-100 pt-3">
@@ -96,7 +130,7 @@
                     @if($riwayat)
                         <div class="flex justify-between">
                             <span class="text-[11px] text-gray-500">Kelas Saat Ini</span>
-                            <span class="text-[11px] font-semibold text-gray-800">{{ $riwayat->kelas->nama_kelas ?? '-' }}</span>
+                            <span class="text-[11px] font-semibold text-gray-800">{{ $namaKelas }}</span>
                         </div>
                     @endif
                 </div>

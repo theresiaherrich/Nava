@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\A3_BK;
 
+use App\Exports\RekapTesExport;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Models\DimensiRiasec;
 use App\Models\Guru;
 use App\Models\Mapel;
@@ -202,6 +204,45 @@ class GuruBkController extends Controller
     public function rekapTes(Request $request)
     {
         $ctx = $this->getKonteksGuru();
+        $data = $this->buildRekapTesQuery($request, $ctx)
+            ->orderBy('k.nama')
+            ->orderBy('sw.nama')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('bk.guru.rekap-tes', array_merge($ctx, compact('data')));
+    }
+
+    /**
+     * Export Rekap Tes RIASEC ke file Excel (.xlsx) sesuai filter aktif.
+     */
+    public function exportRekapTes(Request $request)
+    {
+        $ctx = $this->getKonteksGuru();
+        $rows = $this->buildRekapTesQuery($request, $ctx)
+            ->orderBy('k.nama')
+            ->orderBy('sw.nama')
+            ->get()
+            ->values()
+            ->map(fn (object $item, int $index): array => [
+                $index + 1,
+                $item->nama ?? '-',
+                $item->nis ?? '-',
+                $item->kelas ?? '-',
+                $item->tingkat ?? '-',
+                $item->tanggal_tes ? Carbon::parse($item->tanggal_tes)->locale('id')->isoFormat('D MMMM Y, HH:mm') : '-',
+                $item->kode_holland ?? '-',
+                $item->status ?? '-',
+            ])
+            ->all();
+
+        $filename = 'rekap-tes-riasec-' . now()->format('Y-m-d') . '.xlsx';
+
+        return Excel::download(new RekapTesExport($rows), $filename);
+    }
+
+    private function buildRekapTesQuery(Request $request, array $ctx)
+    {
         $idSemester = $ctx['semester']->id_semester;
         $tingkatDitugaskan = $ctx['penugasan']->pluck('tingkat')->unique()->values()->all();
 
@@ -263,9 +304,7 @@ class GuruBkController extends Controller
             });
         }
 
-        $data = $query->orderBy('k.nama')->orderBy('sw.nama')->paginate(20)->withQueryString();
-
-        return view('bk.guru.rekap-tes', array_merge($ctx, compact('data')));
+        return $query;
     }
 
     /**

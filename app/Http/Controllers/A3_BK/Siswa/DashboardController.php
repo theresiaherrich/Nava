@@ -39,7 +39,7 @@ class DashboardController extends Controller
         } else {
             $sesiTesQuery->where('id_riwayat_kelas', $ctx['riwayat']->id_riwayat_kelas);
         }
-        $sesiTes = $sesiTesQuery->orderByDesc('waktu_selesai')->first();
+        $sesiTes = $sesiTesQuery->orderByDesc('waktu_selesai')->orderByDesc('id_sesi_tes')->first();
 
         $skorPerDimensi = $sesiTes?->hasilTes->keyBy(fn ($hasil) => $hasil->dimensi?->kode);
         $profilRiasec = DimensiRiasec::query()

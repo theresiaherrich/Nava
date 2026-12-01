@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/sidebar.css',
                 'resources/css/topbar.css',
                 'resources/js/topbar.js',
+                'resources/css/bk/bk.css',
 
                 // Presensi Siswa
                 'resources/css/presensi/siswa.css',

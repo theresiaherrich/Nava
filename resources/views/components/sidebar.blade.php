@@ -68,11 +68,11 @@
     // A3 - PEMINATAN & BIMBINGAN KONSELING MENU ITEMS
     // ==============================================================
     $a3Label = 'BK';
-    $a3SubTitle = 'Peminatan & Konseling';
+    $a3SubTitle = 'Bimbingan Konseling';
     $a3Items = [];
 
     if ($role === 'admin') {
-        $a3Label = 'Pemetaan Minat';
+        $a3Label = 'Pemetaan Minat & Konseling';
         $a3SubTitle = 'Admin Modul A3';
         $a3Items = [
             ['label' => 'Dashboard', 'icon' => 'home', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard*'],
@@ -108,6 +108,7 @@
             $a3SubTitle = 'Siswa Kelas XII';
             $a3Items = [
                 ['label' => 'Dashboard', 'icon' => 'home', 'route' => 'siswa.dashboard', 'pattern' => 'siswa.dashboard*'],
+                ['label' => 'Tes RIASEC', 'icon' => 'clipboard', 'route' => 'siswa.tes.petunjuk', 'pattern' => 'siswa.tes*'],
                 ['label' => 'Hasil Tes', 'icon' => 'chart', 'route' => 'siswa.hasil', 'pattern' => 'siswa.hasil*'],
                 ['label' => 'Rekomendasi Prodi', 'icon' => 'building', 'route' => 'siswa.rekomendasi-prodi', 'pattern' => 'siswa.rekomendasi-prodi*'],
                 ['label' => 'Riwayat Tes', 'icon' => 'history', 'route' => 'siswa.riwayat-tes', 'pattern' => 'siswa.riwayat-tes*'],

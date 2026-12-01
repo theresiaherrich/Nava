@@ -21,12 +21,12 @@
         }
     </script>
 
-    @vite(['resources/css/app.css', 'resources/css/bk/bk.css'])
+    @vite(['resources/css/app.css', 'resources/css/sidebar.css', 'resources/css/topbar.css', 'resources/js/app.js', 'resources/js/topbar.js', 'resources/css/bk/bk.css'])
 </head>
 <body class="bg-[#f8fafc] text-slate-800 antialiased font-['Plus_Jakarta_Sans',sans-serif]">
     <div class="flex min-h-screen">
         <x-sidebar />
-        <div class="flex-1 flex flex-col min-w-0">
+        <div class="flex-1 flex flex-col min-w-0 md:ml-[220px]">
             <x-topbar />
             <main class="flex-1 p-6 md:p-8 w-full">
                 {{ $slot }}

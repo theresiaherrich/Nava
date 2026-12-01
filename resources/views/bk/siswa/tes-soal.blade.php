@@ -20,6 +20,18 @@
         </div>
     </div>
 
+    {{-- Alert Error --}}
+    @if(session('error'))
+        <div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            {{ session('error') }}
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     {{-- Progress Bar --}}
     <div class="mb-6 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
         <div class="flex items-center justify-between mb-2">

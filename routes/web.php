@@ -284,6 +284,7 @@ Route::middleware(['auth', 'role:GURU'])->prefix('bk')->name('bk.')->group(funct
 
     // Rekap Tes RIASEC
     Route::get('/rekap-tes', [GuruBkController::class, 'rekapTes'])->name('rekap-tes');
+    Route::get('/rekap-tes/export', [GuruBkController::class, 'exportRekapTes'])->name('rekap-tes.export');
     Route::get('/rekap-tes/{id}', [GuruBkController::class, 'detailTes'])->name('rekap-tes.detail');
 
     // Pengajuan BK

@@ -33,7 +33,7 @@ class HasilController extends Controller
         } else {
             $sesiTesQuery->where('id_riwayat_kelas', $ctx['riwayat']->id_riwayat_kelas);
         }
-        $sesiTes = $sesiTesQuery->orderByDesc('waktu_selesai')->first();
+        $sesiTes = $sesiTesQuery->orderByDesc('waktu_selesai')->orderByDesc('id_sesi_tes')->first();
 
         if (! $sesiTes) {
             if ($tingkat === 'XI') {
@@ -52,9 +52,15 @@ class HasilController extends Controller
 
         if (in_array($tingkat, ['X', 'XI'])) {
             $rekomendasiMapel = $this->rekomendasiService->rekomendasiMapel($sesiTes->id_sesi_tes)->take(5);
+            if ($rekomendasiMapel->isEmpty()) {
+                $rekomendasiMapel = $this->rekomendasiService->hitungDanSimpanMapel($sesiTes)->take(5);
+            }
         }
         if ($tingkat === 'XII') {
             $rekomendasiProdi = $this->rekomendasiService->rekomendasiProdi($sesiTes->id_sesi_tes)->take(5);
+            if ($rekomendasiProdi->isEmpty()) {
+                $rekomendasiProdi = $this->rekomendasiService->hitungDanSimpanProdi($sesiTes)->take(5);
+            }
         }
 
         return view('bk.siswa.hasil', array_merge($ctx, compact(
@@ -105,6 +111,9 @@ class HasilController extends Controller
         }
 
         $rekomendasiMapel = $this->rekomendasiService->rekomendasiMapel($sesiTesX->id_sesi_tes)->take(5);
+        if ($rekomendasiMapel->isEmpty()) {
+            $rekomendasiMapel = $this->rekomendasiService->hitungDanSimpanMapel($sesiTesX)->take(5);
+        }
 
         return view('bk.siswa.mapel-pilihan', array_merge($ctx, compact(
             'tingkat',

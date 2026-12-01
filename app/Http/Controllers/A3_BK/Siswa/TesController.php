@@ -25,7 +25,7 @@ class TesController extends Controller
         $tingkat = $ctx['riwayat']->kelas->tingkat;
 
         if (! in_array($tingkat, ['X', 'XII'])) {
-            abort(403, 'Jenjang Anda tidak memiliki akses untuk mengerjakan tes RIASEC.');
+            return view('bk.siswa.tes-tidak-aktif', array_merge($ctx, compact('tingkat')));
         }
 
         $jumlahSoal = $this->tesService->getSoalAktif()->count();
@@ -39,7 +39,7 @@ class TesController extends Controller
         $tingkat = $ctx['riwayat']->kelas->tingkat;
 
         if (! in_array($tingkat, ['X', 'XII'])) {
-            abort(403, 'Jenjang Anda tidak memiliki akses untuk mengerjakan tes RIASEC.');
+            return view('bk.siswa.tes-tidak-aktif', array_merge($ctx, compact('tingkat')));
         }
 
         $soal = $this->tesService->getSoalAktif();
@@ -55,7 +55,7 @@ class TesController extends Controller
         $tingkat = $ctx['riwayat']->kelas->tingkat;
 
         if (! in_array($tingkat, ['X', 'XII'])) {
-            abort(403, 'Jenjang Anda tidak memiliki akses untuk mengerjakan tes RIASEC.');
+            return redirect()->route('siswa.tes.petunjuk');
         }
 
         $request->validate([

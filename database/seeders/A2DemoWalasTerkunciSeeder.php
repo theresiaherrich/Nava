@@ -13,7 +13,6 @@ use App\Models\SiswaRombel;
 use App\Models\Tp;
 use App\Models\VerifikasiNilai;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use RuntimeException;
 
 /**
@@ -46,7 +45,7 @@ class A2DemoWalasTerkunciSeeder extends Seeder
             throw new RuntimeException('Jalankan A2DemoWalasSeeder terlebih dahulu.');
         }
         $anggota = RiwayatKelas::with('siswa')->where('id_kelas', $xb->id_kelas)->where('id_semester', $sts->id_semester)->get();
-        $kunci = Carbon::parse('2026-10-26 10:00');
+        $kunci = A2DemoWalasSeeder::wib('2026-10-26 10:00');
 
         // Informatika: TP ditulis (6 TP, setengah pertama STS).
         $informatika = Rombel::whereHas('mapel', fn ($q) => $q->where('kode', 'INF'))->first();
@@ -80,8 +79,8 @@ class A2DemoWalasTerkunciSeeder extends Seeder
                 ['id_rombel' => $r->id_rombel, 'id_periode' => $sts->id_periode, 'id_kelas' => $xb->id_kelas],
                 ['status' => 'dikunci', 'lengkap' => true, 'waktu_kunci' => $kunci],
             );
-            $paket->waktu_kirim ??= Carbon::parse('2026-10-20 09:00');
-            $paket->waktu_verifikasi ??= Carbon::parse('2026-10-21 09:00');
+            $paket->waktu_kirim ??= A2DemoWalasSeeder::wib('2026-10-20 09:00');
+            $paket->waktu_verifikasi ??= A2DemoWalasSeeder::wib('2026-10-21 09:00');
             $paket->save();
             if (! VerifikasiNilai::where(['id_paket_nilai' => $paket->id_paket_nilai, 'aksi' => 'kunci'])->exists()) {
                 (new VerifikasiNilai)->forceFill(['id_paket_nilai' => $paket->id_paket_nilai, 'aksi' => 'kunci', 'created_at' => $kunci])->save();

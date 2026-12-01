@@ -204,8 +204,8 @@ class A2DemoWalasSeeder extends Seeder
         $periode = $periodeService->pastikanAda($this->semester);
         $this->sts = $periode->firstWhere('jenis', 'STS');
         $this->sas = $periode->firstWhere('jenis', 'SAS');
-        $this->sts->update(['tgl_buka' => '2026-09-21 00:00:00', 'tgl_tutup' => '2026-10-23 23:59:00', 'status' => 'dibuka']);
-        $this->sas->update(['tgl_buka' => '2026-11-16 00:00:00', 'tgl_tutup' => '2026-12-18 23:59:00', 'status' => 'dibuka']);
+        $this->sts->update(['tgl_buka' => self::wib('2026-09-21 00:00'), 'tgl_tutup' => self::wib('2026-10-23 23:59'), 'status' => 'dibuka']);
+        $this->sas->update(['tgl_buka' => self::wib('2026-11-16 00:00'), 'tgl_tutup' => self::wib('2026-12-18 23:59'), 'status' => 'dibuka']);
 
         $xa = Kelas::firstOrCreate(['id_tahun_ajaran' => $ta->id_tahun_ajaran, 'nama' => 'X-A'], ['tingkat' => 'X', 'fase' => 'E']);
         $xb = Kelas::firstOrCreate(['id_tahun_ajaran' => $ta->id_tahun_ajaran, 'nama' => 'X-B'], ['tingkat' => 'X', 'fase' => 'E']);
@@ -300,6 +300,12 @@ class A2DemoWalasSeeder extends Seeder
         return 70 + crc32("{$kode}|{$nis}|{$urutan}") % 26;
     }
 
+    /** Waktu WIB (acuan desain) → zona waktu aplikasi. */
+    public static function wib(string $waktu): Carbon
+    {
+        return Carbon::parse($waktu, 'Asia/Jakarta')->setTimezone(config('app.timezone'));
+    }
+
     private function deskripsiTp(string $kode, string $mapel, int $urutan): string
     {
         return match ($kode) {
@@ -311,7 +317,7 @@ class A2DemoWalasSeeder extends Seeder
 
     private function paket(Rombel $rombel, Kelas $kelas, string $status, ?string $kirim): void
     {
-        $waktu = $kirim ? Carbon::parse('2026-10-'.$kirim) : null;
+        $waktu = $kirim ? self::wib('2026-10-'.$kirim) : null;
         $paket = PaketNilai::updateOrCreate(
             ['id_rombel' => $rombel->id_rombel, 'id_periode' => $this->sts->id_periode, 'id_kelas' => $kelas->id_kelas],
             [
@@ -326,16 +332,17 @@ class A2DemoWalasSeeder extends Seeder
             'terkirim' => [['kirim', $waktu, null]],
             'disetujui' => [['kirim', $waktu, null], ['setujui', $waktu->copy()->addDay(), null]],
             'dikirim_ulang' => [
-                ['kirim', Carbon::parse('2026-10-11 10:00'), null],
-                ['minta_revisi', Carbon::parse('2026-10-13 08:00'), 'Nilai TP2 tiga siswa masih kosong.'],
+                ['kirim', self::wib('2026-10-11 10:00'), null],
+                ['minta_revisi', self::wib('2026-10-13 08:00'), 'Nilai TP2 tiga siswa masih kosong.'],
                 ['kirim', $waktu, null],
             ],
             default => [],
         };
-        foreach ($riwayat as [$aksi, $pada, $catatan]) {
-            $v = VerifikasiNilai::where(['id_paket_nilai' => $paket->id_paket_nilai, 'aksi' => $aksi, 'created_at' => $pada])->first()
-                ?? new VerifikasiNilai;
-            $v->forceFill(['id_paket_nilai' => $paket->id_paket_nilai, 'aksi' => $aksi, 'created_at' => $pada, 'catatan' => $catatan])->save();
+        // Idempoten: riwayat ke-n paket ini dicocokkan berdasarkan urutan, lalu diperbarui.
+        $ada = VerifikasiNilai::where('id_paket_nilai', $paket->id_paket_nilai)->orderBy('id_verifikasi_nilai')->get()->values();
+        foreach ($riwayat as $i => [$aksi, $pada, $catatan]) {
+            ($ada[$i] ?? new VerifikasiNilai)
+                ->forceFill(['id_paket_nilai' => $paket->id_paket_nilai, 'aksi' => $aksi, 'created_at' => $pada, 'catatan' => $catatan])->save();
         }
     }
 
@@ -345,7 +352,7 @@ class A2DemoWalasSeeder extends Seeder
             Ekskul::firstOrCreate(['nama' => $e]);
         }
         $ekskul = Ekskul::pluck('id_ekskul', 'nama');
-        $a1 = Carbon::parse('2026-10-12 07:00');
+        $a1 = self::wib('2026-10-12 07:00');
 
         foreach ($anggotaXb->values() as $i => $anggota) {
             $nis = $anggota->siswa->nis;

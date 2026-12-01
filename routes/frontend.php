@@ -35,11 +35,23 @@ Route::middleware(['auth', 'account.active'])->group(function () {
             Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Cetak, Terbitkan dan Arsip Rapor']);
             Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Rekap Nilai', 'dkn' => true]);
             Route::view('/data-akademik', 'academic.master', ['title' => 'Data Akademik', 'kurikulum' => true]);
+            // Menu Admin Kurikulum sesuai Figma (halaman dibangun bertahap).
+            foreach (['tahun-ajaran' => 'Tahun Ajaran & Semester', 'mapel' => 'Mata Pelajaran', 'rombel' => 'Rombel & Pembagian Mengajar',
+                'wali-kelas' => 'Penetapan Wali Kelas', 'kktp' => 'KKTP & Deskripsi Capaian', 'format-rapor' => 'Format Rapor',
+                'terbitkan-rapor' => 'Terbitkan Rapor', 'arsip-rapor' => 'Arsip & Versi Rapor'] as $path => $judul) {
+                Route::view('/'.$path, 'academic.segera', ['title' => $judul, 'peran' => 'Kurikulum']);
+            }
+            Route::view('/rombel/{rombel}', 'academic.segera', ['title' => 'Detail Rombel', 'peran' => 'Kurikulum'])->whereNumber('rombel');
         });
 
         Route::middleware('role:ADMIN')->prefix('operator')->group(function () {
             Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Operator', 'endpoint' => '/master/dashboard']);
             Route::view('/data-master', 'academic.master', ['title' => 'Data Master']);
+            // Menu Operator sesuai Figma (halaman dibangun bertahap).
+            foreach (['akun-peran' => 'Kelola Akun & Peran', 'data-siswa' => 'Data Siswa', 'data-guru' => 'Data Guru',
+                'data-kelas' => 'Data Kelas & Anggota Kelas', 'relasi-orang-tua' => 'Relasi Orang Tua – Anak'] as $path => $judul) {
+                Route::view('/'.$path, 'academic.segera', ['title' => $judul, 'peran' => 'Operator']);
+            }
         });
         Route::view('/superadmin/dashboard', 'academic.dashboard', ['title' => 'Dashboard Super Admin'])->middleware('role:SUPERADMIN');
         Route::view('/kesiswaan/dashboard', 'academic.dashboard', ['title' => 'Dashboard Kesiswaan', 'endpoint' => '/kesiswaan/dashboard'])->middleware('role:KESISWAAN');

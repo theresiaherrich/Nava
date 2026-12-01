@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Siswa;
 use App\Models\User;
 use App\Support\WebNavigation;
 use Database\Seeders\DatabaseSeeder;
@@ -19,8 +20,8 @@ class DemoAccountTest extends TestCase
     /** username => [halaman pertama, menu sidebar yang wajib ada, endpoint API dashboard/beranda]. */
     private const HARAPAN = [
         'superadmin' => ['/superadmin/dashboard', ['Dashboard Super Admin'], []],
-        'operator' => ['/operator/dashboard', ['Dashboard Operator', 'Data Master'], ['/api/master/dashboard']],
-        'kurikulum' => ['/kurikulum/dashboard', ['Dashboard Kurikulum', 'Periode dan Penguncian', 'Rekap Nilai'], ['/api/kurikulum/dashboard', '/api/kurikulum/periode']],
+        'operator' => ['/operator/dashboard', ['Akun &amp; Peran', 'Data Siswa', 'Data Guru', 'Data Kelas', 'Relasi Orang Tua–Anak'], ['/api/master/dashboard']],
+        'kurikulum' => ['/kurikulum/dashboard', ['Tahun Ajaran', 'Mata Pelajaran', 'Rombel &amp; Pengampu', 'Periode &amp; Penguncian', 'KKTP &amp; Deskripsi', 'Rekap Nilai (DKN)', 'Terbitkan Rapor', 'Arsip Rapor'], ['/api/kurikulum/dashboard', '/api/kurikulum/periode']],
         'kesiswaan' => ['/kesiswaan/dashboard', ['Dashboard Kesiswaan', 'Predikat Ekstrakurikuler'], ['/api/kesiswaan/dashboard']],
         'guru_mapel' => ['/guru/dashboard', ['Dashboard Guru', 'Kelola TP', 'Input Nilai'], ['/api/guru/dashboard']],
         'wali_kelas' => ['/wali-kelas/dashboard', ['Dashboard Kelas', 'Verifikasi Nilai', 'Pelengkap Rapor', 'Rekap Nilai (DKN)', 'Cetak Rapor'], ['/api/wali/dashboard', '/api/wali/periode']],
@@ -66,8 +67,8 @@ class DemoAccountTest extends TestCase
             foreach ($menu as $label) {
                 $halaman->assertSee($label, false);
             }
-            if ($username === 'wali_kelas') {
-                // Sidebar Wali Kelas (Figma 6.01) tidak memuat tombol ganti peran.
+            if (in_array($username, ['wali_kelas', 'operator', 'kurikulum'], true)) {
+                // Sidebar Wali Kelas (Figma 6.01) dan Admin (Figma 8.01) tidak memuat tombol ganti peran.
                 $halaman->assertDontSee('Masuk sebagai', false);
             }
 
@@ -100,7 +101,7 @@ class DemoAccountTest extends TestCase
     {
         $this->sebagaiEnv('local', fn () => $this->jalankanSeederDemo());
         $this->assertSame(1, User::where('username', 'wali_kelas')->count());
-        $this->assertSame(1, \App\Models\Siswa::where('nis', 'DEMO-001')->count());
+        $this->assertSame(1, Siswa::where('nis', 'DEMO-001')->count());
 
         User::where('username', 'operator')->delete();
         foreach (['production', 'testing'] as $env) {

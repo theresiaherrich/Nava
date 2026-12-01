@@ -157,13 +157,14 @@
 .sb-submenu .sb-nav { gap: 2px; }
 .sb-submenu .sb-sub { padding-left: 12px; }
 
-/* ---------- Sidebar Wali Kelas (Figma 6.01 "Sidebar Wali Kelas") ----------
-   Hanya berlaku saat peran aktif Wali Kelas (kelas .sb--walas di <aside>). */
-.sb--walas .sb-submenu {
+/* ---------- Sub-menu gaya Figma (Sidebar Wali Kelas 6.01 & Sidebar Admin 8.01) ----------
+   Hanya berlaku saat peran aktif Wali Kelas, Operator, atau Admin Kurikulum (kelas .sb--figma di <aside>). */
+.sb--figma .sb-submenu {
     position: relative;
+    font-family: var(--font-sans); /* Figma: Plus Jakarta Sans */
     padding: 6px 0 4px 21px;
 }
-.sb--walas .sb-submenu::before {           /* garis vertikal tipis di kiri sub-menu */
+.sb--figma .sb-submenu::before {           /* garis vertikal tipis di kiri sub-menu */
     content: '';
     position: absolute;
     left: 12px;
@@ -172,7 +173,7 @@
     width: 1px;
     background: rgba(255, 255, 255, .4);
 }
-.sb--walas .sb-submenu .sb-label {
+.sb--figma .sb-submenu .sb-label {
     margin: 4px 0 4px;
     padding: 0 6px;
     font-size: 9px;
@@ -180,21 +181,21 @@
     letter-spacing: 0;
     color: #e3f6fd;
 }
-.sb--walas .sb-submenu .sb-nav { gap: 2px; }
-.sb--walas .sb-submenu .sb-sub {
+.sb--figma .sb-submenu .sb-nav { gap: 2px; }
+.sb--figma .sb-submenu .sb-sub {
     height: 31px;
     padding-left: 12px;
     gap: 9px;
     font-size: 12px;
     color: #f0faff;
 }
-.sb--walas .sb-submenu .sb-sub .sb-icon { width: 13px; height: 13px; }
-.sb--walas .sb-submenu .sb-sub.is-active {
+.sb--figma .sb-submenu .sb-sub .sb-icon { width: 13px; height: 13px; }
+.sb--figma .sb-submenu .sb-sub.is-active {
     font-weight: 700;
     color: #fff;
     background: rgba(255, 255, 255, .24);
 }
-.sb--walas .sb-submenu .sb-sub.is-active::before {
+.sb--figma .sb-submenu .sb-sub.is-active::before {
     top: 0;
     bottom: 0;
     width: 3px;

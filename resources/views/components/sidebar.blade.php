@@ -73,7 +73,16 @@
 
     // Menu Akademik (A2) mengikuti peran aktif pengguna (App\Support\WebNavigation).
     $peranAktif = auth()->check() ? \App\Support\AcademicAccess::peranAktif() : null;
+    // Ikon menu Operator & Admin Kurikulum (Figma "Sidebar Admin"); label lain memakai aturan di bawahnya.
+    $ikonAdmin = [
+        'Tahun Ajaran' => 'calendar', 'Mata Pelajaran' => 'book', 'Rombel & Pengampu' => 'layers', 'Wali Kelas' => 'user-check',
+        'Periode & Penguncian' => 'lock', 'KKTP & Deskripsi' => 'sliders', 'Rekap Nilai (DKN)' => 'table', 'Format Rapor' => 'file',
+        'Cetak Rapor' => 'printer', 'Terbitkan Rapor' => 'megaphone', 'Arsip Rapor' => 'archive',
+        'Akun & Peran' => 'key', 'Data Siswa' => 'user', 'Data Guru' => 'users', 'Data Kelas' => 'building', 'Relasi Orang Tua–Anak' => 'link',
+    ];
+    $peranAdmin = in_array($peranAktif, ['ADMIN', 'KURIKULUM'], true);
     $ikonAkademik = fn (string $label) => match (true) {
+        $peranAdmin && isset($ikonAdmin[$label]) => $ikonAdmin[$label],
         str_contains($label, 'Dashboard'), str_contains($label, 'Beranda') => 'grid',
         str_contains($label, 'Verifikasi') => 'check',
         str_contains($label, 'Input'), str_contains($label, 'TP'), str_contains($label, 'Pelengkap') => 'pencil',
@@ -103,7 +112,7 @@
         ],
         [
             'label' => 'Akademik', 'icon' => 'file',
-            'sub_title' => $akademikItems ? (config('siakad.roles')[$peranAktif] ?? 'Akademik') : 'Wali Kelas',
+            'sub_title' => $akademikItems ? ($peranAktif === 'KURIKULUM' ? 'Kurikulum' : (config('siakad.roles')[$peranAktif] ?? 'Akademik')) : 'Wali Kelas',
             'items' => $akademikItems ?: [
                 ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
                 ['label' => 'Verifikasi Nilai',  'icon' => 'check',   'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
@@ -149,12 +158,24 @@
         'map-pin'  => '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
         'history'  => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
         'scan'     => '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',
+        'book'       => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        'layers'     => '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+        'user-check' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+        'lock'       => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'sliders'    => '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+        'megaphone'  => '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        'archive'    => '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+        'key'        => '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+        'user'       => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'users'      => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'building'   => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+        'link'       => '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     ];
 
     $svg = fn (string $name, string $class = 'sb-icon') => '<svg class="'.$class.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($icons[$name] ?? '').'</svg>';
 @endphp
 
-<aside @class(['sb', 'sb--walas' => $peranAktif === 'WALI_KELAS']) id="app-sidebar" aria-label="Navigasi utama">
+<aside @class(['sb', 'sb--figma' => in_array($peranAktif, ['WALI_KELAS', 'ADMIN', 'KURIKULUM'], true)]) id="app-sidebar" aria-label="Navigasi utama">
     <a href="{{ url('/') }}" class="sb-brand">
         <img class="sb-brand__logo" src="{{ asset('images/logo-siakad.png') }}" alt="">
         <span class="sb-brand__text">
@@ -199,8 +220,8 @@
                                     </a>
                                 @endforeach
 
-                                {{-- Sidebar Wali Kelas (Figma 6.01) hanya berisi menu Wali Kelas, tanpa "Masuk sebagai …". --}}
-                                @if ($m['label'] === 'Akademik' && $peranAktif !== 'WALI_KELAS')
+                                {{-- Sidebar Wali Kelas (Figma 6.01) dan Admin (Operator/Kurikulum) hanya berisi menu perannya, tanpa "Masuk sebagai …". --}}
+                                @if ($m['label'] === 'Akademik' && ! in_array($peranAktif, ['WALI_KELAS', 'ADMIN', 'KURIKULUM'], true))
                                     @foreach ($peranLain as $kode => $labelPeran)
                                         <form method="POST" action="/api/auth/switch-role" data-auth="switch-role">
                                             @csrf

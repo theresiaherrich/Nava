@@ -13,6 +13,7 @@ use App\Models\Rombel;
 use App\Models\Semester;
 use App\Models\TahunAjaran;
 use App\Models\WaliKelas;
+use App\Services\DknService;
 use App\Services\PeriodeService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -358,6 +359,58 @@ class KurikulumPageController extends AdminPageController
                 'kktp' => $t->kktp === null ? null : (float) $t->kktp, 'sts' => (bool) $t->hanya_sts])->values(),
             'contoh' => $contoh->take(40), 'interval' => $dummy['interval_capaian'] ?? [],
             'templat' => ['kuat' => $mapel?->deskripsi_kuat ?: config('siakad.deskripsi_capaian.kuat'), 'penguatan' => $mapel?->deskripsi_penguatan ?: config('siakad.deskripsi_capaian.penguatan')],
+        ]);
+    }
+
+    /** Rekap Nilai (DKN) — Figma 3.17 (2222:71109), dropdown Ekspor (2222:71674). Nilai per siswa dari DknService (sama dengan API /kurikulum/dkn). */
+    public function dkn(Request $request, DknService $dkn): View
+    {
+        $sem = $this->semester();
+        $periode = $this->periode->pastikanAda($sem);
+        $jenis = $request->query('periode') === 'semester' ? 'semester' : 'sts';
+        $p = $periode->firstWhere('jenis', $jenis === 'sts' ? 'STS' : 'SAS');
+        $tingkat = in_array($request->query('tingkat'), ['XI', 'XII'], true) ? $request->query('tingkat') : 'X';
+        $tab = $request->query('tab') === 'siswa' ? 'siswa' : 'kelas';
+        $q = strtolower(trim((string) $request->query('q')));
+        $singkat = collect($this->dummy()['mapel'] ?? [])->map(fn ($m) => $m['singkat']);
+
+        $ringkas = collect($this->periode->ringkasan($p))->where('tingkat', $tingkat)->values();
+        $daftarKelas = $ringkas->pluck('kelas', 'id_kelas');
+        $idKelas = (int) $request->query('kelas');
+        $idMapel = (int) $request->query('mapel');
+
+        // Status paket per kelas × mapel (beberapa rombel satu mapel → status terendah).
+        $paket = PaketNilai::query()->join('rombel', 'rombel.id_rombel', '=', 'paket_nilai.id_rombel')->join('mapel', 'mapel.id_mapel', '=', 'rombel.id_mapel')
+            ->where('paket_nilai.id_periode', $p->id_periode)->whereIn('paket_nilai.id_kelas', $daftarKelas->keys())
+            ->get(['paket_nilai.id_kelas', 'paket_nilai.status', 'paket_nilai.koreksi', 'rombel.id_rombel', 'mapel.id_mapel', 'mapel.kode', 'mapel.nama', 'mapel.urutan_rapor']);
+        $tanpaTp = Rombel::whereIn('id_rombel', $paket->pluck('id_rombel')->unique())->doesntHave('tp')->pluck('id_rombel')->flip();
+        $mapel = $paket->unique('id_mapel')->sortBy(fn ($m) => [$m->urutan_rapor, $m->nama])
+            ->map(fn ($m) => (object) ['id' => $m->id_mapel, 'nama' => $m->nama, 'singkat' => $singkat[$m->kode] ?? Str::limit($m->nama, 10, '')])->values();
+        $peringkatStatus = ['tanpa_tp' => 0, 'draf' => 1, 'perlu_revisi' => 2, 'terkirim' => 3, 'disetujui' => 4, 'dikunci' => 5];
+        $sel = $paket->groupBy(fn ($x) => $x->id_kelas.':'.$x->id_mapel)->map(fn ($g) => $g->map(fn ($x) => $tanpaTp->has($x->id_rombel) ? 'tanpa_tp' : $x->status)
+            ->sortBy(fn ($s) => $peringkatStatus[$s] ?? 1)->first());
+
+        $kelas = $ringkas->filter(fn ($k) => ! $idKelas || $k['id_kelas'] === $idKelas)
+            ->filter(fn ($k) => $q === '' || str_contains(strtolower($k['kelas'].' '.$k['wali_kelas']), $q))->values();
+        $tampil = $idMapel ? $mapel->where('id', $idMapel)->values() : $mapel->take(9);
+
+        // Rata-rata angkatan & tab per siswa (DknService per kelas).
+        $hasil = $ringkas->mapWithKeys(fn ($k) => [$k['id_kelas'] => $dkn->kelas(Kelas::find($k['id_kelas']), $p)]);
+        $rata = $hasil->flatMap(fn ($d) => collect($d['siswa'])->pluck('rata_rata'))->filter(fn ($v) => $v !== null);
+        $kelasSiswa = $idKelas ?: ($ringkas->firstWhere('kelas', 'X-B')['id_kelas'] ?? $ringkas->first()['id_kelas'] ?? null);
+        $totalSiap = $ringkas->sum('mapel_siap');
+        $totalPaket = max(1, $ringkas->sum('mapel_total'));
+
+        return view('admin.kurikulum.dkn', [
+            'sem' => $sem, 'p' => $p, 'jenis' => $jenis, 'tingkat' => $tingkat, 'tab' => $tab, 'daftarKelas' => $daftarKelas, 'idKelas' => $idKelas,
+            'idMapel' => $idMapel, 'mapel' => $mapel, 'tampil' => $tampil, 'kelas' => $kelas, 'sel' => $sel,
+            'stat' => [
+                'siswa' => RiwayatKelas::where('id_semester', $sem->id_semester)->whereIn('id_kelas', $daftarKelas->keys())->count(),
+                'rata' => $rata->isEmpty() ? null : $rata->avg(), 'lengkap' => (int) round($totalSiap / $totalPaket * 100),
+                'kunci' => $ringkas->where('status', 'dikunci')->pluck('kelas'), 'kelas' => $ringkas->count(),
+                'sekolah' => RiwayatKelas::where('id_semester', $sem->id_semester)->count(), 'jumlahKelasSekolah' => Kelas::where('id_tahun_ajaran', $sem->id_tahun_ajaran)->count(),
+            ],
+            'siswa' => $kelasSiswa ? $hasil[$kelasSiswa] : null, 'kelasSiswa' => $kelasSiswa, 'singkat' => $singkat,
         ]);
     }
 

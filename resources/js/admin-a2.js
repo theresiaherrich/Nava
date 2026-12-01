@@ -537,3 +537,17 @@ Alpine.data('adKktp', ({ tp, contoh, templat, kktpDefault, idMapel, mapel, tersi
         } catch (e) { this.error = e.message; toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Rekap Nilai DKN (Figma 3.17) ---------- */
+Alpine.data('adDkn', ({ idPeriode, kelas }) => ({
+    ekspor: false, sibuk: false,
+    async unduhKelas() {
+        this.sibuk = true;
+        try {
+            // Endpoint ekspor DKN per kelas: satu berkas .xlsx untuk setiap kelas terpilih.
+            for (const k of kelas) await unduh(`/kurikulum/dkn/ekspor?id_kelas=${k.id}&id_periode=${idPeriode}&format=xlsx`);
+            toast(kelas.length === 1 ? `DKN Kelas ${kelas[0].nama} berhasil diekspor` : `DKN ${kelas.length} kelas berhasil diekspor`);
+            this.ekspor = false;
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

@@ -30,6 +30,17 @@ return [
         'PIL-02' => ['singkat' => 'Ekonomi', 'kelompok' => 'Wajib'],
         'WJB-06' => ['singkat' => 'PJOK', 'kelompok' => 'Wajib'],
         'MLK-01' => ['singkat' => 'B. Jawa', 'kelompok' => 'Muatan Lokal'],
+        'WJB-01' => ['singkat' => 'Agama', 'kelompok' => 'Wajib'],
+        'WJB-08' => ['singkat' => 'Seni Budaya', 'kelompok' => 'Wajib'],
+        'AGM-02' => ['singkat' => 'P. Kristen', 'kelompok' => 'Agama · rombel campuran'],
+        'AGM-03' => ['singkat' => 'P. Katolik', 'kelompok' => 'Agama · rombel campuran'],
+        'AGM-04' => ['singkat' => 'P. Hindu', 'kelompok' => 'Agama · rombel campuran'],
+        'AGM-05' => ['singkat' => 'P. Buddha', 'kelompok' => 'Agama · rombel campuran'],
+        'BA-01' => ['singkat' => 'B. Jerman', 'kelompok' => 'Bahasa Asing · {rombel}'],
+        'BA-02' => ['singkat' => 'B. Jepang', 'kelompok' => 'Bahasa Asing · {rombel}'],
+        'BA-04' => ['singkat' => 'B. Arab', 'kelompok' => 'Bahasa Asing · {rombel}'],
+        'PIL-01' => ['singkat' => 'PKWU', 'kelompok' => 'Pilihan'],
+        'PIL-04' => ['singkat' => 'B. Ind. Lanjut', 'kelompok' => 'Pilihan'],
     ],
 
     // Urutan baris tab "Kelengkapan per mapel" (Figma wali kelas 4.02). Mapel lain menyusul di akhir.

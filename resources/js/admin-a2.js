@@ -218,3 +218,35 @@ Alpine.data('adGuru', () => ({
         } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Operator · Data Kelas & Anggota (Figma 2.07/2.08) ---------- */
+export const inisial = nama => (nama ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map(k => k[0]).join('').toUpperCase();
+
+Alpine.data('adKelas', ({ tujuan, idTa, idSemester, kelas }) => ({
+    tujuan, kelas, form: { id: null, nama: '', nis: '', id_kelas: '', alasan: '' }, baru: { tingkat: 'X', nama: '' },
+    pilihSiswa: [], error: '', sibuk: false, inisial,
+    pindahkan(s) { this.form = { ...s, id_kelas: '', alasan: '' }; this.error = ''; this.$dispatch('open-modal', 'pindah'); },
+    async simpanPindah() {
+        if (!this.form.id_kelas) { this.error = 'Pilih kelas tujuan.'; return; }
+        if (!this.form.alasan.trim()) { this.error = 'Alasan wajib diisi.'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            await api('/master/anggota-kelas/' + this.form.id + '/pindah', 'POST', { id_kelas: Number(this.form.id_kelas), alasan: this.form.alasan.trim() });
+            const ke = this.tujuan.find(t => t.id === Number(this.form.id_kelas))?.nama ?? '';
+            flash(`${this.form.nama} dipindahkan ke ${ke}`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    async tambahAnggota() {
+        this.sibuk = true; this.error = '';
+        try {
+            await api('/master/kelas/' + this.kelas.id_kelas + '/anggota', 'POST', { id_semester: idSemester, id_siswa: this.pilihSiswa.map(Number) });
+            flash(`${this.pilihSiswa.length} siswa ditambahkan ke ${this.kelas.nama}`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    async simpanKelas() {
+        if (!this.baru.nama.trim()) { this.error = 'Nama kelas wajib diisi.'; return; }
+        this.sibuk = true; this.error = '';
+        try { await api('/master/kelas', 'POST', { id_tahun_ajaran: idTa, nama: this.baru.nama.trim(), tingkat: this.baru.tingkat }); flash(`Kelas ${this.baru.nama.trim()} ditambahkan`); window.location.reload(); }
+        catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));

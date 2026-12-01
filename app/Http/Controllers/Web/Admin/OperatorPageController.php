@@ -9,6 +9,7 @@ use App\Models\LogAktivitas;
 use App\Models\Mapel;
 use App\Models\OrangTua;
 use App\Models\RiwayatKelas;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -158,6 +159,40 @@ class OperatorPageController extends AdminPageController
             'daftarMapel' => Mapel::orderBy('urutan_rapor')->orderBy('nama')->pluck('nama', 'id_mapel'),
             'roles' => config('siakad.roles'),
             'filter' => $f,
+        ]);
+    }
+
+    public function kelas(Request $request): View
+    {
+        $aktif = $this->semester();
+        $semester = Semester::with('tahunAjaran')->find($request->integer('semester')) ?? $aktif;
+        $tingkat = $request->query('tingkat', 'X');
+        $daftar = Kelas::where('id_tahun_ajaran', $semester->id_tahun_ajaran)->where('tingkat', $tingkat)->orderBy('nama')->get();
+        $jumlah = DB::table('riwayat_kelas')->where('id_semester', $semester->id_semester)->whereIn('id_kelas', $daftar->pluck('id_kelas'))
+            ->selectRaw('id_kelas, count(*) n')->groupBy('id_kelas')->pluck('n', 'id_kelas');
+        $wali = DB::table('wali_kelas')->join('guru', 'guru.id_guru', '=', 'wali_kelas.id_guru')->where('wali_kelas.id_semester', $semester->id_semester)
+            ->whereIn('wali_kelas.id_kelas', $daftar->pluck('id_kelas'))->pluck('guru.nama', 'wali_kelas.id_kelas');
+        $pilih = $daftar->firstWhere('id_kelas', $request->integer('kelas')) ?? $daftar->firstWhere('nama', $tingkat.'-B') ?? $daftar->first();
+        $q = trim((string) $request->query('q'));
+        $anggota = $pilih ? RiwayatKelas::query()->join('siswa', 'siswa.id_siswa', '=', 'riwayat_kelas.id_siswa')->leftJoin('agama', 'agama.id_agama', '=', 'siswa.id_agama')
+            ->where('riwayat_kelas.id_semester', $semester->id_semester)->where('riwayat_kelas.id_kelas', $pilih->id_kelas)
+            ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('siswa.nama', 'like', "%{$q}%")->orWhere('siswa.nis', 'like', "%{$q}%")))
+            ->select('riwayat_kelas.id_riwayat_kelas', 'siswa.id_siswa', 'siswa.nis', 'siswa.nama', 'siswa.jenis_kelamin', 'agama.nama as agama')
+            ->orderBy('siswa.nama')->paginate(10)->withQueryString() : null;
+        // Kandidat tambah siswa: siswa aktif yang belum punya kelas asal di semester ini.
+        $tanpaKelas = Siswa::where('status', 'aktif')->whereNotIn('id_siswa', DB::table('riwayat_kelas')->where('id_semester', $semester->id_semester)->select('id_siswa'))
+            ->orderBy('nama')->limit(200)->get(['id_siswa', 'nis', 'nama']);
+        $semua = Kelas::where('id_tahun_ajaran', $semester->id_tahun_ajaran)->orderBy('tingkat')->orderBy('nama')->get(['id_kelas', 'nama', 'tingkat']);
+        $waliSemua = DB::table('wali_kelas')->join('guru', 'guru.id_guru', '=', 'wali_kelas.id_guru')->where('wali_kelas.id_semester', $semester->id_semester)->pluck('guru.nama', 'wali_kelas.id_kelas');
+        $jumlahSemua = DB::table('riwayat_kelas')->where('id_semester', $semester->id_semester)->selectRaw('id_kelas, count(*) n')->groupBy('id_kelas')->pluck('n', 'id_kelas');
+
+        return view('admin.operator.kelas', [
+            'semester' => $semester,
+            'daftarSemester' => Semester::with('tahunAjaran')->get()->sortByDesc(fn ($s) => $s->tahunAjaran->nama.$s->nama)
+                ->mapWithKeys(fn ($s) => [$s->id_semester => ucfirst(strtolower($s->nama)).' '.$s->tahunAjaran->nama]),
+            'tingkat' => $tingkat, 'daftar' => $daftar, 'jumlah' => $jumlah, 'wali' => $wali, 'pilih' => $pilih, 'anggota' => $anggota,
+            'tanpaKelas' => $tanpaKelas,
+            'tujuan' => $semua->map(fn ($k) => ['id' => $k->id_kelas, 'nama' => $k->nama, 'wali' => $waliSemua[$k->id_kelas] ?? '—', 'jumlah' => $jumlahSemua[$k->id_kelas] ?? 0]),
         ]);
     }
 }

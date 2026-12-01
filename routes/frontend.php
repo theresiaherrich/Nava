@@ -50,10 +50,11 @@ Route::middleware(['auth', 'account.active'])->group(function () {
             Route::get('/akun-peran', [OperatorPageController::class, 'akun']);
             Route::get('/data-siswa', [OperatorPageController::class, 'siswa']);
             Route::get('/data-guru', [OperatorPageController::class, 'guru']);
+            Route::get('/data-kelas', [OperatorPageController::class, 'kelas']);
             Route::view('/data-master', 'academic.master', ['title' => 'Data Master']);
             // Menu Operator sesuai Figma (halaman dibangun bertahap).
             foreach ([
-                'data-kelas' => 'Data Kelas & Anggota Kelas', 'relasi-orang-tua' => 'Relasi Orang Tua – Anak'] as $path => $judul) {
+                'relasi-orang-tua' => 'Relasi Orang Tua – Anak'] as $path => $judul) {
                 Route::view('/'.$path, 'academic.segera', ['title' => $judul, 'peran' => 'Operator']);
             }
         });

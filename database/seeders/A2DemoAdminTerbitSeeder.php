@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Kelas;
+use App\Models\LogAktivitas;
 use App\Models\NilaiTp;
 use App\Models\PaketNilai;
 use App\Models\PeriodeNilai;
@@ -88,6 +89,10 @@ class A2DemoAdminTerbitSeeder extends Seeder
             $this->command?->info("Rapor STS {$nama}: ".Rapor::where('id_periode', $sts->id_periode)
                 ->whereHas('riwayatKelas', fn ($q) => $q->where('id_kelas', $kelas->id_kelas))->count().' berkas.');
         }
+
+        // Log audit 'cetak_rapor' tanpa aktor berasal dari proses seeding ini, bukan aktivitas pengguna: dibersihkan
+        // agar tidak memenuhi daftar aktivitas dashboard.
+        LogAktivitas::where('aksi', 'cetak_rapor')->whereNull('id_user')->delete();
     }
 
     private function template(): void

@@ -33,7 +33,7 @@ class DemoAccountSeeder extends Seeder
         'kesiswaan' => ['Admin Kesiswaan Demo', ['KESISWAAN']],
         'guru_mapel' => ['Guru Mapel Demo', ['GURU']],
         'wali_kelas' => ['Wali Kelas Demo', ['GURU']],
-        'guru_bk' => ['Guru BK Demo', ['BUDAYA_POSITIF']],
+        'budaya_positif' => ['Budaya Positif Demo', ['BUDAYA_POSITIF']],
         'siswa_demo' => ['Siswa Demo', ['SISWA']],
         'ortu_demo' => ['Orang Tua Demo', ['ORANG_TUA']],
     ];

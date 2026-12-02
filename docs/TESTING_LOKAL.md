@@ -50,7 +50,7 @@ Semua akun memakai sandi yang sama, yaitu nilai `NAVA_DEMO_PASSWORD`. Semua akun
 | `kesiswaan` | Admin Kesiswaan | `/kesiswaan/dashboard` |
 | `guru_mapel` | Guru Mapel | `/guru/dashboard` (ikut mengampu Matematika X bila data contoh ada) |
 | `wali_kelas` | Wali Kelas (+ Guru Mapel) | `/wali-kelas/dashboard`, wali kelas **X-B** |
-| `guru_bk` | Guru BK / Budaya Positif | `/bk/dashboard` |
+| `budaya_positif` | Budaya Positif (piket, modul A1) | `/presensi/budaya-positif` |
 | `siswa_demo` | Siswa | `/siswa/beranda`, anggota kelas **X-B** (NIS `DEMO-001`) |
 | `ortu_demo` | Orang Tua | `/orang-tua/beranda`, orang tua `siswa_demo` |
 
@@ -74,7 +74,6 @@ Diambil dari `php artisan route:list`. Halaman yang perannya tidak cocok akan di
 | Admin Kesiswaan | `/kesiswaan/dashboard`, `/kesiswaan/ekskul` |
 | Guru Mapel | `/guru/dashboard`, `/guru/tp`, `/guru/input-nilai` |
 | Wali Kelas | `/wali-kelas/dashboard`, `/wali-kelas/verifikasi-nilai`, `/wali-kelas/rekap-nilai`, `/wali-kelas/cetak-rapor` |
-| Guru BK | `/bk/dashboard` |
 | Siswa | `/siswa/beranda`, `/siswa/nilai`, `/siswa/nilai/{rombel}`, `/siswa/rapor` |
 | Orang Tua | `/orang-tua/beranda`, `/orang-tua/nilai`, `/orang-tua/nilai/{rombel}`, `/orang-tua/rapor` |
 | Semua peran | `/ganti-sandi` |
@@ -86,7 +85,7 @@ Diambil dari `php artisan route:list`. Halaman yang perannya tidak cocok akan di
 | Super Admin / Operator | `/presensi/admin`, `/presensi/admin/riwayat` |
 | Admin Kurikulum | `/presensi/kurikulum` |
 | Guru Mapel / Wali Kelas | `/presensi/guru`, `/presensi/kelola` |
-| Guru BK | `/presensi/budaya-positif`, `/presensi/budaya-positif/admin-presensi` |
+| Budaya Positif | `/presensi/budaya-positif`, `/presensi/budaya-positif/admin-presensi` |
 | Siswa | `/presensi/siswa`, `/presensi/siswa/qr`, `/presensi/siswa/riwayat` |
 
 ## 5. Uji otomatis

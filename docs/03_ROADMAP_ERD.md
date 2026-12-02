@@ -51,7 +51,7 @@ Batas urutan 1–10 tidak dibuat sebagai CHECK constraint, karena penggeseran ur
 | Fitur | Status | Catatan |
 |---|---|---|
 | Presensi otomatis | Sebagian | Tabel `presensi` milik modul A1 (branch `feature/a1-presensi`). Bila sudah digabung, `POST /wali/pelengkap/tarik-presensi` membaca tabel itu. Sebelum itu wali mengisi manual |
-| Modul Guru BK (BUDAYA_POSITIF) | Belum | Peran sudah ada; modul A3 |
+| Budaya Positif (BUDAYA_POSITIF) | Ada di A1 | Peran piket modul A1 (Presensi); Guru BK ada di modul A3 |
 | Kalender semester (tanggal mulai/selesai) | Belum | Rentang tarik presensi dikirim manual (`dari`, `sampai`) |
 | Lupa kata sandi mandiri | Sengaja tidak ada | Belum ada kanal email/WA (A4). Reset dilakukan pengelola akun |
 | Kenaikan kelas massal | Belum | Saat ini dengan menambah anggota kelas di semester baru |

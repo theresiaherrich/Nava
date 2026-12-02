@@ -4,9 +4,16 @@ namespace App\Support;
 
 class WebNavigation
 {
+    /**
+     * Halaman pertama peran yang tidak punya menu Akademik (A2).
+     * Budaya Positif = peran piket modul A1 (Presensi), bukan Guru BK (modul A3).
+     */
+    public const BERANDA_MODUL_LAIN = ['BUDAYA_POSITIF' => '/presensi/budaya-positif'];
+
     public static function dashboard(): string
     {
-        return array_key_first(self::links()) ?? '/ganti-sandi';
+        return array_key_first(self::links())
+            ?? self::BERANDA_MODUL_LAIN[AcademicAccess::peranAktif()] ?? '/ganti-sandi';
     }
 
     public static function links(): array
@@ -26,7 +33,6 @@ class WebNavigation
             ],
             'SUPERADMIN' => ['/superadmin/dashboard' => 'Dashboard Super Admin'],
             'KESISWAAN' => ['/kesiswaan/dashboard' => 'Dashboard Kesiswaan', '/kesiswaan/ekskul' => 'Predikat Ekstrakurikuler'],
-            'BUDAYA_POSITIF' => ['/bk/dashboard' => 'Dashboard Guru BK'],
             'SISWA' => ['/siswa/beranda' => 'Beranda', '/siswa/nilai' => 'Nilai per Mapel', '/siswa/rapor' => 'Rapor Saya'],
             'ORANG_TUA' => ['/orang-tua/beranda' => 'Beranda', '/orang-tua/nilai' => 'Nilai Anak', '/orang-tua/rapor' => 'Rapor Anak'],
             default => [],

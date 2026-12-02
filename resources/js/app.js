@@ -63,6 +63,7 @@ Alpine.store('ref', {
         Guru: 'info',
         'Wali Kelas': 'violet',
         'Guru BK': 'warning',
+        'Budaya Positif': 'warning',
         Siswa: 'neutral',
         'Orang Tua': 'yellow',
     },

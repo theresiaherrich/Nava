@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Web\Admin\KurikulumPageController;
+use App\Http\Controllers\Web\Admin\OperatorPageController;
+use App\Http\Controllers\Web\DashboardWaliKelasController;
 use App\Http\Controllers\Web\GuruPageController;
+use App\Http\Controllers\Web\WaliKelasPageController;
 use App\Support\WebNavigation;
 use Illuminate\Support\Facades\Route;
 
@@ -20,22 +24,37 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         });
 
         Route::middleware('role:WALI_KELAS')->prefix('wali-kelas')->group(function () {
-            Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Wali Kelas', 'endpoint' => '/wali/dashboard']);
+            Route::get('/dashboard', DashboardWaliKelasController::class);
             Route::view('/verifikasi-nilai', 'academic.penilaian', ['mode' => 'verifikasi', 'title' => 'Verifikasi Nilai']);
+            Route::get('/pelengkap-rapor', [WaliKelasPageController::class, 'pelengkap']);
             Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'wali', 'title' => 'Cetak dan Arsip Rapor']);
-            Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'wali', 'title' => 'Rekap Nilai', 'dkn' => true]);
+            Route::get('/rekap-nilai', [WaliKelasPageController::class, 'rekap']);
         });
 
         Route::middleware('role:KURIKULUM')->prefix('kurikulum')->group(function () {
-            Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Kurikulum', 'endpoint' => '/kurikulum/dashboard']);
-            Route::view('/periode-penguncian', 'academic.penilaian', ['mode' => 'periode', 'title' => 'Periode dan Penguncian']);
-            Route::view('/cetak-rapor', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Cetak, Terbitkan dan Arsip Rapor']);
-            Route::view('/rekap-nilai', 'academic.rapor', ['prefix' => 'kurikulum', 'title' => 'Rekap Nilai', 'dkn' => true]);
+            Route::get('/dashboard', [KurikulumPageController::class, 'dashboard']);
+            Route::get('/tahun-ajaran', [KurikulumPageController::class, 'tahunAjaran']);
+            Route::get('/mapel', [KurikulumPageController::class, 'mapel']);
+            Route::get('/rombel', [KurikulumPageController::class, 'rombel']);
+            Route::get('/wali-kelas', [KurikulumPageController::class, 'waliKelas']);
+            Route::get('/kktp', [KurikulumPageController::class, 'kktp']);
+            Route::get('/format-rapor', [KurikulumPageController::class, 'formatRapor']);
+            Route::get('/terbitkan-rapor', [KurikulumPageController::class, 'terbitkan']);
+            Route::get('/rombel/{rombel}', [KurikulumPageController::class, 'rombelDetail'])->whereNumber('rombel');
+            Route::get('/periode-penguncian', [KurikulumPageController::class, 'periode']);
+            Route::get('/cetak-rapor', [KurikulumPageController::class, 'cetak']);
+            Route::get('/rekap-nilai', [KurikulumPageController::class, 'dkn']);
             Route::view('/data-akademik', 'academic.master', ['title' => 'Data Akademik', 'kurikulum' => true]);
+            Route::get('/arsip-rapor', [KurikulumPageController::class, 'arsip']);
         });
 
         Route::middleware('role:ADMIN')->prefix('operator')->group(function () {
-            Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Operator', 'endpoint' => '/master/dashboard']);
+            Route::get('/dashboard', [OperatorPageController::class, 'dashboard']);
+            Route::get('/akun-peran', [OperatorPageController::class, 'akun']);
+            Route::get('/data-siswa', [OperatorPageController::class, 'siswa']);
+            Route::get('/data-guru', [OperatorPageController::class, 'guru']);
+            Route::get('/data-kelas', [OperatorPageController::class, 'kelas']);
+            Route::get('/relasi-orang-tua', [OperatorPageController::class, 'relasi']);
             Route::view('/data-master', 'academic.master', ['title' => 'Data Master']);
         });
         Route::view('/superadmin/dashboard', 'academic.dashboard', ['title' => 'Dashboard Super Admin'])->middleware('role:SUPERADMIN');

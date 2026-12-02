@@ -1,0 +1,163 @@
+/* ==========================================================
+   Dashboard Guru Mapel — Figma "A2 - Akademik - guru mapel pov" 1.1 / 1.5
+   Semua aturan di-scope ke .dgm-page (tidak menyentuh sidebar/topbar/global).
+   Nilai warna & ukuran diambil dari Figma (variabel "Primary" = #089BD5).
+   ========================================================== */
+.dgm-page {
+    --dgm-primary: #089bd5;
+    --dgm-ink: #141c2b;
+    --dgm-ink-2: #2b3546;
+    --dgm-soft: #5d687a;
+    --dgm-muted: #6b7789;
+    --dgm-link: #0b6aa8;
+    --dgm-line: #e6eaf0;
+    --dgm-control: #d6dde6;
+    --dgm-track: #e8edf3;
+
+    padding: 24px 28px 40px;
+    line-height: 1.25; /* Figma: leading normal */
+    color: var(--dgm-ink);
+    font-family: var(--font-sans);
+}
+
+/* ---------- Kepala ---------- */
+.dgm-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.dgm-eyebrow { font-size: 10px; font-weight: 700; color: #0b78bd; text-transform: uppercase; }
+.dgm-title { margin-top: 5px; font-size: 28px; line-height: 35px; font-weight: 700; color: var(--dgm-ink); }
+.dgm-subtitle { margin-top: 6px; font-size: 13px; color: var(--dgm-soft); }
+.dgm-today {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 14px;
+    border: 1px solid var(--dgm-control); border-radius: 8px; background: #fff;
+    font-size: 12px; color: #3b4658; white-space: nowrap;
+}
+.dgm-today svg { margin-right: 4px; color: var(--dgm-soft); }
+.dgm-today strong { margin-left: 2px; font-weight: 700; color: var(--dgm-ink); }
+
+/* ---------- Banner periode ---------- */
+.dgm-banner {
+    display: flex; align-items: center; gap: 12px; margin-top: 19px; padding: 12px 18px 12px 16px;
+    border: 1px solid #c9e3f5; border-radius: 10px; background: #eaf5fd;
+}
+.dgm-banner__icon {
+    display: flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px;
+    border-radius: 8px; background: #fff; color: var(--dgm-link);
+}
+.dgm-banner__text { flex: 1; min-width: 0; }
+.dgm-banner__title { font-size: 13px; font-weight: 700; color: #0a4f7e; }
+.dgm-banner__desc { margin-top: 4px; font-size: 12px; color: #2c5a7c; }
+.dgm-link { font-size: 12px; font-weight: 700; color: var(--dgm-link); text-decoration: none; white-space: nowrap; }
+a.dgm-link:hover { text-decoration: underline; }
+.dgm-banner .dgm-link { align-self: flex-start; margin-top: 5px; color: #0b78bd; }
+
+/* ---------- Kartu umum ---------- */
+.dgm-card { border: 1px solid var(--dgm-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(20 28 43 / 0.03); }
+
+/* ---------- Statistik ---------- */
+.dgm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; margin-top: 19px; }
+.dgm-stat { min-height: 104px; padding: 16px 20px; }
+.dgm-stat__label { font-size: 12px; color: var(--dgm-soft); }
+.dgm-stat__value { margin-top: 3px; font-size: 28px; line-height: 35px; font-weight: 700; color: var(--dgm-ink); }
+.dgm-stat__value--warning { color: #c25e00; }
+.dgm-stat__suffix { margin-left: 4px; font-size: 16px; font-weight: 700; color: var(--dgm-soft); }
+.dgm-stat__hint { margin-top: 5px; font-size: 11px; color: var(--dgm-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Progress bar & nada status ---------- */
+.dgm-bar { height: 5px; overflow: hidden; border-radius: 999px; background: var(--dgm-track); }
+.dgm-bar--stat { margin-top: 7px; }
+.dgm-bar__fill { display: block; height: 100%; border-radius: inherit; }
+.dgm-bar__fill.dgm-tone-info { background: var(--dgm-primary); }
+.dgm-bar__fill.dgm-tone-warning { background: #e8890c; }
+.dgm-bar__fill.dgm-tone-violet { background: #7c4fd6; }
+.dgm-bar__fill.dgm-tone-success { background: #1f9d55; }
+.dgm-bar__fill.dgm-tone-danger, .dgm-bar__fill.dgm-tone-neutral { background: transparent; }
+
+.dgm-badge {
+    display: inline-flex; align-items: center; gap: 3px; height: 19px; padding: 0 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.dgm-badge.dgm-tone-info, .dgm-aktivitas__icon.dgm-tone-info { background: #e6f2fc; color: #0b6aa8; }
+.dgm-badge.dgm-tone-warning, .dgm-aktivitas__icon.dgm-tone-warning { background: #fff2e2; color: #a65a00; }
+.dgm-badge.dgm-tone-danger { background: #fdeaea; color: #b42323; }
+.dgm-badge.dgm-tone-violet { background: #f1ebfd; color: #6b3fc4; }
+.dgm-badge.dgm-tone-neutral { background: #eef1f5; color: #4f5b6d; }
+.dgm-badge.dgm-tone-success, .dgm-aktivitas__icon.dgm-tone-success { background: #e7f6ee; color: #157a46; }
+.dgm-aktivitas__icon.dgm-tone-warning { color: #c25e00; }
+
+/* ---------- Kepala bagian + pilih semester ---------- */
+.dgm-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 19px; }
+.dgm-section-title { font-size: 16px; line-height: 20px; font-weight: 700; color: var(--dgm-ink); }
+.dgm-section-sub { margin-top: 4px; font-size: 12px; color: var(--dgm-soft); }
+.dgm-select { position: relative; margin-bottom: 1px; }
+.dgm-select__btn {
+    display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 0 12px 0 10px;
+    border: 1px solid var(--dgm-control); border-radius: 8px; background: #fff;
+    font: inherit; font-size: 12px; color: #1b2433; cursor: pointer;
+}
+.dgm-select__btn svg { color: var(--dgm-soft); }
+.dgm-select__menu {
+    position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; width: 260px; padding: 6px;
+    border: 1px solid var(--dgm-line); border-radius: 10px; background: #fff;
+    box-shadow: 0 12px 32px -8px rgb(20 28 43 / 0.18), 0 2px 6px rgb(20 28 43 / 0.06);
+}
+.dgm-select__opt {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px;
+    border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12px; color: var(--dgm-ink); text-align: left; cursor: pointer;
+}
+.dgm-select__opt:hover { background: #f4f6f9; }
+.dgm-select__opt[aria-selected="true"] { background: #e6f2fc; font-weight: 700; }
+.dgm-select__note { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 8px 10px 4px; border-top: 1px solid #eef1f5; font-size: 11px; color: var(--dgm-muted); }
+
+/* ---------- Kelas + aktivitas ---------- */
+.dgm-body { display: grid; grid-template-columns: minmax(0, 1fr) 317px; gap: 19px; align-items: start; margin-top: 19px; }
+.dgm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+.dgm-kelas { padding: 18px 18px 18px; }
+.dgm-kelas__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.dgm-kelas__mapel {
+    display: flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+    border-radius: 8px; background: #e6f2fc; font-size: 15px; font-weight: 700; color: var(--dgm-link);
+}
+.dgm-kelas__meta { margin-top: 14px; font-size: 10px; font-weight: 700; color: var(--dgm-muted); text-transform: uppercase; }
+.dgm-kelas__nama { margin-top: 2px; font-size: 22px; line-height: 28px; font-weight: 700; color: var(--dgm-ink); }
+.dgm-kelas__siswa { margin-top: 3px; font-size: 12px; color: var(--dgm-soft); }
+.dgm-kelas__progres { display: flex; justify-content: space-between; margin-top: 14px; font-size: 11px; color: var(--dgm-soft); }
+.dgm-kelas__progres strong { font-weight: 700; color: var(--dgm-ink); }
+.dgm-kelas .dgm-bar { margin-top: 6px; }
+.dgm-kelas__aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.dgm-btn {
+    display: inline-flex; align-items: center; justify-content: center; height: 31px; border-radius: 6px;
+    font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.dgm-btn--outline { border: 1px solid var(--dgm-control); background: #fff; color: var(--dgm-ink-2); }
+.dgm-btn--outline:hover { background: #f4f6f9; }
+.dgm-btn--primary { background: var(--dgm-primary); color: #fff; }
+.dgm-btn--primary:hover { background: #0786ba; }
+.dgm-btn--disabled { background: #e3e8ee; color: var(--dgm-muted); cursor: not-allowed; }
+
+.dgm-aktivitas { padding: 18px 18px 19px; }
+.dgm-aktivitas__title { font-size: 14px; line-height: 18px; font-weight: 700; color: var(--dgm-ink); }
+.dgm-aktivitas__list { margin-top: 20px; }
+.dgm-aktivitas__item { display: flex; gap: 10px; padding-bottom: 11px; }
+.dgm-aktivitas__item + .dgm-aktivitas__item { padding-top: 11px; border-top: 1px solid #eef1f5; }
+.dgm-aktivitas__icon {
+    display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px;
+}
+.dgm-aktivitas__item strong { display: block; font-size: 12px; font-weight: 700; color: var(--dgm-ink); }
+.dgm-aktivitas__item small { display: block; margin-top: 2px; font-size: 11px; color: var(--dgm-muted); }
+.dgm-aktivitas > .dgm-link { display: inline-block; margin-top: 10px; cursor: default; }
+
+/* ---------- Kosong (1.5) ---------- */
+.dgm-empty { margin-top: 19px; }
+.dgm-empty .text-base { font-size: 15px; }
+.dgm-empty .text-sm { font-size: 12px; }
+
+/* ---------- Layar sempit ---------- */
+@media (max-width: 1279px) {
+    .dgm-body { grid-template-columns: minmax(0, 1fr); }
+    .dgm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+    .dgm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+    .dgm-grid, .dgm-stats { grid-template-columns: minmax(0, 1fr); }
+}

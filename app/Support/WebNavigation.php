@@ -13,9 +13,17 @@ class WebNavigation
     {
         return match (AcademicAccess::peranAktif()) {
             'GURU' => ['/guru/dashboard' => 'Dashboard Guru', '/guru/tp' => 'Kelola TP', '/guru/input-nilai' => 'Input Nilai'],
-            'WALI_KELAS' => ['/wali-kelas/dashboard' => 'Dashboard Kelas', '/wali-kelas/verifikasi-nilai' => 'Verifikasi Nilai', '/wali-kelas/rekap-nilai' => 'Rekap Nilai', '/wali-kelas/cetak-rapor' => 'Cetak dan Arsip Rapor'],
-            'KURIKULUM' => ['/kurikulum/dashboard' => 'Dashboard Kurikulum', '/kurikulum/data-akademik' => 'Data Akademik', '/kurikulum/periode-penguncian' => 'Periode dan Penguncian', '/kurikulum/rekap-nilai' => 'Rekap Nilai', '/kurikulum/cetak-rapor' => 'Cetak dan Terbitkan Rapor'],
-            'ADMIN' => ['/operator/dashboard' => 'Dashboard Operator', '/operator/data-master' => 'Data Master'],
+            'WALI_KELAS' => ['/wali-kelas/dashboard' => 'Dashboard Kelas', '/wali-kelas/verifikasi-nilai' => 'Verifikasi Nilai', '/wali-kelas/pelengkap-rapor' => 'Pelengkap Rapor', '/wali-kelas/rekap-nilai' => 'Rekap Nilai (DKN)', '/wali-kelas/cetak-rapor' => 'Cetak Rapor'],
+            'KURIKULUM' => [
+                '/kurikulum/dashboard' => 'Dashboard', '/kurikulum/tahun-ajaran' => 'Tahun Ajaran', '/kurikulum/mapel' => 'Mata Pelajaran',
+                '/kurikulum/rombel' => 'Rombel & Pengampu', '/kurikulum/wali-kelas' => 'Wali Kelas', '/kurikulum/periode-penguncian' => 'Periode & Penguncian',
+                '/kurikulum/kktp' => 'KKTP & Deskripsi', '/kurikulum/rekap-nilai' => 'Rekap Nilai (DKN)', '/kurikulum/format-rapor' => 'Format Rapor',
+                '/kurikulum/cetak-rapor' => 'Cetak Rapor', '/kurikulum/terbitkan-rapor' => 'Terbitkan Rapor', '/kurikulum/arsip-rapor' => 'Arsip Rapor',
+            ],
+            'ADMIN' => [
+                '/operator/dashboard' => 'Dashboard', '/operator/akun-peran' => 'Akun & Peran', '/operator/data-siswa' => 'Data Siswa',
+                '/operator/data-guru' => 'Data Guru', '/operator/data-kelas' => 'Data Kelas', '/operator/relasi-orang-tua' => 'Relasi Orang Tua–Anak',
+            ],
             'SUPERADMIN' => ['/superadmin/dashboard' => 'Dashboard Super Admin'],
             'KESISWAAN' => ['/kesiswaan/dashboard' => 'Dashboard Kesiswaan', '/kesiswaan/ekskul' => 'Predikat Ekstrakurikuler'],
             'BUDAYA_POSITIF' => ['/bk/dashboard' => 'Dashboard Guru BK'],

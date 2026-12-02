@@ -14,6 +14,7 @@ use App\Models\Sekolah;
 use App\Models\Semester;
 use App\Models\TahunAjaran;
 use App\Models\TemplateRapor;
+use App\Models\VerifikasiNilai;
 use App\Models\WaliKelas;
 use App\Services\DknService;
 use App\Services\PeriodeService;
@@ -538,6 +539,54 @@ class KurikulumPageController extends AdminPageController
         })->filter(fn ($k) => $q === '' || str_contains(strtolower($k['kelas'].' '.$k['wali_kelas']), $q))->values();
 
         return view('admin.kurikulum.terbitkan', ['p' => $p, 'jenis' => $jenis, 'tingkat' => $tingkat, 'baris' => $baris, 'semLabel' => ucfirst(strtolower($sem->nama))]);
+    }
+
+    /** Arsip & Versi Rapor — Figma 7.05 (2222:74498). Setiap versi = baris tabel rapor (data_final + PDF); unduh lewat /api/kurikulum/rapor/{id}/unduh. */
+    public function arsip(Request $request): View
+    {
+        $aktif = $this->semester();
+        $daftarTa = TahunAjaran::orderByDesc('nama')->pluck('nama', 'id_tahun_ajaran');
+        $idTa = (int) ($request->query('ta') ?: $aktif->id_tahun_ajaran);
+        $namaSem = $request->query('semester') === 'GENAP' ? 'GENAP' : ($request->query('semester') === 'GANJIL' ? 'GANJIL' : ($idTa === $aktif->id_tahun_ajaran ? $aktif->nama : 'GANJIL'));
+        $sem = Semester::where('id_tahun_ajaran', $idTa)->where('nama', $namaSem)->first();
+        $jenis = in_array($request->query('jenis'), ['STS', 'SAS'], true) ? $request->query('jenis') : '';
+        $q = trim((string) $request->query('q'));
+        $daftarKelas = Kelas::where('id_tahun_ajaran', $idTa)->orderByRaw("CASE tingkat WHEN 'X' THEN 1 WHEN 'XI' THEN 2 ELSE 3 END")->orderBy('nama')->pluck('nama', 'id_kelas');
+
+        $semua = Rapor::query()->join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'rapor.id_riwayat_kelas')
+            ->join('siswa', 'siswa.id_siswa', '=', 'riwayat_kelas.id_siswa')->join('periode_nilai', 'periode_nilai.id_periode', '=', 'rapor.id_periode')
+            ->leftJoin('user', 'user.id_user', '=', 'rapor.dicetak_oleh')
+            ->where('periode_nilai.id_semester', $sem?->id_semester ?? 0)
+            ->when($jenis, fn ($w) => $w->where('periode_nilai.jenis', $jenis))
+            ->when($q !== '', fn ($w) => $w->where('siswa.nama', 'like', "%{$q}%"));
+        $adaRapor = (clone $semua)->distinct()->pluck('riwayat_kelas.id_kelas');
+        $idKelas = (int) $request->query('kelas') ?: ($daftarKelas->search('X-B') && $adaRapor->contains($daftarKelas->search('X-B')) ? $daftarKelas->search('X-B') : ($adaRapor->first() ?? 0));
+
+        $versi = (clone $semua)->where('riwayat_kelas.id_kelas', $idKelas)
+            ->orderBy('siswa.nama')->orderByDesc('rapor.versi')
+            ->get(['rapor.id_rapor', 'rapor.id_riwayat_kelas', 'rapor.id_periode', 'rapor.versi', 'rapor.status', 'rapor.created_at', 'rapor.waktu_terbit',
+                'siswa.nama', 'periode_nilai.jenis', 'user.nama as oleh']);
+        // Alasan versi koreksi: catatan buka koreksi terakhir pada kelas & periode sebelum versi dibuat.
+        $koreksi = VerifikasiNilai::query()->join('paket_nilai', 'paket_nilai.id_paket_nilai', '=', 'verifikasi_nilai.id_paket_nilai')
+            ->where('verifikasi_nilai.aksi', 'buka_koreksi')->where('paket_nilai.id_kelas', $idKelas)
+            ->orderBy('verifikasi_nilai.created_at')->get(['paket_nilai.id_periode', 'verifikasi_nilai.catatan', 'verifikasi_nilai.created_at']);
+
+        $baris = $versi->groupBy(fn ($r) => $r->id_riwayat_kelas.':'.$r->id_periode)->map(function ($g) use ($koreksi) {
+            $g = $g->map(function ($r) use ($koreksi) {
+                $r->alasan = $r->versi > 1 ? $koreksi->where('id_periode', $r->id_periode)->filter(fn ($k) => $k->created_at <= $r->created_at)->last()?->catatan : null;
+
+                return $r;
+            });
+
+            return (object) ['terbaru' => $g->first(), 'versi' => $g->values()];
+        })->values();
+        $hal = LengthAwarePaginator::resolveCurrentPage();
+        $data = new LengthAwarePaginator($baris->forPage($hal, 10)->values(), $baris->count(), 10, $hal, ['path' => $request->url(), 'query' => $request->query()]);
+
+        return view('admin.kurikulum.arsip', [
+            'daftarTa' => $daftarTa, 'idTa' => $idTa, 'namaSem' => $namaSem, 'jenis' => $jenis, 'daftarKelas' => $daftarKelas, 'idKelas' => $idKelas,
+            'data' => $data, 'kelasNama' => $daftarKelas[$idKelas] ?? '—', 'buka' => (int) $request->query('buka'),
+        ]);
     }
 
     /** "21 September – 23 Oktober 2026" + keterangan relatif (dibuka/ditutup dalam N hari). */

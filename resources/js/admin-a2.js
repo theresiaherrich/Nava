@@ -655,3 +655,12 @@ Alpine.data('adTerbitkan', ({ idPeriode, jenis, semLabel, kelas }) => ({
         } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Arsip & Versi Rapor (Figma 7.05) ---------- */
+Alpine.data('adArsip', buka => ({
+    buka, sibuk: false,
+    async unduhVersi(id) {
+        this.sibuk = true;
+        try { await unduh(`/kurikulum/rapor/${id}/unduh`); } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

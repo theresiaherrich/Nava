@@ -374,3 +374,13 @@
 .ad-pick.is-active { background: #eaf5fd; box-shadow: inset 3px 0 0 var(--ad-primary); }
 .ad-list__text small { white-space: nowrap; }
 @media (max-width: 1279px) { .ad-cols--30 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kurikulum · Arsip & Versi Rapor (7.05) */
+.ad-expand { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border: 0; border-radius: 4px; background: none; color: var(--ad-soft); cursor: pointer; vertical-align: middle; transition: transform .15s; }
+.ad-expand[aria-expanded="true"] { transform: rotate(90deg); color: #6b3fc4; }
+.ad-table tr.ad-history td { height: auto; padding: 12px 18px 14px 44px; background: #faf7ff; border-top: 0; }
+.ad-timeline { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ad-line); border-radius: 10px; background: #fff; font-size: 12px; }
+.ad-timeline strong { display: block; color: var(--ad-ink); }
+.ad-timeline small { display: block; margin-top: 2px; color: var(--ad-muted); }
+.ad-timeline__dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: #b8c0cc; }
+.ad-timeline__dot.is-on { background: #7c3aed; }

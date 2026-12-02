@@ -664,3 +664,16 @@ Alpine.data('adArsip', buka => ({
         try { await unduh(`/kurikulum/rapor/${id}/unduh`); } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Guru Mapel · Rekap Nilai (DKN) (Figma guru mapel 4.4 Ekspor Excel) ---------- */
+Alpine.data('adRekapGuru', ({ aktif, semua }) => ({
+    aktif, semua, ekspor: false, sibuk: false,
+    async unduhRombel(daftar) {
+        this.sibuk = true;
+        try {
+            for (const r of daftar) await unduh(`/guru/rombel/${r.id}/rekap/ekspor`);
+            toast(daftar.length === 1 ? `DKN ${daftar[0].nama} berhasil diekspor` : `DKN ${daftar.length} rombel berhasil diekspor`);
+            this.ekspor = false;
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

@@ -505,6 +505,41 @@ class KurikulumPageController extends AdminPageController
         ]);
     }
 
+    /** Terbitkan Rapor — Figma 7.03 (2222:73705), pop-up (2222:74082). Terbit lewat POST /api/kurikulum/rapor/terbitkan, tarik lewat /rapor/{id}/cabut. */
+    public function terbitkan(Request $request): View
+    {
+        $sem = $this->semester();
+        $periode = $this->periode->pastikanAda($sem);
+        $jenis = $request->query('jenis') === 'SAS' ? 'SAS' : 'STS';
+        $p = $periode->firstWhere('jenis', $jenis);
+        $tingkat = in_array($request->query('tingkat'), ['XI', 'XII'], true) ? $request->query('tingkat') : 'X';
+        $q = strtolower(trim((string) $request->query('q')));
+        $kelas = $this->statusRapor($p, $tingkat);
+
+        // Akun orang tua terhubung & siswa tanpa akun orang tua per kelas (untuk ringkasan pop-up).
+        $anggota = DB::table('riwayat_kelas')->join('siswa', 'siswa.id_siswa', '=', 'riwayat_kelas.id_siswa')
+            ->where('riwayat_kelas.id_semester', $sem->id_semester)->whereIn('riwayat_kelas.id_kelas', $kelas->pluck('id_kelas'))
+            ->get(['riwayat_kelas.id_kelas', 'siswa.id_siswa', 'siswa.nama']);
+        $ortu = DB::table('orang_tua_siswa')->join('orang_tua', 'orang_tua.id_orang_tua', '=', 'orang_tua_siswa.id_orang_tua')
+            ->whereNotNull('orang_tua.id_user')->whereIn('orang_tua_siswa.id_siswa', $anggota->pluck('id_siswa'))
+            ->get(['orang_tua_siswa.id_siswa', 'orang_tua.id_user'])->groupBy('id_siswa');
+        $terbitIds = Rapor::where('id_periode', $p->id_periode)->where('status', 'terbit')->with('riwayatKelas:id_riwayat_kelas,id_kelas')
+            ->get(['id_rapor', 'id_riwayat_kelas'])->groupBy(fn ($r) => $r->riwayatKelas->id_kelas)->map(fn ($g) => $g->pluck('id_rapor')->values());
+
+        $baris = $kelas->map(function ($k) use ($anggota, $ortu, $terbitIds) {
+            $siswa = $anggota->where('id_kelas', $k['id_kelas']);
+
+            return $k + [
+                'akunOrtu' => $siswa->flatMap(fn ($s) => ($ortu[$s->id_siswa] ?? collect())->pluck('id_user'))->unique()->count(),
+                'tanpaOrtu' => $siswa->reject(fn ($s) => isset($ortu[$s->id_siswa]))->pluck('nama')->values(),
+                'idTerbit' => $terbitIds[$k['id_kelas']] ?? collect(),
+                'bisa' => $k['status'] === 'dikunci' && $k['pdf'] > 0 && $k['terbit'] < $k['pdf'],
+            ];
+        })->filter(fn ($k) => $q === '' || str_contains(strtolower($k['kelas'].' '.$k['wali_kelas']), $q))->values();
+
+        return view('admin.kurikulum.terbitkan', ['p' => $p, 'jenis' => $jenis, 'tingkat' => $tingkat, 'baris' => $baris, 'semLabel' => ucfirst(strtolower($sem->nama))]);
+    }
+
     /** "21 September – 23 Oktober 2026" + keterangan relatif (dibuka/ditutup dalam N hari). */
     public static function jadwal(?PeriodeNilai $p): array
     {

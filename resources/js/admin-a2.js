@@ -625,3 +625,33 @@ Alpine.data('adCetak', ({ idPeriode, jenis, data, template, kop, kelas, terkunci
         try { await bukaPdf(`/kurikulum/rapor/${this.idRapor}/unduh?pratinjau=1`); } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Terbitkan Rapor (Figma 7.03/7.04) ---------- */
+Alpine.data('adTerbitkan', ({ idPeriode, jenis, semLabel, kelas }) => ({
+    kelas, pilih: [], targetIds: [], tarikKelas: null, alasan: '', error: '', sibuk: false,
+    jenisLabel: jenis === 'STS' ? 'STS' : 'Semester',
+    siap() { return this.kelas.filter(k => k.bisa); },
+    dipilih() { return this.kelas.filter(k => this.pilih.includes(k.id)); },
+    target() { return this.kelas.filter(k => this.targetIds.includes(k.id)); },
+    jumlah(f) { return this.target().reduce((n, k) => n + k[f], 0); },
+    tanpaOrtu() { return this.target().flatMap(k => k.tanpaOrtu); },
+    pilihSemua(on) { this.pilih = on ? this.siap().map(k => k.id) : []; },
+    konfirmasi(ids) { this.targetIds = [...ids]; this.error = ''; this.$dispatch('open-modal', 'terbitkan'); },
+    async terbitkan() {
+        this.sibuk = true; this.error = '';
+        try {
+            let n = 0;
+            for (const k of this.target()) n += (await api('/kurikulum/rapor/terbitkan', 'POST', { id_kelas: k.id, id_periode: idPeriode })).data?.jumlah_terbit ?? 0;
+            flash(`Rapor ${this.jenisLabel} ${this.target().map(k => k.nama).join(', ')} berhasil diterbitkan · ${n} rapor`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+    tarik(id) { this.tarikKelas = this.kelas.find(k => k.id === id); this.alasan = ''; this.error = ''; this.$dispatch('open-modal', 'tarik'); },
+    async simpanTarik() {
+        if (this.alasan.trim().length < 5) { this.error = 'Alasan wajib diisi (minimal 5 karakter).'; return; }
+        this.sibuk = true; this.error = '';
+        try {
+            for (const id of this.tarikKelas.idTerbit) await api(`/kurikulum/rapor/${id}/cabut`, 'POST', { alasan: this.alasan.trim() });
+            flash(`Terbitan rapor ${this.tarikKelas.nama} ditarik`); window.location.reload();
+        } catch (e) { this.error = e.message; } finally { this.sibuk = false; }
+    },
+}));

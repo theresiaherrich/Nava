@@ -9,30 +9,27 @@
         $tanggalHariIni = \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y');
         $namaGuru = $guru->nama ?? 'Guru BK';
 
-        $totalSiswa = $rekapStats->total_siswa ?? 960;
-        $sudahTes = $rekapStats->sudah_tes ?? 742;
-        $belumTes = $rekapStats->belum_tes ?? 218;
-        $persenSudahTes = $totalSiswa > 0 ? round(($sudahTes / $totalSiswa) * 100, 1) : 77.3;
+        $totalSiswa = $rekapStats->total_siswa ?? 0;
+        $sudahTes = $rekapStats->sudah_tes ?? 0;
+        $belumTes = $rekapStats->belum_tes ?? 0;
+        $persenSudahTes = $totalSiswa > 0 ? round(($sudahTes / $totalSiswa) * 100, 1) : 0;
         $pengajuanAktif = ($pengajuanStats['menunggu'] ?? 0) + ($pengajuanStats['diproses'] ?? 0);
 
         // Chart RIASEC data
         $chartData = [
-            'R' => ['val' => 68, 'color' => '#3B82F6', 'bg_bar' => 'bg-blue-500', 'nama' => 'Realistic'],
-            'I' => ['val' => 84, 'color' => '#6366F1', 'bg_bar' => 'bg-indigo-500', 'nama' => 'Investigative'],
-            'A' => ['val' => 57, 'color' => '#EC4899', 'bg_bar' => 'bg-pink-500', 'nama' => 'Artistic'],
-            'S' => ['val' => 76, 'color' => '#0D9488', 'bg_bar' => 'bg-teal-600', 'nama' => 'Social'],
-            'E' => ['val' => 63, 'color' => '#FB923C', 'bg_bar' => 'bg-orange-400', 'nama' => 'Enterprising'],
-            'C' => ['val' => 71, 'color' => '#64748B', 'bg_bar' => 'bg-slate-500', 'nama' => 'Conventional'],
+            'R' => ['val' => 0, 'color' => '#3B82F6', 'bg_bar' => 'bg-blue-500', 'nama' => 'Realistic'],
+            'I' => ['val' => 0, 'color' => '#6366F1', 'bg_bar' => 'bg-indigo-500', 'nama' => 'Investigative'],
+            'A' => ['val' => 0, 'color' => '#EC4899', 'bg_bar' => 'bg-pink-500', 'nama' => 'Artistic'],
+            'S' => ['val' => 0, 'color' => '#0D9488', 'bg_bar' => 'bg-teal-600', 'nama' => 'Social'],
+            'E' => ['val' => 0, 'color' => '#FB923C', 'bg_bar' => 'bg-orange-400', 'nama' => 'Enterprising'],
+            'C' => ['val' => 0, 'color' => '#64748B', 'bg_bar' => 'bg-slate-500', 'nama' => 'Conventional'],
         ];
 
         if (isset($distribusiMinat) && $distribusiMinat->isNotEmpty()) {
             foreach ($distribusiMinat as $item) {
                 $k = strtoupper($item['kode'] ?? '');
                 if (isset($chartData[$k])) {
-                    $val = (int) round($item['nilai'] ?? 0);
-                    if ($val > 0) {
-                        $chartData[$k]['val'] = $val;
-                    }
+                    $chartData[$k]['val'] = (int) round($item['nilai'] ?? 0);
                 }
             }
         }
@@ -202,7 +199,7 @@
                         @php
                             $dInfo = $chartData[$dim];
                             $val = $dInfo['val'];
-                            $barHeight = max(8, min(100, $val));
+                            $barHeight = $val > 0 ? max(8, min(100, $val)) : 0;
                         @endphp
                         <div class="flex-1 flex flex-col justify-end items-center">
                             <div class="pb-1.5 text-slate-500 text-[9px] font-bold font-['Plus_Jakarta_Sans']">
@@ -238,86 +235,51 @@
                 </div>
 
                 <div class="p-5 flex flex-col divide-y divide-slate-100">
-                    {{-- Item 1 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-emerald-50 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M4.16797 10L7.5013 13.3333L15.8346 5" stroke="#157A46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Tes RIASEC selesai
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Alya Safitri · X-B
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                12 menit lalu
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Item 2 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-indigo-50 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M14.875 10.625C14.875 11.3764 14.5765 12.0971 14.0451 12.6285C13.5138 13.1598 12.7931 13.4583 12.0417 13.4583H5.66667L2.125 15.5833V4.95833C2.125 4.20689 2.42351 3.48622 2.95486 2.95486C3.48622 2.42351 4.20689 2.125 4.95833 2.125H12.0417C12.7931 2.125 13.5138 2.42351 14.0451 2.95486C14.5765 3.48622 14.875 4.20689 14.875 4.95833V10.625Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Pengajuan baru diterima
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Konsultasi pilihan jurusan
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                35 menit lalu
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Item 3 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-purple-100 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <circle cx="10" cy="10" r="7.5" stroke="#8B4FE6" stroke-width="1.5"/>
-                                <polyline points="10 6 10 10 13 12" stroke="#8B4FE6" stroke-width="1.5" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Bimbingan dijadwalkan
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Citra Maharani · XI-A
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                1 jam lalu
+                    @forelse (($aktivitas ?? collect())->take(4) as $item)
+                        @php
+                            $jenis = $item['jenis'] ?? 'tes_selesai';
+                            $waktuLabel = !empty($item['waktu'])
+                                ? \Carbon\Carbon::parse($item['waktu'])->locale('id')->diffForHumans()
+                                : '-';
+                        @endphp
+                        <div class="py-3 flex items-start gap-3">
+                            @if ($jenis === 'pengajuan')
+                                <div class="w-9 h-9 bg-indigo-50 rounded-[10px] flex items-center justify-center flex-none">
+                                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                                        <path d="M14.875 10.625C14.875 11.3764 14.5765 12.0971 14.0451 12.6285C13.5138 13.1598 12.7931 13.4583 12.0417 13.4583H5.66667L2.125 15.5833V4.95833C2.125 4.20689 2.42351 3.48622 2.95486 2.95486C3.48622 2.42351 4.20689 2.125 4.95833 2.125H12.0417C12.7931 2.125 13.5138 2.42351 14.0451 2.95486C14.5765 3.48622 14.875 4.20689 14.875 4.95833V10.625Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            @elseif ($jenis === 'validasi')
+                                <div class="w-9 h-9 bg-purple-100 rounded-[10px] flex items-center justify-center flex-none">
+                                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                                        <circle cx="10" cy="10" r="7.5" stroke="#8B4FE6" stroke-width="1.5"/>
+                                        <polyline points="10 6 10 10 13 12" stroke="#8B4FE6" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                            @else
+                                <div class="w-9 h-9 bg-emerald-50 rounded-[10px] flex items-center justify-center flex-none">
+                                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                                        <path d="M4.16797 10L7.5013 13.3333L15.8346 5" stroke="#157A46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            @endif
+                            <div class="min-w-0 flex-1">
+                                <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
+                                    {{ $item['judul'] ?? '-' }}
+                                </div>
+                                <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
+                                    {{ $item['detail'] ?? '-' }}
+                                </div>
+                                <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
+                                    {{ $waktuLabel }}
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    {{-- Item 4 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-sky-50 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M4.16797 10L7.5013 13.3333L15.8346 5" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
+                    @empty
+                        <div class="py-8 text-center text-slate-400 text-xs">
+                            Belum ada aktivitas terbaru.
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Bimbingan diselesaikan
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Farah Nabila · XI-C
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                Kemarin
-                            </div>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -350,38 +312,21 @@
                                 <div class="text-[10px] text-gray-500 truncate">{{ $pengajuan->topik }} · {{ $namaKelas }}</div>
                             </div>
                         </div>
-                        <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-[9px] font-bold rounded-full flex-none">
-                            Tindak lanjut
+                        @php
+                            $statusBadge = match ($pengajuan->status) {
+                                'menunggu' => ['bg-amber-100 text-amber-800', 'Menunggu'],
+                                'diproses' => ['bg-sky-100 text-sky-800', 'Diproses'],
+                                'dijadwalkan' => ['bg-indigo-100 text-indigo-800', 'Dijadwalkan'],
+                                default => ['bg-slate-100 text-slate-700', ucfirst($pengajuan->status ?? 'Tindak lanjut')],
+                            };
+                        @endphp
+                        <span class="px-2.5 py-1 {{ $statusBadge[0] }} text-[9px] font-bold rounded-full flex-none">
+                            {{ $statusBadge[1] }}
                         </span>
                     </a>
                 @empty
-                    <div class="p-3 bg-gray-50 rounded-xl flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-9 h-9 rounded-full bg-gradient-to-r from-pink-600 to-rose-400 text-white flex items-center justify-center text-xs font-bold flex-none">
-                                AS
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-slate-900 truncate">Alya Safitri</div>
-                                <div class="text-[10px] text-gray-500 truncate">Konsultasi pilihan jurusan · X-B</div>
-                            </div>
-                        </div>
-                        <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-[9px] font-bold rounded-full">
-                            Menunggu
-                        </span>
-                    </div>
-                    <div class="p-3 bg-gray-50 rounded-xl flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-9 h-9 rounded-full bg-gradient-to-r from-indigo-600 to-sky-400 text-white flex items-center justify-center text-xs font-bold flex-none">
-                                CM
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-slate-900 truncate">Citra Maharani</div>
-                                <div class="text-[10px] text-gray-500 truncate">Perencanaan studi lanjut · XI-A</div>
-                            </div>
-                        </div>
-                        <span class="px-2.5 py-1 bg-sky-100 text-sky-800 text-[9px] font-bold rounded-full">
-                            Diproses
-                        </span>
+                    <div class="sm:col-span-2 py-8 px-4 bg-gray-50 rounded-xl text-center text-xs text-slate-400">
+                        Belum ada pengajuan bimbingan yang perlu ditindaklanjuti.
                     </div>
                 @endforelse
             </div>

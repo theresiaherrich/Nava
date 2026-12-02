@@ -19,8 +19,9 @@ class ProgramStudiController extends Controller
     public function index()
     {
         $prodi = ProgramStudi::with('profesi')->get();
+        $profesiList = Profesi::where('aktif', 1)->orderBy('nama')->get();
 
-        return view('bk.admin.prodi.index', compact('prodi'));
+        return view('bk.admin.prodi.index', compact('prodi', 'profesiList'));
     }
 
     public function create()

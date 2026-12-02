@@ -9,6 +9,14 @@
                     <h1 class="text-slate-900 text-3xl sm:text-4xl font-black font-['Plus_Jakarta_Sans'] leading-tight tracking-tight">Dimensi RIASEC</h1>
                     <p class="text-slate-500 text-xs font-normal font-['Plus_Jakarta_Sans'] mt-1.5">Daftar 6 dimensi kepribadian Holland (RIASEC).</p>
                 </div>
+                <button type="button" x-data x-on:click="$dispatch('open-modal', 'tambah-dimensi')"
+                    class="px-4 py-2 bg-[#089BD5] text-white text-xs font-bold font-['Plus_Jakarta_Sans'] rounded-xl hover:bg-[#078ec4] transition flex items-center gap-1.5 w-fit shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <line x1="12" y1="5" x2="12" y2="19" stroke-width="2.5" stroke-linecap="round"></line>
+                        <line x1="5" y1="12" x2="19" y2="12" stroke-width="2.5" stroke-linecap="round"></line>
+                    </svg>
+                    Tambah Dimensi
+                </button>
             </div>
         </div>
 
@@ -85,5 +93,59 @@
             </div>
         </div>
     </div>{{-- /max-w-6xl --}}
+
+    {{-- Pop-up Tambah Dimensi --}}
+    <x-ui.modal name="tambah-dimensi" title="Tambah Dimensi" subtitle="Tambahkan data dimensi kepribadian RIASEC baru." width="max-w-[520px]">
+        <form method="POST" action="{{ route('admin.dimensi.store') }}" class="space-y-4">
+            @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="dim-kode" class="block text-xs font-semibold text-gray-700 mb-1">
+                        Kode Dimensi <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="dim-kode" name="kode" value="{{ old('kode') }}" maxlength="30" required
+                        placeholder="Contoh: R"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 uppercase focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('kode') border-red-400 @enderror">
+                    @error('kode') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="dim-nama" class="block text-xs font-semibold text-gray-700 mb-1">
+                        Nama Dimensi <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="dim-nama" name="nama" value="{{ old('nama') }}" maxlength="120" required
+                        placeholder="Contoh: Realistic"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('nama') border-red-400 @enderror">
+                    @error('nama') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div>
+                <label for="dim-deskripsi" class="block text-xs font-semibold text-gray-700 mb-1">
+                    Deskripsi <span class="text-red-500">*</span>
+                </label>
+                <textarea id="dim-deskripsi" name="deskripsi" rows="4" minlength="10" required
+                    placeholder="Masukkan deskripsi dimensi (minimal 10 karakter)..."
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('deskripsi') border-red-400 @enderror">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+                <button type="button" x-on:click="$dispatch('close-modal', 'tambah-dimensi')"
+                    class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition">
+                    Batal
+                </button>
+                <button type="submit"
+                    class="px-5 py-2 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-sm">
+                    Simpan Dimensi
+                </button>
+            </div>
+        </form>
+    </x-ui.modal>
+
+    @if ($errors->any())
+        <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-dimensi'))"></div>
+    @endif
 
 </x-layouts.admin>

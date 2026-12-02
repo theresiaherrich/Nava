@@ -1,35 +1,36 @@
 <x-layouts.admin title="Dashboard Siswa - SIAKAD SMA Negeri 1 Malang">
     @php
-        $tahunAjaran = $semester->tahunAjaran?->nama ?? '2025/2026';
+        $tahunAjaran = $semester->tahunAjaran?->nama ?? '-';
         $semesterNama = match (strtoupper($semester->nama ?? '')) {
             'GASAL' => 'Ganjil',
             'GENAP' => 'Genap',
-            default => $semester->nama ?? 'Ganjil',
+            default => $semester->nama ?? '-',
         };
-        $tingkatClean = $tingkat ?? 'X';
-        $kelasNama = $riwayat->kelas->nama ?? ($tingkatClean . '-3');
-        $namaSiswa = $siswa->nama ?? 'Nadia Azzahra Putri';
-        $namaPanggilan = explode(' ', trim($namaSiswa))[0] ?? 'Nadia';
-        $nisSiswa = $siswa->nis ?? '2410073';
+        $tingkatClean = $tingkat ?? '-';
+        $kelasNama = $riwayat->kelas->nama ?? '-';
+        $namaSiswa = $siswa->nama ?? 'Siswa';
+        $namaPanggilan = explode(' ', trim($namaSiswa))[0] ?: 'Siswa';
+        $nisSiswa = $siswa->nis ?? '-';
         
         $jumlahRekomendasi = $tingkatClean === 'XII'
-            ? ($rekomendasiProdi?->count() ?? 5)
-            : ($rekomendasiMapel?->count() ?? 5);
+            ? ($rekomendasiProdi?->count() ?? 0)
+            : ($rekomendasiMapel?->count() ?? 0);
 
-        $kodeHolland = strtoupper($sesiTes->kode_dominan ?? $sesiTes->kode_holland ?? 'IAS');
+        $kodeHolland = $sesiTes
+            ? strtoupper($sesiTes->kode_dominan ?? $sesiTes->kode_holland ?? '-')
+            : '-';
         $skorTertinggi = 0;
-        
-        // Setup scores for 6 dimensions matching screenshot
+
         $scores = [
-            'R' => ['val' => 72, 'color' => '#3B82F6', 'bg_bar' => 'bg-blue-500', 'name' => 'Realistic'],
-            'I' => ['val' => 91, 'color' => '#6366F1', 'bg_bar' => 'bg-indigo-500', 'name' => 'Investigative'],
-            'A' => ['val' => 84, 'color' => '#EC4899', 'bg_bar' => 'bg-pink-500', 'name' => 'Artistic'],
-            'S' => ['val' => 76, 'color' => '#0D9488', 'bg_bar' => 'bg-teal-600', 'name' => 'Social'],
-            'E' => ['val' => 65, 'color' => '#FB923C', 'bg_bar' => 'bg-orange-400', 'name' => 'Enterprising'],
-            'C' => ['val' => 58, 'color' => '#64748B', 'bg_bar' => 'bg-slate-500', 'name' => 'Conventional'],
+            'R' => ['val' => 0, 'color' => '#3B82F6', 'bg_bar' => 'bg-blue-500', 'name' => 'Realistic'],
+            'I' => ['val' => 0, 'color' => '#6366F1', 'bg_bar' => 'bg-indigo-500', 'name' => 'Investigative'],
+            'A' => ['val' => 0, 'color' => '#EC4899', 'bg_bar' => 'bg-pink-500', 'name' => 'Artistic'],
+            'S' => ['val' => 0, 'color' => '#0D9488', 'bg_bar' => 'bg-teal-600', 'name' => 'Social'],
+            'E' => ['val' => 0, 'color' => '#FB923C', 'bg_bar' => 'bg-orange-400', 'name' => 'Enterprising'],
+            'C' => ['val' => 0, 'color' => '#64748B', 'bg_bar' => 'bg-slate-500', 'name' => 'Conventional'],
         ];
 
-        if ($profilRiasec && $profilRiasec->isNotEmpty()) {
+        if ($sesiTes && $profilRiasec && $profilRiasec->isNotEmpty()) {
             foreach ($profilRiasec as $item) {
                 $k = strtoupper($item['kode'] ?? '');
                 if (isset($scores[$k])) {
@@ -41,13 +42,10 @@
                 }
             }
         }
-        if ($skorTertinggi === 0) {
-            $skorTertinggi = max(array_column($scores, 'val'));
-        }
 
-        $tanggalTes = $sesiTes?->waktu_selesai 
+        $tanggalTes = $sesiTes?->waktu_selesai
             ? \Carbon\Carbon::parse($sesiTes->waktu_selesai)->locale('id')->isoFormat('D MMMM Y')
-            : '18 Agustus 2025';
+            : 'Belum tes';
 
         $tanggalHariIni = now()->locale('id')->isoFormat('dddd, D MMMM Y');
     @endphp
@@ -165,7 +163,7 @@
                         {{ $kodeHolland }}
                     </div>
                     <div class="text-gray-400 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Skor tertinggi {{ $skorTertinggi }}
+                        {{ $sesiTes ? 'Skor tertinggi ' . $skorTertinggi : 'Belum ada hasil tes' }}
                     </div>
                 </div>
             </div>
@@ -219,7 +217,7 @@
                         @php
                             $dInfo = $scores[$dim];
                             $val = $dInfo['val'];
-                            $barHeight = max(8, min(100, $val));
+                            $barHeight = $val > 0 ? max(8, min(100, $val)) : 0;
                         @endphp
                         <div class="flex-1 min-w-0 flex flex-col justify-end items-center">
                             {{-- Persentase di atas --}}
@@ -290,50 +288,75 @@
                 </div>
 
                 <div class="p-6 flex flex-col divide-y divide-slate-100">
-                    {{-- Item 1 --}}
-                    <a href="{{ route($tingkatClean === 'XII' ? 'siswa.rekomendasi-prodi' : 'siswa.mapel-pilihan') }}"
+                    @if ($sesiTes && $jumlahRekomendasi > 0)
+                        <a href="{{ route($tingkatClean === 'XII' ? 'siswa.rekomendasi-prodi' : 'siswa.mapel-pilihan') }}"
+                           class="py-3 flex items-start gap-3.5 hover:bg-slate-50/80 -mx-3 px-3 rounded-xl transition">
+                            <div class="w-10 h-10 bg-sky-50 rounded-xl flex items-center justify-center flex-none">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M3.33203 3.33331H9.16536C9.82841 3.33331 10.4643 3.59671 10.9331 4.06555C11.402 4.53439 11.6654 5.17027 11.6654 5.83331V17.5C11.6654 16.8369 11.402 16.2011 10.9331 15.7322C10.4643 15.2634 9.82841 15 9.16536 15H3.33203V3.33331Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M16.668 3.33331H14.168C13.5049 3.33331 12.869 3.59671 12.4002 4.06555C11.9314 4.53439 11.668 5.17027 11.668 5.83331V17.5C11.668 16.8369 11.9314 16.2011 12.4002 15.7322C12.869 15.2634 13.5049 15 14.168 15H16.668V3.33331Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
+                                    {{ $jumlahRekomendasi }} rekomendasi {{ $tingkatClean === 'XII' ? 'prodi' : 'mapel' }} tersedia
+                                </div>
+                                <div class="text-slate-500 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
+                                    Disusun sesuai profil minat {{ $kodeHolland }}
+                                </div>
+                                <div class="text-slate-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
+                                    {{ $tanggalTes }} &bull; <span class="text-sky-600 font-semibold">Buka &rarr;</span>
+                                </div>
+                            </div>
+                        </a>
+                    @endif
+
+                    @if ($sesiTes)
+                        <a href="{{ route('siswa.hasil') }}"
+                           class="py-3 flex items-start gap-3.5 hover:bg-slate-50/80 -mx-3 px-3 rounded-xl transition">
+                            <div class="w-10 h-10 bg-sky-50 rounded-xl flex items-center justify-center flex-none">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M3.33464 15.8334V7.50002M3.33464 15.8334H8.33464M3.33464 15.8334H1.66797M8.33464 15.8334V4.16669M8.33464 15.8334H13.3346M13.3346 15.8334V10M13.3346 15.8334H18.3346" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
+                                    Tes RIASEC selesai
+                                </div>
+                                <div class="text-slate-500 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
+                                    Profil dominanmu adalah {{ $kodeHolland }}
+                                </div>
+                                <div class="text-slate-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
+                                    {{ $tanggalTes }}
+                                </div>
+                            </div>
+                        </a>
+                    @else
+                        <div class="py-3 flex items-start gap-3.5">
+                            <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center flex-none">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M3.33464 15.8334V7.50002M3.33464 15.8334H8.33464M3.33464 15.8334H1.66797M8.33464 15.8334V4.16669M8.33464 15.8334H13.3346M13.3346 15.8334V10M13.3346 15.8334H18.3346" stroke="#D97706" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
+                                    Belum ada hasil tes RIASEC
+                                </div>
+                                <div class="text-slate-500 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
+                                    {{ $tingkatClean === 'XI' ? 'Menunggu riwayat hasil tes kelas X' : 'Ikuti tes untuk melihat profil minat & rekomendasi' }}
+                                </div>
+                                @if (in_array($tingkatClean, ['X', 'XII'], true))
+                                    <div class="text-slate-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
+                                        <a href="{{ route('siswa.tes.petunjuk') }}" class="text-sky-600 font-semibold hover:underline">Mulai tes &rarr;</a>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Layanan BK --}}
+                    <a href="{{ route('siswa.pengajuan-bk') }}"
                        class="py-3 flex items-start gap-3.5 hover:bg-slate-50/80 -mx-3 px-3 rounded-xl transition">
-                        <div class="w-10 h-10 bg-sky-50 rounded-xl flex items-center justify-center flex-none">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                <path d="M3.33203 3.33331H9.16536C9.82841 3.33331 10.4643 3.59671 10.9331 4.06555C11.402 4.53439 11.6654 5.17027 11.6654 5.83331V17.5C11.6654 16.8369 11.402 16.2011 10.9331 15.7322C10.4643 15.2634 9.82841 15 9.16536 15H3.33203V3.33331Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M16.668 3.33331H14.168C13.5049 3.33331 12.869 3.59671 12.4002 4.06555C11.9314 4.53439 11.668 5.17027 11.668 5.83331V17.5C11.668 16.8369 11.9314 16.2011 12.4002 15.7322C12.869 15.2634 13.5049 15 14.168 15H16.668V3.33331Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                {{ $jumlahRekomendasi }} rekomendasi {{ $tingkatClean === 'XII' ? 'prodi' : 'mapel' }} tersedia
-                            </div>
-                            <div class="text-slate-500 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                                {{ $tingkatClean === 'XII' ? 'Teknik Informatika & Sains Data paling sesuai' : 'Sains & Teknologi Kreatif paling sesuai' }}
-                            </div>
-                            <div class="text-slate-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                12 menit lalu &bull; <span class="text-sky-600 font-semibold">Buka &rarr;</span>
-                            </div>
-                        </div>
-                    </a>
-
-                    {{-- Item 2 --}}
-                    <div class="py-3 flex items-start gap-3.5">
-                        <div class="w-10 h-10 bg-sky-50 rounded-xl flex items-center justify-center flex-none">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                <path d="M3.33464 15.8334V7.50002M3.33464 15.8334H8.33464M3.33464 15.8334H1.66797M8.33464 15.8334V4.16669M8.33464 15.8334H13.3346M13.3346 15.8334V10M13.3346 15.8334H18.3346" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Tes RIASEC selesai
-                            </div>
-                            <div class="text-slate-500 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                                Profil dominanmu adalah {{ $kodeHolland }}
-                            </div>
-                            <div class="text-slate-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                {{ $tanggalTes }}
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Item 3 --}}
-                    <div class="py-3 flex items-start gap-3.5">
                         <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center flex-none">
                             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path d="M17.5 12.5C17.5 13.3841 17.1488 14.2319 16.5237 14.857C15.8986 15.4821 15.0507 15.8333 14.1667 15.8333H6.66667L2.5 18.3333V5.83333C2.5 4.94928 2.85119 4.10143 3.47631 3.47631C4.10143 2.85119 4.94928 2.5 5.83333 2.5H14.1667C15.0507 2.5 15.8986 2.85119 16.5237 3.47631C17.1488 4.10143 17.5 4.94928 17.5 5.83333V12.5Z" stroke="#157A46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -351,7 +374,7 @@
                                 Tersedia setiap hari sekolah
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>

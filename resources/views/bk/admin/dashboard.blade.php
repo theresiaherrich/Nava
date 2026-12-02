@@ -20,22 +20,19 @@
         ];
 
         $chartData = [
-            'R' => ['val' => 68, 'color' => '#3B82F6', 'bg_bar' => 'bg-blue-500', 'nama' => 'Realistic'],
-            'I' => ['val' => 74, 'color' => '#6366F1', 'bg_bar' => 'bg-indigo-500', 'nama' => 'Investigative'],
-            'A' => ['val' => 65, 'color' => '#EC4899', 'bg_bar' => 'bg-pink-500', 'nama' => 'Artistic'],
-            'S' => ['val' => 70, 'color' => '#0D9488', 'bg_bar' => 'bg-teal-600', 'nama' => 'Social'],
-            'E' => ['val' => 62, 'color' => '#FB923C', 'bg_bar' => 'bg-orange-400', 'nama' => 'Enterprising'],
-            'C' => ['val' => 67, 'color' => '#64748B', 'bg_bar' => 'bg-slate-500', 'nama' => 'Conventional'],
+            'R' => ['val' => 0, 'color' => '#3B82F6', 'bg_bar' => 'bg-blue-500', 'nama' => 'Realistic'],
+            'I' => ['val' => 0, 'color' => '#6366F1', 'bg_bar' => 'bg-indigo-500', 'nama' => 'Investigative'],
+            'A' => ['val' => 0, 'color' => '#EC4899', 'bg_bar' => 'bg-pink-500', 'nama' => 'Artistic'],
+            'S' => ['val' => 0, 'color' => '#0D9488', 'bg_bar' => 'bg-teal-600', 'nama' => 'Social'],
+            'E' => ['val' => 0, 'color' => '#FB923C', 'bg_bar' => 'bg-orange-400', 'nama' => 'Enterprising'],
+            'C' => ['val' => 0, 'color' => '#64748B', 'bg_bar' => 'bg-slate-500', 'nama' => 'Conventional'],
         ];
 
         if (isset($distribusi) && $distribusi->isNotEmpty()) {
             foreach ($distribusi as $item) {
                 $k = strtoupper($item['kode'] ?? '');
                 if (isset($chartData[$k])) {
-                    $val = (int) round($item['nilai'] ?? 0);
-                    if ($val > 0) {
-                        $chartData[$k]['val'] = $val;
-                    }
+                    $chartData[$k]['val'] = (int) round($item['nilai'] ?? 0);
                 }
             }
         }
@@ -207,7 +204,7 @@
                         @php
                             $dInfo = $chartData[$dim];
                             $val = $dInfo['val'];
-                            $barHeight = max(8, min(100, $val));
+                            $barHeight = $val > 0 ? max(8, min(100, $val)) : 0;
                         @endphp
                         <div class="flex-1 flex flex-col justify-end items-center">
                             <div class="pb-1.5 text-slate-500 text-[9px] font-bold font-['Plus_Jakarta_Sans']">
@@ -243,85 +240,44 @@
                 </div>
 
                 <div class="p-5 flex flex-col divide-y divide-slate-100">
-                    {{-- Item 1 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-indigo-50 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M10 2.5L18.3333 6.66667L10 10.8333L1.66667 6.66667L10 2.5Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Profil paket tervalidasi
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Sains & Teknologi oleh Guru BK
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                10 menit lalu
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Item 2 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-purple-100 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M7.5 7.5C7.5 6.11929 8.61929 5 10 5C11.3807 5 12.5 6.11929 12.5 7.5C12.5 8.5 11.5 9 10 10V11M10 14H10.01" stroke="#8B4FE6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Pertanyaan diperbarui
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Q-008 oleh Administrator
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                35 menit lalu
+                    @forelse (($activities ?? collect())->take(4) as $item)
+                        @php
+                            $warna = $item['warna'] ?? 'blue';
+                            $waktuLabel = !empty($item['waktu'])
+                                ? \Carbon\Carbon::parse($item['waktu'])->locale('id')->diffForHumans()
+                                : '-';
+                        @endphp
+                        <div class="py-3 flex items-start gap-3">
+                            @if ($warna === 'green')
+                                <div class="w-9 h-9 bg-emerald-50 rounded-[10px] flex items-center justify-center flex-none">
+                                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                                        <path d="M4.16797 10L7.5013 13.3333L15.8346 5" stroke="#157A46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            @else
+                                <div class="w-9 h-9 bg-indigo-50 rounded-[10px] flex items-center justify-center flex-none">
+                                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                                        <path d="M10 2.5L18.3333 6.66667L10 10.8333L1.66667 6.66667L10 2.5Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            @endif
+                            <div class="min-w-0 flex-1">
+                                <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
+                                    {{ $item['judul'] ?? '-' }}
+                                </div>
+                                <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
+                                    {{ $item['detail'] ?? '-' }}
+                                </div>
+                                <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
+                                    {{ $waktuLabel }}
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    {{-- Item 3 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-emerald-50 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M4.16797 10L7.5013 13.3333L15.8346 5" stroke="#157A46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
+                    @empty
+                        <div class="py-8 text-center text-slate-400 text-xs">
+                            Belum ada aktivitas terbaru.
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Tes siswa selesai
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                12 siswa Kelas XII MIPA 2
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                1 jam lalu
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Item 4 --}}
-                    <div class="py-3 flex items-start gap-3">
-                        <div class="w-9 h-9 bg-amber-50 rounded-[10px] flex items-center justify-center flex-none">
-                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                <path d="M10 2.5L18.3333 6.66667L10 10.8333L1.66667 6.66667L10 2.5Z" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-slate-800 text-[10.5px] font-bold font-['Plus_Jakarta_Sans'] leading-tight">
-                                Program studi ditambahkan
-                            </div>
-                            <div class="text-slate-500 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5 truncate">
-                                Teknik Lingkungan
-                            </div>
-                            <div class="text-slate-400 text-[8px] font-normal font-['Plus_Jakarta_Sans'] mt-1">
-                                2 jam lalu
-                            </div>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>

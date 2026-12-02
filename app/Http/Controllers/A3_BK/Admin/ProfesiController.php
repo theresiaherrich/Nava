@@ -18,8 +18,9 @@ class ProfesiController extends Controller
     public function index()
     {
         $profesi = Profesi::with('programStudi')->orderBy('nama')->get();
+        $prodiList = ProgramStudi::orderBy('nama')->get();
 
-        return view('bk.admin.profesi.index', compact('profesi'));
+        return view('bk.admin.profesi.index', compact('profesi', 'prodiList'));
     }
 
     public function create()

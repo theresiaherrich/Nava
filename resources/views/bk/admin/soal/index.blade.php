@@ -9,13 +9,13 @@
                     <h1 class="text-slate-900 text-3xl sm:text-4xl font-black font-['Plus_Jakarta_Sans'] leading-tight tracking-tight">Soal Tes RIASEC</h1>
                     <p class="text-slate-500 text-xs font-normal font-['Plus_Jakarta_Sans'] mt-1.5">Kelola bank soal pemetaan minat siswa.</p>
                 </div>
-                <a href="{{ route('admin.soal.create') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 bg-[#089BD5] text-white text-xs font-bold font-['Plus_Jakarta_Sans'] rounded-xl hover:bg-[#078ec4] transition w-fit shadow-sm">
+                <button type="button" x-data x-on:click="$dispatch('open-modal', 'tambah-soal')"
+                   class="inline-flex items-center gap-2 px-4 py-2 bg-[#089BD5] text-white text-xs font-bold font-['Plus_Jakarta_Sans'] rounded-xl hover:bg-[#078ec4] transition w-fit shadow-sm cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
                     Tambah Soal
-                </a>
+                </button>
             </div>
         </div>
 
@@ -127,5 +127,62 @@
             </div>
         </div>
     </div>{{-- /max-w-6xl --}}
+
+    {{-- Pop-up Tambah Soal --}}
+    <x-ui.modal name="tambah-soal" title="Tambah Soal" subtitle="Tambahkan soal baru ke bank soal RIASEC." width="max-w-[520px]">
+        <form method="POST" action="{{ route('admin.soal.store') }}" class="space-y-4">
+            @csrf
+
+            <div>
+                <label for="soal-id_dimensi" class="block text-xs font-semibold text-gray-700 mb-1">
+                    Dimensi <span class="text-red-500">*</span>
+                </label>
+                <select id="soal-id_dimensi" name="id_dimensi" required
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('id_dimensi') border-red-400 @enderror">
+                    <option value="">-- Pilih Dimensi --</option>
+                    @foreach($dimensiList ?? [] as $dimensi)
+                        <option value="{{ $dimensi->id_dimensi }}" {{ old('id_dimensi') == $dimensi->id_dimensi ? 'selected' : '' }}>
+                            [{{ $dimensi->kode }}] {{ $dimensi->nama }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('id_dimensi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label for="soal-teks" class="block text-xs font-semibold text-gray-700 mb-1">
+                    Teks Soal <span class="text-red-500">*</span>
+                </label>
+                <textarea id="soal-teks" name="teks" rows="4" minlength="10" required
+                    placeholder="Tuliskan teks soal (minimal 10 karakter)..."
+                    class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('teks') border-red-400 @enderror">{{ old('teks') }}</textarea>
+                @error('teks') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="aktif" value="1"
+                        {{ old('aktif', '1') == '1' ? 'checked' : '' }}
+                        class="w-4 h-4 rounded border-gray-300 text-[#089BD5] focus:ring-[#089BD5]/30">
+                    <span class="text-xs font-semibold text-gray-700">Aktifkan soal ini</span>
+                </label>
+            </div>
+
+            <div class="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+                <button type="button" x-on:click="$dispatch('close-modal', 'tambah-soal')"
+                    class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition">
+                    Batal
+                </button>
+                <button type="submit"
+                    class="px-5 py-2 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-sm">
+                    Simpan Soal
+                </button>
+            </div>
+        </form>
+    </x-ui.modal>
+
+    @if ($errors->any())
+        <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-soal'))"></div>
+    @endif
 
 </x-layouts.admin>

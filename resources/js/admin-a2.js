@@ -584,3 +584,44 @@ Alpine.data('adFormatRapor', ({ template, contoh, form }) => ({
         } catch (e) { this.error = e.message; toast(e.message, 'error'); } finally { this.sibuk = false; }
     },
 }));
+
+/* ---------- Kurikulum · Cetak & Ekspor Rapor (Figma 7.02) ---------- */
+async function bukaPdf(path) {
+    const response = await api(path);
+    const url = URL.createObjectURL(await response.blob());
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+Alpine.data('adCetak', ({ idPeriode, jenis, data, template, kop, kelas, terkunci, pilih, idRapor }) => ({
+    terkunci, kelas, idRapor, pilihKelas: false, sibuk: false,
+    get kertas() {
+        const sts = jenis === 'STS';
+        return { ...kop, jenis, d: data, judul: data?.judul || template.judul, tempat: data?.tempat_cetak || template.tempat_cetak || '',
+            tanggal: tanggalId(kop.tanggal), kolomTp: sts ? kolomTp(data) : [], halaman: sts ? 1 : 2 };
+    },
+    async pdfKelas(daftar) {
+        this.sibuk = true;
+        try {
+            for (const k of daftar) await unduh('/kurikulum/rapor/cetak-kelas', 'POST', { id_kelas: k.id, id_periode: idPeriode, format: 'pdf' });
+            toast(daftar.length === 1 ? `PDF rapor ${daftar[0].nama} berhasil dibuat` : `PDF rapor ${daftar.length} kelas berhasil dibuat`);
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+    async pastikanRapor() {
+        if (this.idRapor) return this.idRapor;
+        const r = (await api('/kurikulum/rapor/cetak', 'POST', { id_riwayat_kelas: pilih.id, id_periode: idPeriode })).data;
+        return (this.idRapor = r.id_rapor);
+    },
+    async unduhPdf() {
+        this.sibuk = true;
+        try {
+            const baru = !this.idRapor;
+            await unduh(`/kurikulum/rapor/${await this.pastikanRapor()}/unduh`);
+            if (baru) { flash(`PDF rapor ${pilih.nama} dibuat`); window.location.reload(); }
+        } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+    async cetakPdf() {
+        this.sibuk = true;
+        try { await bukaPdf(`/kurikulum/rapor/${this.idRapor}/unduh?pratinjau=1`); } catch (e) { toast(e.message, 'error'); } finally { this.sibuk = false; }
+    },
+}));

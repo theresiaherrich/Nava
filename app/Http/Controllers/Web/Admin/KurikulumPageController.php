@@ -417,7 +417,7 @@ class KurikulumPageController extends AdminPageController
         ]);
     }
 
-    /** Template aktif per jenis; bila belum ada, objek sementara (tidak disimpan) dengan nilai bawaan. */
+    /** Template aktif per jenis (dipakai juga Cetak Rapor); bila belum ada, objek sementara (tidak disimpan) dengan nilai bawaan. */
     protected function templateRapor(string $jenis): TemplateRapor
     {
         return TemplateRapor::aktifUntuk($jenis) ?? new TemplateRapor([
@@ -449,6 +449,59 @@ class KurikulumPageController extends AdminPageController
             'sekolah' => Sekolah::find(1), 'f' => $f,
             'template' => collect($tpl)->map(fn ($t) => $t->only(['id_template', 'jenis', 'nama', 'versi', 'view', 'judul', 'tempat_cetak', 'tampilkan_deskripsi'])),
             'contoh' => $anggota ? collect($tpl)->map(fn ($t, $j) => $this->contohRapor($anggota, $periode->firstWhere('jenis', $j), $t)) : null,
+        ]);
+    }
+
+    /** Status rapor per kelas satu tingkat: terkunci (paket), jumlah siswa, PDF (siswa ber-rapor), terbit, waktu kunci & terbit. */
+    protected function statusRapor(PeriodeNilai $p, string $tingkat): Collection
+    {
+        $ringkas = collect($this->periode->ringkasan($p))->where('tingkat', $tingkat)->values();
+        $ids = $ringkas->pluck('id_kelas');
+        $siswa = RiwayatKelas::where('id_semester', $p->id_semester)->whereIn('id_kelas', $ids)->groupBy('id_kelas')->selectRaw('id_kelas, COUNT(*) n')->pluck('n', 'id_kelas');
+        $rapor = Rapor::join('riwayat_kelas', 'riwayat_kelas.id_riwayat_kelas', '=', 'rapor.id_riwayat_kelas')->where('rapor.id_periode', $p->id_periode)
+            ->whereIn('riwayat_kelas.id_kelas', $ids)->groupBy('riwayat_kelas.id_kelas')
+            ->selectRaw("riwayat_kelas.id_kelas, COUNT(DISTINCT rapor.id_riwayat_kelas) pdf, COUNT(DISTINCT CASE WHEN rapor.status = 'terbit' THEN rapor.id_riwayat_kelas END) terbit, MAX(rapor.waktu_terbit) waktu_terbit, MAX(rapor.created_at) dibuat")
+            ->get()->keyBy('id_kelas');
+        $kunci = PaketNilai::where('id_periode', $p->id_periode)->whereIn('id_kelas', $ids)->groupBy('id_kelas')->selectRaw('id_kelas, MAX(waktu_kunci) w')->pluck('w', 'id_kelas');
+
+        return $ringkas->map(fn ($k) => $k + [
+            'siswa' => (int) ($siswa[$k['id_kelas']] ?? 0), 'pdf' => (int) ($rapor[$k['id_kelas']]->pdf ?? 0), 'terbit' => (int) ($rapor[$k['id_kelas']]->terbit ?? 0),
+            'waktu_terbit' => isset($rapor[$k['id_kelas']]) && $rapor[$k['id_kelas']]->waktu_terbit ? Carbon::parse($rapor[$k['id_kelas']]->waktu_terbit) : null,
+            'waktu_kunci' => $k['status'] === 'dikunci' && ! empty($kunci[$k['id_kelas']]) ? Carbon::parse($kunci[$k['id_kelas']]) : null,
+        ]);
+    }
+
+    /** Cetak & Ekspor Rapor — Figma 7.02 (2222:73237). PDF lewat /api/kurikulum/rapor/cetak, /cetak-kelas, /{id}/unduh. */
+    public function cetak(Request $request): View
+    {
+        $sem = $this->semester();
+        $periode = $this->periode->pastikanAda($sem);
+        $jenis = $request->query('jenis') === 'SAS' ? 'SAS' : 'STS';
+        $p = $periode->firstWhere('jenis', $jenis);
+        $tingkat = in_array($request->query('tingkat'), ['XI', 'XII'], true) ? $request->query('tingkat') : 'X';
+        $kelasList = $this->statusRapor($p, $tingkat);
+        $kelas = $kelasList->firstWhere('id_kelas', (int) $request->query('kelas'))
+            ?? $kelasList->first(fn ($k) => $k['pdf'] > 0 && $k['kelas'] === 'X-B') ?? $kelasList->firstWhere('pdf', '>', 0)
+            ?? $kelasList->firstWhere('status', 'dikunci') ?? $kelasList->first();
+        $q = trim((string) $request->query('q'));
+
+        $anggota = RiwayatKelas::query()->join('siswa', 'siswa.id_siswa', '=', 'riwayat_kelas.id_siswa')
+            ->where('riwayat_kelas.id_kelas', $kelas['id_kelas'] ?? 0)->where('riwayat_kelas.id_semester', $sem->id_semester)
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('siswa.nama', 'like', "%{$q}%")->orWhere('siswa.nisn', 'like', "%{$q}%")->orWhere('siswa.nis', 'like', "%{$q}%")))
+            ->orderBy('siswa.nama')->select('riwayat_kelas.id_riwayat_kelas', 'siswa.nama', 'siswa.nis', 'siswa.nisn')->paginate(9)->withQueryString();
+        $versi = Rapor::where('id_periode', $p->id_periode)->whereIn('id_riwayat_kelas', $anggota->pluck('id_riwayat_kelas'))
+            ->orderByDesc('versi')->get(['id_rapor', 'id_riwayat_kelas', 'versi', 'status', 'created_at'])->groupBy('id_riwayat_kelas')->map->first();
+
+        $pilih = $anggota->firstWhere('id_riwayat_kelas', (int) $request->query('siswa'))
+            ?? $anggota->first(fn ($a) => $a->nis === ($this->dummy()['format_rapor']['contoh_siswa'] ?? '')) ?? $anggota->first();
+        $raporPilih = $pilih ? Rapor::where('id_periode', $p->id_periode)->where('id_riwayat_kelas', $pilih->id_riwayat_kelas)->orderByDesc('versi')->first() : null;
+        $template = $this->templateRapor($jenis);
+        $data = $raporPilih?->data_final ?? ($pilih ? $this->contohRapor(RiwayatKelas::find($pilih->id_riwayat_kelas), $p, $template) : null);
+
+        return view('admin.kurikulum.cetak', [
+            'p' => $p, 'jenis' => $jenis, 'tingkat' => $tingkat, 'kelasList' => $kelasList, 'kelas' => $kelas, 'anggota' => $anggota, 'versi' => $versi,
+            'pilih' => $pilih, 'raporPilih' => $raporPilih, 'data' => $data, 'template' => $template->only(['judul', 'tempat_cetak', 'tampilkan_deskripsi']),
+            'sekolah' => Sekolah::find(1), 'f' => $this->dummy()['format_rapor'] ?? [],
         ]);
     }
 

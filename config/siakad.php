@@ -11,7 +11,7 @@ return [
         'KESISWAAN' => 'Admin Kesiswaan',
         'WALI_KELAS' => 'Wali Kelas',
         'GURU' => 'Guru Mapel',
-        'BUDAYA_POSITIF' => 'Guru BK',
+        'BUDAYA_POSITIF' => 'Budaya Positif',
         'SISWA' => 'Siswa',
         'ORANG_TUA' => 'Orang Tua',
     ],

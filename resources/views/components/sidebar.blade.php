@@ -113,13 +113,13 @@
         [
             'label' => 'Akademik', 'icon' => 'file',
             'sub_title' => $akademikItems ? ($peranAktif === 'KURIKULUM' ? 'Kurikulum' : (config('siakad.roles')[$peranAktif] ?? 'Akademik')) : 'Wali Kelas',
-            'items' => $akademikItems ?: [
+            'items' => $akademikItems ?: (auth()->check() ? [] : [
                 ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
                 ['label' => 'Verifikasi Nilai',  'icon' => 'check',   'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
                 ['label' => 'Pelengkap Rapor',   'icon' => 'pencil',  'route' => null],
                 ['label' => 'Rekap Nilai (DKN)', 'icon' => 'table',   'route' => 'rekap-nilai.index',      'pattern' => 'rekap-nilai.*'],
                 ['label' => 'Cetak Rapor',       'icon' => 'printer', 'route' => null],
-            ],
+            ]),
         ],
         [
             'label' => 'BK', 'icon' => 'shield', 'href' => '#',

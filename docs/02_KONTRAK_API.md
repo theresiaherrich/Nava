@@ -51,7 +51,7 @@ Frontend lintas origin membutuhkan konfigurasi CORS + `SESSION_DOMAIN` (belum di
 | `KESISWAAN` | Admin Kesiswaan | Ekskul |
 | `WALI_KELAS` | Wali Kelas | Otomatis dari penetapan wali kelas; tidak bisa dipilih manual |
 | `GURU` | Guru Mapel | |
-| `BUDAYA_POSITIF` | Guru BK | Disiapkan untuk A3; belum ada endpoint |
+| `BUDAYA_POSITIF` | Budaya Positif | Peran piket modul A1 (Presensi); bukan Guru BK (A3) |
 | `SISWA` | Siswa | Tidak boleh digabung peran lain |
 | `ORANG_TUA` | Orang Tua | |
 

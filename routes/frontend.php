@@ -60,7 +60,6 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         Route::view('/superadmin/dashboard', 'academic.dashboard', ['title' => 'Dashboard Super Admin'])->middleware('role:SUPERADMIN');
         Route::view('/kesiswaan/dashboard', 'academic.dashboard', ['title' => 'Dashboard Kesiswaan', 'endpoint' => '/kesiswaan/dashboard'])->middleware('role:KESISWAAN');
         Route::view('/kesiswaan/ekskul', 'academic.ekskul')->middleware('role:KESISWAAN');
-        Route::view('/bk/dashboard', 'academic.dashboard', ['title' => 'Dashboard Guru BK'])->middleware('role:BUDAYA_POSITIF');
 
         foreach (['siswa' => 'SISWA', 'orang-tua' => 'ORANG_TUA'] as $prefix => $role) {
             Route::prefix($prefix)->middleware('role:'.$role)->group(function () use ($prefix) {

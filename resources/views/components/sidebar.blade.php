@@ -6,55 +6,76 @@
 ])
 
 @php
-    // Normalisasi role dari context, prop, auth, atau request
-    $rawRole = $role ?? ($context['role'] ?? (auth()->user()?->role ?? request('role', 'wali_kelas')));
-    $role = strtolower(str_replace([' ', '-'], '_', (string) $rawRole));
-
-    // Tingkat kelas siswa (default 'X')
-    $tingkat = strtoupper($context['grade'] ?? (auth()->user()?->siswa?->kelas?->tingkat ?? 'X'));
-
-    // Tahun ajaran
-    $academicYear = $academicYear ?? ($context['academicYear'] ?? '2026/2027 • Ganjil');
-
-    // ==============================================================
-    // A1 - PRESENSI MENU ITEMS (Gabungan dev & fitur presensi)
-    // ==============================================================
+    $role = strtolower(str_replace(
+        [' ', '-'],
+        '_',
+        $role ?? ($context['role'] ?? null) ?? auth()->user()?->role ?? request('role', 'wali_kelas')
+    ));
     $presensiMenus = [
-        'siswa' => [
-            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.siswa', 'pattern' => 'presensi.siswa'],
+    'siswa' => [
+        [
+            'label' => 'Presensi',
+            'icon' => 'presensi',
+            'href' => route('presensi.siswa'),
+            'pattern' => 'presensi.siswa',
         ],
-        'admin' => [
-            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.admin.riwayat', 'pattern' => 'presensi.admin.riwayat'],
-            ['label' => 'Admin Presensi', 'icon' => 'scan', 'route' => 'presensi.admin', 'pattern' => 'presensi.admin'],
-        ],
-        'budaya_positif' => [
-            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.budaya-positif', 'pattern' => 'presensi.budaya-positif'],
-            ['label' => 'Admin Presensi', 'icon' => 'scan', 'route' => 'presensi.budaya-positif.admin-presensi', 'pattern' => 'presensi.budaya-positif.admin-presensi'],
-        ],
-        'guru' => [
-            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.guru', 'pattern' => 'presensi.guru'],
-        ],
-        'kurikulum' => [
-            ['label' => 'Presensi', 'icon' => 'presensi', 'route' => 'presensi.kurikulum', 'pattern' => 'presensi.kurikulum'],
-        ],
-        'wali_kelas' => [
-            ['label' => 'Riwayat Presensi', 'icon' => 'history', 'route' => 'presensi.riwayat', 'pattern' => 'presensi.riwayat*'],
-            ['label' => 'Edit Presensi', 'icon' => 'pencil', 'route' => 'presensi.edit', 'pattern' => 'presensi.edit*'],
-        ],
-    ];
+    ],
 
-    $presensiItems = $presensiMenus[$role] ?? ($presensiMenus['wali_kelas'] ?? []);
+    'admin' => [
+        [
+            'label' => 'Presensi',
+            'icon' => 'presensi',
+            'href' => route('presensi.admin.riwayat'),
+            'pattern' => 'presensi.admin.riwayat',
+        ],
+        [
+            'label' => 'Admin Presensi',
+            'icon' => 'scan',
+            'href' => route('presensi.admin'),
+            'pattern' => 'presensi.admin',
+        ],
+    ],
+
+    'budaya_positif' => [
+        [
+            'label' => 'Presensi',
+            'icon' => 'presensi',
+            'href' => route('presensi.budaya-positif'),
+            'pattern' => 'presensi.budaya-positif',
+        ],
+        [
+            'label' => 'Admin Presensi',
+            'icon' => 'scan',
+            'href' => route('presensi.budaya-positif.admin-presensi'),
+            'pattern' => 'presensi.budaya-positif.admin-presensi',
+        ],
+    ],
+
+    'guru' => [
+        [
+            'label' => 'Presensi',
+            'icon' => 'presensi',
+            'href' => route('presensi.guru'),
+            'pattern' => 'presensi.guru',
+        ],
+    ],
+
+    'kurikulum' => [
+        [
+            'label' => 'Presensi',
+            'icon' => 'presensi',
+            'href' => route('presensi.kurikulum'),
+            'pattern' => 'presensi.kurikulum',
+        ],
+    ],
+];
+
+    $presensiItems = $presensiMenus[$role] ?? [];
 
     // ==============================================================
-    // A2 - AKADEMIK MENU ITEMS
+    // Modul A3 (BK): tingkat kelas siswa untuk menu peminatan (dari branch final).
     // ==============================================================
-    $akademikItems = [
-        ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
-        ['label' => 'Verifikasi Nilai',  'icon' => 'check',   'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
-        ['label' => 'Pelengkap Rapor',   'icon' => 'pencil',  'route' => null],
-        ['label' => 'Rekap Nilai (DKN)', 'icon' => 'table',   'route' => 'rekap-nilai.index',      'pattern' => 'rekap-nilai.*'],
-        ['label' => 'Cetak Rapor',       'icon' => 'printer', 'route' => null],
-    ];
+    $tingkat = strtoupper($context['grade'] ?? (auth()->user()?->siswa?->kelas?->tingkat ?? 'X'));
 
     // ==============================================================
     // A3 - PEMINATAN & BIMBINGAN KONSELING MENU ITEMS
@@ -132,19 +153,63 @@
         ];
     }
 
-    // Menu default gabungan A1 (langsung tanpa sub-sidebar), A2, A3, A4
+
+    // Menu Akademik (A2) mengikuti peran aktif pengguna (App\Support\WebNavigation).
+    $peranAktif = auth()->check() ? \App\Support\AcademicAccess::peranAktif() : null;
+    // Ikon menu Operator & Admin Kurikulum (Figma "Sidebar Admin"); label lain memakai aturan di bawahnya.
+    $ikonAdmin = [
+        'Tahun Ajaran' => 'calendar', 'Mata Pelajaran' => 'book', 'Rombel & Pengampu' => 'layers', 'Wali Kelas' => 'user-check',
+        'Periode & Penguncian' => 'lock', 'KKTP & Deskripsi' => 'sliders', 'Rekap Nilai (DKN)' => 'table', 'Format Rapor' => 'file',
+        'Cetak Rapor' => 'printer', 'Terbitkan Rapor' => 'megaphone', 'Arsip Rapor' => 'archive',
+        'Akun & Peran' => 'key', 'Data Siswa' => 'user', 'Data Guru' => 'users', 'Data Kelas' => 'building', 'Relasi Orang Tua–Anak' => 'link',
+    ];
+    $peranAdmin = in_array($peranAktif, ['ADMIN', 'KURIKULUM'], true);
+    $ikonAkademik = fn (string $label) => match (true) {
+        $peranAdmin && isset($ikonAdmin[$label]) => $ikonAdmin[$label],
+        str_contains($label, 'Dashboard'), str_contains($label, 'Beranda') => 'grid',
+        str_contains($label, 'Verifikasi') => 'check',
+        str_contains($label, 'Input'), str_contains($label, 'TP'), str_contains($label, 'Pelengkap') => 'pencil',
+        str_contains($label, 'Rekap'), str_contains($label, 'Nilai') => 'table',
+        str_contains($label, 'Cetak'), str_contains($label, 'Rapor') => 'printer',
+        default => 'file',
+    };
+    $akademikItems = (auth()->check() && ! auth()->user()->must_change_password)
+        ? collect(\App\Support\WebNavigation::links())
+            ->map(fn ($label, $url) => ['label' => $label, 'icon' => $ikonAkademik($label), 'href' => url($url), 'path' => ltrim($url, '/')])
+            ->values()->all()
+        : [];
+
+    // Peran A2 lain milik pengguna (mis. Guru Mapel + Wali Kelas): pindah peran aktif lewat
+    // POST /api/auth/switch-role (ditangani resources/js/siakad-api.js, form[data-auth]).
+    $peranLain = $akademikItems
+        ? collect(auth()->user()->kodeRoles())
+            ->filter(fn ($k) => $k !== $peranAktif && array_key_exists($k, config('siakad.roles')))
+            ->mapWithKeys(fn ($k) => [$k => config('siakad.roles')[$k]])->all()
+        : [];
+
+    // Menu default (Wali Kelas). Backend bisa mengirim $menu sendiri lewat <x-sidebar :menu="$menu" />
     $defaultMenu = [
+
         [
-            'code' => 'A1', 'label' => 'Presensi', 'icon' => 'calendar', 'sub_title' => 'Presensi', 'items' => $presensiItems,
+            'label' => 'Presensi', 'icon' => 'calendar', 'sub_title' => 'Presensi', 'items' => $presensiItems,
         ],
         [
-            'code' => 'A2', 'label' => 'Akademik', 'icon' => 'file', 'sub_title' => 'Wali Kelas', 'items' => $akademikItems,
+            'label' => 'Akademik', 'icon' => 'file',
+            'sub_title' => $akademikItems ? ($peranAktif === 'KURIKULUM' ? 'Kurikulum' : (config('siakad.roles')[$peranAktif] ?? 'Akademik')) : 'Wali Kelas',
+            'items' => $akademikItems ?: [
+                ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
+                ['label' => 'Verifikasi Nilai',  'icon' => 'check',   'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
+                ['label' => 'Pelengkap Rapor',   'icon' => 'pencil',  'route' => null],
+                ['label' => 'Rekap Nilai (DKN)', 'icon' => 'table',   'route' => 'rekap-nilai.index',      'pattern' => 'rekap-nilai.*'],
+                ['label' => 'Cetak Rapor',       'icon' => 'printer', 'route' => null],
+            ],
         ],
         [
-            'code' => 'A3', 'label' => $a3Label, 'icon' => 'shield', 'sub_title' => $a3SubTitle, 'items' => $a3Items,
+            'label' => $a3Label, 'icon' => 'shield', 'sub_title' => $a3SubTitle, 'items' => $a3Items,
+            ...($a3Items ? [] : ['href' => '#']),
         ],
         [
-            'code' => 'A4', 'label' => 'Portal Orang Tua', 'icon' => 'home', 'href' => '#',
+            'label' => 'Portal Orang Tua', 'icon' => 'home', 'href' => '#',
         ],
     ];
 
@@ -153,44 +218,44 @@
         array_slice($defaultMenu, 1)
     );
 
-    $resolve = function (?string $route) {
-        if (! $route) {
-            return '#';
-        }
-        return \Illuminate\Support\Facades\Route::has($route) ? route($route) : '#';
-    };
-
+    $resolve  = fn (?string $route) => ($route && \Illuminate\Support\Facades\Route::has($route)) ? route($route) : '#';
     $isActive = fn (?string $pattern) => $pattern && request()->routeIs($pattern);
+    // Item boleh memakai 'route' (nama route) atau 'href' + 'path' (URL, mis. menu A2).
+    $itemHref   = fn (array $i) => $i['href'] ?? $resolve($i['route'] ?? null);
+    $itemActive = fn (array $i) => $isActive($i['pattern'] ?? $i['route'] ?? null)
+        || (! empty($i['path']) && request()->is($i['path'], $i['path'].'/*'));
 
     $icons = [
-        'calendar'  => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-        'presensi'  => '<g transform="translate(2 2) scale(1.4286)" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.39 2.41c-.87.04-1.722.134-2.553.23a2.094 2.094 0 0 0-1.835 1.84C.882 5.558.766 6.673.766 7.813s.116 2.256.236 3.335c.108.96.875 1.727 1.835 1.838c1.084.125 2.204.25 3.35.25c1.147 0 2.267-.125 3.351-.25a2.094 2.094 0 0 0 1.834-1.838a39 39 0 0 0 .212-2.38"/><path d="m10.108 1.303l-3.685 4.18l-.504 2.375c-.082.382.317.744.69.626l2.362-.742l3.806-4.005c.633-.665.522-1.778-.243-2.455c-.747-.66-1.833-.652-2.426.02Z"/></g>',
-        'file'      => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-        'shield'    => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-        'home'      => '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
-        'grid'      => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-        'check'     => '<path d="M20 6 9 17l-5-5"/>',
-        'pencil'    => '<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/>',
-        'table'     => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
-        'printer'   => '<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
-        'logout'    => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
-        'chev'      => '<path d="m6 9 6 6 6-6"/>',
-        'qr'        => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3"/>',
-        'map-pin'   => '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
-        'history'   => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
-        'scan'      => '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',
-        'key'       => '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/>',
-        'user'      => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-        'users'     => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
-        'building'  => '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-5h6v5M9 12h.01M15 12h.01"/>',
-        'link'      => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-        'book'      => '<path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z"/><path d="M5 3v18M9 7h6"/>',
-        'layers'    => '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+        'calendar' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        'presensi' => '<g transform="translate(2 2) scale(1.4286)" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5.39 2.41c-.87.04-1.722.134-2.553.23a2.094 2.094 0 0 0-1.835 1.84C.882 5.558.766 6.673.766 7.813s.116 2.256.236 3.335c.108.96.875 1.727 1.835 1.838c1.084.125 2.204.25 3.35.25c1.147 0 2.267-.125 3.351-.25a2.094 2.094 0 0 0 1.834-1.838a39 39 0 0 0 .212-2.38"/><path d="m10.108 1.303l-3.685 4.18l-.504 2.375c-.082.382.317.744.69.626l2.362-.742l3.806-4.005c.633-.665.522-1.778-.243-2.455c-.747-.66-1.833-.652-2.426.02Z"/></g>',
+        'file'     => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+        'shield'   => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        'home'     => '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+        'grid'     => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        'check'    => '<path d="M20 6 9 17l-5-5"/>',
+        'pencil'   => '<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/>',
+        'table'    => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+        'printer'  => '<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
+        'logout'   => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+        'chev'     => '<path d="m6 9 6 6 6-6"/>',
+        'qr'       => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3"/>',
+        'map-pin'  => '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
+        'history'  => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+        'scan'     => '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',
+        'book'       => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        'layers'     => '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+        'user-check' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+        'lock'       => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'sliders'    => '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+        'megaphone'  => '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        'archive'    => '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+        'key'        => '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+        'user'       => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'users'      => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'building'   => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+        'link'       => '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        // Ikon menu modul A3 (BK)
         'user-star' => '<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 10.5-6"/><path d="m18 14 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
-        'lock'      => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-        'sliders'   => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-        'megaphone' => '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
-        'archive'   => '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
         'target'    => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
         'clock'     => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'file-text' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
@@ -202,12 +267,12 @@
     $svg = fn (string $name, string $class = 'sb-icon') => '<svg class="'.$class.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($icons[$name] ?? '').'</svg>';
 @endphp
 
-<aside class="sb" id="app-sidebar" aria-label="Navigasi utama">
+<aside @class(['sb', 'sb--figma' => in_array($peranAktif, ['WALI_KELAS', 'ADMIN', 'KURIKULUM'], true)]) id="app-sidebar" aria-label="Navigasi utama">
     <a href="{{ url('/') }}" class="sb-brand">
-        <img class="sb-brand__logo" src="{{ asset('images/logo-siakad.png') }}" alt="Logo SIAKAD SMA Negeri 1 Malang">
+        <img class="sb-brand__logo" src="{{ asset('images/logo-siakad.png') }}" alt="">
         <span class="sb-brand__text">
-            <span class="sb-brand__name sb-brand__title font-extrabold text-lg">SIAKAD</span>
-            <span class="sb-brand__school sb-brand__sub text-[11.5px]">SMA Negeri 1 Malang</span>
+            <span class="sb-brand__name">SIAKAD</span>
+            <span class="sb-brand__school">SMA Negeri 1 Malang</span>
         </span>
     </a>
 
@@ -217,8 +282,8 @@
         <nav class="sb-nav" aria-label="Modul utama">
             @foreach ($menu as $m)
                 @php
-                    $items = $m['items'] ?? [];
-                    $groupActive = collect($items)->contains(fn ($i) => $isActive($i['pattern'] ?? $i['route'] ?? null));
+                    $items       = $m['items'] ?? [];
+                    $groupActive = collect($items)->contains(fn ($i) => $itemActive($i));
                 @endphp
 
                 <div class="sb-group {{ $groupActive ? 'is-open' : '' }}">
@@ -238,24 +303,39 @@
 
                             <nav class="sb-nav" aria-label="{{ $m['label'] }}">
                                 @foreach ($items as $item)
-                                    @php $active = $isActive($item['pattern'] ?? $item['route'] ?? null); @endphp
-                                    <a href="{{ $resolve($item['route'] ?? null) }}"
+                                    @php $active = $itemActive($item); @endphp
+                                    <a href="{{ $itemHref($item) }}"
                                        class="sb-sub {{ $active ? 'is-active' : '' }}"
                                        @if ($active) aria-current="page" @endif>
                                         {!! $svg($item['icon']) !!}
                                         <span class="sb-item__text">{{ $item['label'] }}</span>
                                     </a>
                                 @endforeach
+
+                                {{-- Sidebar Wali Kelas (Figma 6.01) dan Admin (Operator/Kurikulum) hanya berisi menu perannya, tanpa "Masuk sebagai …". --}}
+                                @if ($m['label'] === 'Akademik' && ! in_array($peranAktif, ['WALI_KELAS', 'ADMIN', 'KURIKULUM'], true))
+                                    @foreach ($peranLain as $kode => $labelPeran)
+                                        <form method="POST" action="/api/auth/switch-role" data-auth="switch-role">
+                                            @csrf
+                                            <input type="hidden" name="peran" value="{{ $kode }}">
+                                            <button type="submit" class="sb-sub">
+                                                {!! $svg('history') !!}
+                                                <span class="sb-item__text">Masuk sebagai {{ $labelPeran }}</span>
+                                            </button>
+                                            <span data-error role="alert" class="sb-label"></span>
+                                        </form>
+                                    @endforeach
+                                @endif
                             </nav>
                         </div>
                     @else
                         @php
-                            $active = $isActive($m['pattern'] ?? $m['route'] ?? null);
+                            $active = $isActive($m['pattern'] ?? null);
                         @endphp
 
-                        <a href="{{ $m['href'] ?? $resolve($m['route'] ?? null) }}"
-                           class="sb-item {{ $active ? 'is-active' : '' }}"
-                           @if ($active) aria-current="page" @endif>
+                        <a href="{{ $m['href'] ?? '#' }}"
+                        class="sb-item {{ $active ? 'is-active' : '' }}"
+                        @if ($active) aria-current="page" @endif>
                             {!! $svg($m['icon']) !!}
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                         </a>

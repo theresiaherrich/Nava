@@ -12,21 +12,16 @@ class Semester extends Model
 
     protected $primaryKey = 'id_semester';
 
-    public $timestamps = true;
+    protected $fillable = ['id_tahun_ajaran', 'nama', 'aktif'];
 
-    protected $fillable = [
-        'id_tahun_ajaran',
-        'nama',
-        'aktif',
-    ];
-
-    protected $casts = [
-        'aktif' => 'boolean',
-    ];
-
-    public function getNamaSemesterAttribute()
+    protected function casts(): array
     {
-        return $this->nama;
+        return ['aktif' => 'boolean'];
+    }
+
+    public static function aktif(): ?self
+    {
+        return static::where('aktif', true)->first();
     }
 
     public function tahunAjaran(): BelongsTo
@@ -34,13 +29,21 @@ class Semester extends Model
         return $this->belongsTo(TahunAjaran::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
     }
 
+    public function periode(): HasMany
+    {
+        return $this->hasMany(PeriodeNilai::class, 'id_semester', 'id_semester')->urutJenis();
+    }
+
+    /** Dipakai modul A1 (Presensi). */
     public function riwayatKelas(): HasMany
     {
         return $this->hasMany(RiwayatKelas::class, 'id_semester', 'id_semester');
     }
 
-    public static function aktif()
+    // ─── Tambahan modul A3 (BK) ─────────────────────────────────────────────
+
+    public function getNamaSemesterAttribute()
     {
-        return static::where('aktif', true)->first();
+        return $this->nama;
     }
 }

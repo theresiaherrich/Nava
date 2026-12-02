@@ -7,19 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/** Anggota kelas (ERD: anggota_kelas) untuk satu semester. */
 class RiwayatKelas extends Model
 {
     protected $table = 'riwayat_kelas';
 
     protected $primaryKey = 'id_riwayat_kelas';
 
-    public $timestamps = false;
-
-    protected $fillable = [
-        'id_siswa',
-        'id_kelas',
-        'id_semester',
-    ];
+    protected $fillable = ['id_siswa', 'id_kelas', 'id_semester'];
 
     public function siswa(): BelongsTo
     {
@@ -35,6 +30,18 @@ class RiwayatKelas extends Model
     {
         return $this->belongsTo(Semester::class, 'id_semester', 'id_semester');
     }
+
+    public function siswaRombel(): HasMany
+    {
+        return $this->hasMany(SiswaRombel::class, 'id_riwayat_kelas', 'id_riwayat_kelas');
+    }
+
+    public function mutasi(): HasMany
+    {
+        return $this->hasMany(MutasiKelas::class, 'id_riwayat_kelas', 'id_riwayat_kelas');
+    }
+
+    // ─── Tambahan modul A3 (BK) ─────────────────────────────────────────────
 
     public function sesiTes(): HasMany
     {

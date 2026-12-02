@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    Rekap Nilai (DKN)
    resources/css/rekap-nilai.css
    Prefix: rn-   Font: Inter   Radius: 8px   Toast: navy #1F2A44
@@ -38,7 +38,7 @@
     background: var(--rn-bg);
     min-height: 100vh;
     padding: 28px 32px 48px;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     color: var(--rn-text);
     font-size: 14px;
     line-height: 1.5;

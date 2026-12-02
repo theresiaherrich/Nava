@@ -1,0 +1,178 @@
+/* ==========================================================
+   Rekap Nilai (DKN) — Wali Kelas (Figma wali kelas 4.01–4.03)
+   Semua aturan di-scope ke .rk-page. Nilai warna/ukuran dari Figma.
+   ========================================================== */
+.rk-page {
+    --rk-primary: #089bd5;
+    --rk-ink: #141c2b;
+    --rk-ink-2: #2b3546;
+    --rk-soft: #5d687a;
+    --rk-muted: #6b7789;
+    --rk-link: #0b6aa8;
+    --rk-line: #e6eaf0;
+    --rk-control: #d6dde6;
+
+    padding: 24px 28px 40px;
+    line-height: 1.25;
+    color: var(--rk-ink);
+}
+.rk-page button { font-family: inherit; }
+
+/* ---------- Kepala ---------- */
+.rk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.rk-eyebrow { font-size: 10px; font-weight: 700; color: #0b78bd; text-transform: uppercase; }
+.rk-title { margin-top: 5px; font-size: 28px; line-height: 35px; font-weight: 700; color: var(--rk-ink); }
+.rk-subtitle { margin-top: 6px; font-size: 13px; color: var(--rk-soft); }
+
+.rk-ekspor { position: relative; }
+.rk-btn-outline {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+    border: 1px solid var(--rk-control); border-radius: 8px; background: #fff;
+    font-size: 13px; font-weight: 700; color: var(--rk-ink-2); cursor: pointer;
+}
+.rk-btn-outline:hover { background: #f7f9fb; }
+.rk-btn-outline:disabled { cursor: default; opacity: .6; }
+.rk-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 277px; padding: 8px;
+    border: 1px solid var(--rk-line); border-radius: 10px; background: #fff;
+    box-shadow: 0 12px 32px -8px rgb(20 28 43 / .18), 0 2px 6px rgb(20 28 43 / .06);
+}
+.rk-menu__item {
+    display: flex; width: 100%; align-items: flex-start; gap: 10px; padding: 8px 8px;
+    border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;
+}
+.rk-menu__item:hover:not(:disabled) { background: #f4f6f9; }
+.rk-menu__item:disabled { cursor: not-allowed; opacity: .55; }
+.rk-menu__item strong { display: block; font-size: 13px; font-weight: 400; color: #157a46; }
+.rk-menu__item small { display: block; margin-top: 2px; font-size: 11px; color: var(--rk-muted); }
+.rk-menu__icon { flex: none; margin-top: 2px; color: #157a46; }
+.rk-menu__icon--pdf, .rk-menu__pdf { color: #b42323 !important; }
+.rk-menu__foot { margin-top: 6px; padding: 8px 8px 2px; border-top: 1px solid #eef1f5; font-size: 11px; color: var(--rk-muted); }
+
+/* ---------- Tab ---------- */
+.rk-tabs { display: flex; gap: 25px; margin-top: 18px; padding: 0 2px; border-bottom: 1px solid #e1e6ee; }
+.rk-tab {
+    margin-bottom: -1px; padding: 8px 0 10px; border: 0; border-bottom: 2px solid transparent; background: none;
+    font-size: 13px; color: var(--rk-soft); cursor: pointer;
+}
+.rk-tab.is-active { border-bottom-color: var(--rk-primary); color: var(--rk-link); }
+.rk-error { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #fdeaea; font-size: 13px; color: #b42323; }
+
+/* ---------- Kartu ---------- */
+.rk-card { border: 1px solid var(--rk-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(20 28 43 / .03); }
+.rk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+.rk-stat { min-height: 104px; padding: 15px 20px 16px; }
+.rk-stat__label { font-size: 12px; color: var(--rk-soft); }
+.rk-stat__value { margin-top: 3px; font-size: 28px; line-height: 35px; font-weight: 700; color: var(--rk-ink); }
+.rk-stat__hint { margin-top: 4px; font-size: 11px; color: var(--rk-soft); }
+.rk-bar { display: block; overflow: hidden; border-radius: 999px; background: #e8edf3; }
+.rk-bar--stat { height: 5px; margin-top: 10px; }
+.rk-bar__fill { display: block; height: 100%; border-radius: inherit; background: var(--rk-primary); }
+
+/* ---------- Filter ---------- */
+.rk-filter { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 16px; }
+.rk-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+    border-radius: 8px; background: #f4f6f9; font-size: 12px; font-weight: 700; color: var(--rk-ink-2); white-space: nowrap;
+}
+.rk-select { position: relative; display: inline-flex; align-items: center; }
+.rk-select select {
+    width: 168px; height: 32px; padding: 0 30px 0 10px; appearance: none; border: 1px solid var(--rk-control); border-radius: 8px;
+    text-overflow: ellipsis;
+    background: #fff; font: inherit; font-size: 12px; color: #1b2433; cursor: pointer;
+}
+.rk-select svg { position: absolute; right: 10px; pointer-events: none; color: var(--rk-soft); }
+.rk-label { margin-left: 8px; font-size: 11px; color: var(--rk-soft); }
+.rk-seg { display: inline-flex; padding: 3px; border-radius: 8px; background: #f2f4f8; }
+.rk-seg button {
+    height: 26px; padding: 0 11px; border: 0; border-radius: 6px; background: none;
+    font-size: 11px; color: #4f5b6d; cursor: pointer;
+}
+.rk-seg button.is-active { background: #fff; color: var(--rk-link); box-shadow: 0 1px 2px rgb(20 28 43 / .08); }
+.rk-search {
+    display: inline-flex; align-items: center; gap: 8px; width: 218px; height: 32px; margin-left: auto; padding: 0 10px;
+    border: 1px solid var(--rk-control); border-radius: 8px; background: #fff; color: var(--rk-muted);
+}
+.rk-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: none; font: inherit; font-size: 12px; color: var(--rk-ink); }
+.rk-search input::placeholder { color: var(--rk-muted); }
+.rk-search:focus-within { border-color: var(--rk-primary); }
+
+/* ---------- Tabel per siswa ---------- */
+.rk-tablecard { margin-top: 20px; overflow: hidden; }
+.rk-scroll { overflow-x: auto; }
+.rk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rk-table th {
+    height: 31px; padding: 0 8px; background: #f7f9fb; font-size: 10px; font-weight: 700; color: var(--rk-soft);
+    text-align: center; white-space: nowrap;
+}
+.rk-table td { height: 43px; padding: 0 8px; border-top: 1px solid #eff2f5; color: var(--rk-ink-2); text-align: center; white-space: nowrap; }
+.rk-table .rk-col-nama {
+    position: sticky; left: 0; z-index: 1; min-width: 180px; padding-left: 19px; text-align: left; font-size: 11px;
+}
+.rk-table td.rk-col-nama { background: #fff; }
+.rk-table th.rk-col-nama { background: #f7f9fb; }
+.rk-col-nama strong { display: block; font-size: 12px; font-weight: 700; color: var(--rk-ink); }
+.rk-col-nama small { display: block; margin-top: 1px; font-size: 11px; color: var(--rk-muted); }
+.rk-table .rk-col-nilai { min-width: 62px; }
+.rk-table .is-kosong { color: #9aa5b4; }
+.rk-table .rk-col-sisa { width: 24px; min-width: 24px; color: #9aa5b4; }
+.rk-col-sisa button { border: 0; background: none; font-size: 12px; font-weight: 700; color: var(--rk-soft); cursor: pointer; }
+.rk-table .rk-col-rata {
+    position: sticky; right: 0; z-index: 1; width: 122px; min-width: 122px;
+    background: #eef7fd; font-weight: 700; color: var(--rk-link);
+}
+.rk-table th.rk-col-rata { background: #dcedf9; font-size: 11px; color: var(--rk-link); }
+.rk-empty { height: 80px !important; color: var(--rk-muted) !important; }
+
+.rk-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 18px 12px; border-top: 1px solid #eff2f5; }
+.rk-foot p { font-size: 11px; color: var(--rk-soft); }
+.rk-pager { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--rk-soft); }
+.rk-pager span { margin-right: 6px; white-space: nowrap; }
+.rk-pager button {
+    min-width: 26px; height: 26px; padding: 0 6px; border: 1px solid #e1e6ee; border-radius: 6px; background: #fff;
+    font-size: 11px; color: var(--rk-ink-2); cursor: pointer;
+}
+.rk-pager button.is-active { border-color: var(--rk-primary); background: var(--rk-primary); color: #fff; }
+.rk-pager button:disabled { cursor: default; opacity: .5; }
+
+/* ---------- Tab kelengkapan per mapel ---------- */
+.rk-lengkap { margin-top: 20px; overflow: hidden; }
+.rk-lengkap__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 14px 19px; }
+.rk-lengkap__head h2 { font-size: 14px; font-weight: 700; color: var(--rk-ink); }
+.rk-lengkap__head p { margin-top: 3px; font-size: 11px; color: var(--rk-soft); }
+.rk-lengkap__aksi { display: flex; align-items: center; gap: 8px; }
+.rk-table--lengkap { table-layout: fixed; }
+.rk-table--lengkap th { font-size: 11px; text-align: left; }
+.rk-table--lengkap th:nth-child(1) { width: 28.5%; }
+.rk-table--lengkap th:nth-child(2) { width: 19.7%; }
+.rk-table--lengkap th:nth-child(3) { width: 14.4%; }
+.rk-table--lengkap th:nth-child(4) { width: 17.6%; }
+.rk-table--lengkap th:nth-child(5) { width: 8.5%; }
+.rk-table--lengkap td { overflow: hidden; text-overflow: ellipsis; }
+.rk-table--lengkap th:first-child, .rk-table--lengkap td:first-child { padding-left: 19px; }
+.rk-table--lengkap td { height: 45px; text-align: left; }
+.rk-table--lengkap td:first-child strong { display: block; font-size: 12px; font-weight: 700; color: var(--rk-ink); }
+.rk-table--lengkap td:first-child small { display: block; margin-top: 1px; font-size: 11px; color: var(--rk-muted); }
+.rk-terisi { display: inline-flex; align-items: center; gap: 12px; font-size: 11px; }
+.rk-bar--mini { width: 56px; height: 4px; }
+.rk-bar--mini .rk-bar__fill { background: transparent; }
+.rk-bar--mini .rk-bar__fill.is-penuh { background: #1f9d55; }
+.rk-bar--mini .rk-bar__fill.is-sebagian { background: #e8890c; }
+.rk-badge {
+    display: inline-flex; align-items: center; gap: 3px; height: 19px; padding: 0 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.rk-badge.is-info { background: #e6f2fc; color: #0b6aa8; }
+.rk-badge.is-success { background: #e7f6ee; color: #157a46; }
+.rk-badge.is-warning { background: #fff2e2; color: #a65a00; }
+.rk-badge.is-violet { background: #f1ebfd; color: #6b3fc4; }
+.rk-badge.is-danger { background: #fdeaea; color: #b42323; }
+.rk-badge.is-neutral { background: #eef1f5; color: #4f5b6d; }
+.rk-rata { font-weight: 700; color: var(--rk-ink) !important; }
+.rk-tgl { color: var(--rk-soft) !important; }
+
+@media (max-width: 1023px) {
+    .rk-stats { grid-template-columns: minmax(0, 1fr); }
+    .rk-filter { flex-wrap: wrap; }
+    .rk-search { margin-left: 0; }
+}

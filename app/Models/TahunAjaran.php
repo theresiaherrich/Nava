@@ -11,20 +11,16 @@ class TahunAjaran extends Model
 
     protected $primaryKey = 'id_tahun_ajaran';
 
-    public $timestamps = true;
+    protected $fillable = ['nama', 'aktif'];
 
-    protected $fillable = [
-        'nama',
-        'aktif',
-    ];
-
-    protected $casts = [
-        'aktif' => 'boolean',
-    ];
-
-    public function getTahunAjaranAttribute()
+    protected function casts(): array
     {
-        return $this->nama;
+        return ['aktif' => 'boolean'];
+    }
+
+    public function semester(): HasMany
+    {
+        return $this->hasMany(Semester::class, 'id_tahun_ajaran', 'id_tahun_ajaran')->orderBy('nama');
     }
 
     public function kelas(): HasMany
@@ -32,9 +28,11 @@ class TahunAjaran extends Model
         return $this->hasMany(Kelas::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
     }
 
-    public function semester(): HasMany
+    // ─── Tambahan modul A3 (BK) ─────────────────────────────────────────────
+
+    public function getTahunAjaranAttribute()
     {
-        return $this->hasMany(Semester::class, 'id_tahun_ajaran', 'id_tahun_ajaran');
+        return $this->nama;
     }
 
     public static function aktif()

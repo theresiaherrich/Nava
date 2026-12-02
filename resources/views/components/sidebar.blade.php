@@ -241,7 +241,8 @@
                             $active = $isActive($m['pattern'] ?? null);
                         @endphp
 
-                        <a href="{{ $m['href'] ?? '#' }}"
+                        {{-- Menu tunggal boleh memakai 'href' atau 'route' (format menu Presensi modul A1). --}}
+                        <a href="{{ $itemHref($m) }}"
                         class="sb-item {{ $active ? 'is-active' : '' }}"
                         @if ($active) aria-current="page" @endif>
                             {!! $svg($m['icon']) !!}

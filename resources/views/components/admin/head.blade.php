@@ -5,7 +5,7 @@
         @if ($back)
             <a class="ad-back" href="{{ $back['href'] }}"><x-ui.icon name="chevron-left" :size="13" />{{ $back['label'] }}</a>
         @endif
-        <p class="ad-eyebrow">SMA Negeri 1 Kota Malang · {{ $peran }}</p>
+        <p class="ad-eyebrow">SMA Negeri 1 Kota Malang{{ $peran ? ' · '.$peran : '' }}</p>
         <h1 class="ad-title">{{ $title }}</h1>
         @if ($subtitle)<p class="ad-subtitle">{{ $subtitle }}</p>@endif
     </div>

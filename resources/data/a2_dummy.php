@@ -110,4 +110,8 @@ return [
         'komponen' => ['kokurikuler' => true, 'ekstrakurikuler' => true, 'ketidakhadiran' => true, 'catatan_wali' => true, 'qr' => false],
         'contoh_siswa' => '2526003', // NIS Citra Lestari (X-B)
     ],
+
+    // TODO: data dari backend — belum ada nilai semester lalu; selisih rata-rata rombel pada Rekap Nilai Guru Mapel
+    // (Figma guru mapel 4.2 "+2,1 dari semester lalu"). Kunci = nama rombel.
+    'rekap_guru_selisih_semester_lalu' => ['X-A' => 1.6, 'X-B' => 2.1, 'X-C' => -0.8, 'XI-A' => 1.2, 'XI-B' => 0.4, 'XI-C' => 0.9],
 ];

@@ -19,7 +19,7 @@ class WebNavigation
     public static function links(): array
     {
         return match (AcademicAccess::peranAktif()) {
-            'GURU' => ['/guru/dashboard' => 'Dashboard Guru', '/guru/tp' => 'Kelola TP', '/guru/input-nilai' => 'Input Nilai'],
+            'GURU' => ['/guru/dashboard' => 'Dashboard Guru', '/guru/tp' => 'Kelola TP', '/guru/input-nilai' => 'Input Nilai', '/guru/rekap-nilai' => 'Rekap Nilai (DKN)'],
             'WALI_KELAS' => ['/wali-kelas/dashboard' => 'Dashboard Kelas', '/wali-kelas/verifikasi-nilai' => 'Verifikasi Nilai', '/wali-kelas/pelengkap-rapor' => 'Pelengkap Rapor', '/wali-kelas/rekap-nilai' => 'Rekap Nilai (DKN)', '/wali-kelas/cetak-rapor' => 'Cetak Rapor'],
             'KURIKULUM' => [
                 '/kurikulum/dashboard' => 'Dashboard', '/kurikulum/tahun-ajaran' => 'Tahun Ajaran', '/kurikulum/mapel' => 'Mata Pelajaran',

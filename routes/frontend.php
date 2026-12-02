@@ -21,6 +21,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
             Route::view('/dashboard', 'academic.dashboard', ['title' => 'Dashboard Guru', 'endpoint' => '/guru/dashboard']);
             Route::get('/tp', [GuruPageController::class, 'tp'])->name('tp.index');
             Route::get('/input-nilai', [GuruPageController::class, 'nilai'])->name('input-nilai.index');
+            Route::get('/rekap-nilai', [GuruPageController::class, 'rekap']);
         });
 
         Route::middleware('role:WALI_KELAS')->prefix('wali-kelas')->group(function () {

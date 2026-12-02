@@ -198,8 +198,22 @@ class A2DemoAdminSeeder extends Seeder
         $this->rombel($kelas, $guru, $siswa);
         $this->waliKelas($kelas, $guru);
         $this->notifikasiDanAktivitas();
+        $this->rombelGuruMapel($ta);
 
         $this->command?->info('Data demo admin siap. Login: andi.pratama (Operator), wahyuni (Admin Kurikulum); sandi = NAVA_DEMO_PASSWORD.');
+    }
+
+    /** Guru Mapel demo (siti.guru) mengampu 6 rombel Matematika (Figma guru mapel 4.3: X-A, X-B, X-C, XI-A, XI-B, XI-C). */
+    private function rombelGuruMapel(TahunAjaran $ta): void
+    {
+        $siti = Guru::whereHas('user', fn ($q) => $q->where('username', 'siti.guru'))->first();
+        $sem = Semester::where('id_tahun_ajaran', $ta->id_tahun_ajaran)->where('aktif', true)->first();
+        if (! $siti || ! $sem) {
+            return;
+        }
+        Rombel::where('id_semester', $sem->id_semester)->whereIn('nama', ['X-A', 'X-B', 'X-C', 'XI-A', 'XI-B', 'XI-C'])
+            ->whereHas('mapel', fn ($q) => $q->where('kode', 'WJB-04'))->get()
+            ->each(fn (Rombel $r) => $r->guru()->sync([$siti->id_guru]));
     }
 
     /** @return array<string, Kelas> */

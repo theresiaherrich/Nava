@@ -384,3 +384,13 @@
 .ad-timeline small { display: block; margin-top: 2px; color: var(--ad-muted); }
 .ad-timeline__dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: #b8c0cc; }
 .ad-timeline__dot.is-on { background: #7c3aed; }
+
+/* Guru Mapel · Rekap Nilai (DKN) (Figma guru mapel 4.1–4.4) */
+.ad-rekap th.is-sas, .ad-rekap td.is-sas { background: #fef9e7; }
+.ad-rekap th.is-rapor, .ad-rekap td.is-rapor { background: #eff6ff; color: var(--ad-link); }
+.ad-low { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 20px; padding: 0 5px; border-radius: 5px; background: #fff0dc; font-weight: 700; color: #b35c00; }
+.ad-foot__note .ad-low { min-width: 0; margin-right: 6px; border: 1px solid #f5c58f; }
+.ad-kosong { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 56px 16px; text-align: center; font-size: 12px; color: var(--ad-muted); }
+.ad-kosong strong { font-size: 14px; color: var(--ad-ink); }
+.ad-kosong p { margin-bottom: 8px; }
+.ad-kosong__ikon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 8px; border-radius: 999px; background: #e6f2fc; color: var(--ad-primary); }

@@ -143,7 +143,7 @@
                 ['label' => 'Pengajuan BK', 'icon' => 'message', 'route' => 'siswa.pengajuan-bk', 'pattern' => 'siswa.pengajuan-bk*'],
             ];
         }
-    } elseif (in_array($role, ['budaya_positif', 'kurikulum', 'guru', 'wali_kelas'], true)) {
+    } elseif (in_array($role, ['budaya_positif', 'kurikulum', 'kesiswaan', 'guru', 'wali_kelas'], true)) {
         $a3Label = 'BK';
         $a3Items = [];
     } else {
@@ -208,10 +208,10 @@
             ]),
             ...($role === 'budaya_positif' ? ['href' => '#'] : []),
         ],
-        [
+        ...($role === 'kesiswaan' ? [] : [[
             'label' => $a3Label, 'icon' => 'shield', 'sub_title' => $a3SubTitle, 'items' => $a3Items,
             ...($a3Items ? [] : ['href' => '#']),
-        ],
+        ]]),
         [
             'label' => 'Portal Orang Tua', 'icon' => 'home', 'href' => '#',
         ],

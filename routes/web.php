@@ -263,6 +263,8 @@ Route::middleware(['auth', 'role.a1:ADMIN'])->prefix('admin')->name('admin.')->g
 
     // Dimensi RIASEC
     Route::get('/dimensi', [DimensiController::class, 'index'])->name('dimensi');
+    Route::get('/dimensi/create', [DimensiController::class, 'create'])->name('dimensi.create');
+    Route::post('/dimensi', [DimensiController::class, 'store'])->name('dimensi.store');
     Route::get('/dimensi/{id}/edit', [DimensiController::class, 'edit'])->name('dimensi.edit');
     Route::put('/dimensi/{id}', [DimensiController::class, 'update'])->name('dimensi.update');
 

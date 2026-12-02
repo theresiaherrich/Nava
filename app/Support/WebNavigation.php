@@ -6,6 +6,10 @@ class WebNavigation
 {
     public static function dashboard(): string
     {
+        if (AcademicAccess::peranAktif() === 'BUDAYA_POSITIF') {
+            return '/presensi/budaya-positif';
+        }
+
         return array_key_first(self::links()) ?? '/ganti-sandi';
     }
 
@@ -26,7 +30,7 @@ class WebNavigation
             ],
             'SUPERADMIN' => ['/superadmin/dashboard' => 'Dashboard Super Admin'],
             'KESISWAAN' => ['/kesiswaan/dashboard' => 'Dashboard Kesiswaan', '/kesiswaan/ekskul' => 'Predikat Ekstrakurikuler'],
-            'BUDAYA_POSITIF' => ['/bk/dashboard' => 'Dashboard Guru BK'],
+            'BUDAYA_POSITIF' => [],
             'SISWA' => ['/siswa/beranda' => 'Beranda', '/siswa/nilai' => 'Nilai per Mapel', '/siswa/rapor' => 'Rapor Saya'],
             'ORANG_TUA' => ['/orang-tua/beranda' => 'Beranda', '/orang-tua/nilai' => 'Nilai Anak', '/orang-tua/rapor' => 'Rapor Anak'],
             default => [],

@@ -84,6 +84,9 @@
     $a3SubTitle = 'Bimbingan Konseling';
     $a3Items = [];
 
+    $isGuruBk = in_array($role, ['guru_bk', 'bk'], true)
+        || ($role === 'guru' && auth()->check() && auth()->user()->penugasanBk()->exists());
+
     if ($role === 'admin') {
         $a3Label = 'Pemetaan Minat & Konseling';
         $a3SubTitle = 'Administrator';
@@ -95,7 +98,7 @@
             ['label' => 'Program Studi', 'icon' => 'building', 'route' => 'admin.prodi', 'pattern' => 'admin.prodi*'],
             ['label' => 'Profesi', 'icon' => 'user-star', 'route' => 'admin.profesi', 'pattern' => 'admin.profesi*'],
         ];
-    } elseif (in_array($role, ['guru_bk', 'bk', 'guru'], true)) {
+    } elseif ($isGuruBk) {
         $a3Label = 'Bimbingan Konseling';
         $a3SubTitle = 'Guru Bimbingan Konseling';
         $a3Items = [
@@ -140,7 +143,7 @@
                 ['label' => 'Pengajuan BK', 'icon' => 'message', 'route' => 'siswa.pengajuan-bk', 'pattern' => 'siswa.pengajuan-bk*'],
             ];
         }
-    } elseif (in_array($role, ['budaya_positif', 'kurikulum'], true)) {
+    } elseif (in_array($role, ['budaya_positif', 'kurikulum', 'guru', 'wali_kelas'], true)) {
         $a3Label = 'BK';
         $a3Items = [];
     } else {
@@ -196,13 +199,14 @@
         [
             'label' => 'Akademik', 'icon' => 'file',
             'sub_title' => $akademikItems ? ($peranAktif === 'KURIKULUM' ? 'Kurikulum' : (config('siakad.roles')[$peranAktif] ?? 'Akademik')) : 'Wali Kelas',
-            'items' => $akademikItems ?: [
+            'items' => $role === 'budaya_positif' ? [] : ($akademikItems ?: [
                 ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
                 ['label' => 'Verifikasi Nilai',  'icon' => 'check',   'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
                 ['label' => 'Pelengkap Rapor',   'icon' => 'pencil',  'route' => null],
                 ['label' => 'Rekap Nilai (DKN)', 'icon' => 'table',   'route' => 'rekap-nilai.index',      'pattern' => 'rekap-nilai.*'],
                 ['label' => 'Cetak Rapor',       'icon' => 'printer', 'route' => null],
-            ],
+            ]),
+            ...($role === 'budaya_positif' ? ['href' => '#'] : []),
         ],
         [
             'label' => $a3Label, 'icon' => 'shield', 'sub_title' => $a3SubTitle, 'items' => $a3Items,
@@ -213,9 +217,10 @@
         ],
     ];
 
-    $menu = $menu ?? array_merge(
-        $presensiItems,
-        array_slice($defaultMenu, 1)
+    $menu = $menu ?? (
+        $role === 'budaya_positif'
+            ? $presensiItems
+            : array_merge($presensiItems, array_slice($defaultMenu, 1))
     );
 
     $resolve  = fn (?string $route) => ($route && \Illuminate\Support\Facades\Route::has($route)) ? route($route) : '#';

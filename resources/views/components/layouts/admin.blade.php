@@ -12,12 +12,12 @@
 </head>
 <body class="bg-[#f8fafc] text-slate-800 antialiased font-['Plus_Jakarta_Sans',sans-serif]">
     <div class="flex min-h-screen">
-        <x-sidebar :context="$shell ?? null" />
+        <x-sidebar :context="$shell ?? null" :academic-year="$shell['academicYear'] ?? '2026/2027 · Ganjil'" />
 
         <div class="flex-1 flex flex-col min-w-0 min-[769px]:ml-[220px] overflow-x-hidden">
-            <x-topbar :context="$shell ?? null" />
+            <x-topbar :context="$shell ?? null" :academic-year="$shell['academicYear'] ?? '2026/2027 · Ganjil'" />
 
-            <main class="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto">
+            <main class="bk-main flex-1 w-full">
                 {{ $slot }}
             </main>
         </div>

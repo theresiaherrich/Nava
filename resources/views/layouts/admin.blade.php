@@ -28,7 +28,7 @@
         <x-sidebar />
         <div class="flex-1 flex flex-col min-w-0 min-[769px]:ml-[220px] overflow-x-hidden">
             <x-topbar />
-            <main class="flex-1 p-4 sm:p-6 md:p-8 w-full">
+            <main class="bk-main flex-1 p-4 sm:p-6 md:p-8 w-full">
                 {{ $slot }}
             </main>
         </div>

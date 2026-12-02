@@ -131,3 +131,118 @@
     .pt-riasec li { grid-template-columns: 24px 1fr 35px; }
     .pt-riasec .pt-bar { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---------- Penyelarasan Card, Font, Skala Teks (A2) & Responsif Modul BK (A3) ---------- */
+.bk-main {
+    padding: 24px 28px 40px;
+}
+.bk-main > .max-w-6xl,
+.bk-main > .max-w-5xl {
+    max-width: 100% !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+.bk-main .mb-6,
+.bk-main .mb-8 {
+    margin-bottom: 18px !important;
+}
+.bk-main .gap-6 {
+    gap: 18px !important;
+}
+
+.bk-main,
+.bk-main input,
+.bk-main select,
+.bk-main textarea,
+.bk-main button {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Skala Judul & Subjudul disamakan dengan A2 (.ad-title 28px, .ad-subtitle 13px) */
+.bk-main h1 {
+    font-size: 28px !important;
+    line-height: 35px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+}
+.bk-main h1 + p {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+}
+
+/* Judul Card disamakan dengan A2 (.ad-card__title 14px) */
+.bk-main .bg-white h2 {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+}
+
+/* Tabel disamakan dengan A2 (.ad-table th 11px, td 12px) */
+.bk-main table th {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+.bk-main table td {
+    font-size: 12px !important;
+}
+
+/* Input & Select konsisten 13px */
+.bk-main input:not([type="checkbox"]):not([type="radio"]),
+.bk-main select,
+.bk-main textarea {
+    font-size: 13px !important;
+    border-radius: 8px;
+}
+
+/* Naikkan teks terlalu mini (8.5px / 9px / 10px) agar terbaca jelas sesuai standar hint A2 (11px) */
+.bk-main .text-\[8\.5px\],
+.bk-main .text-\[9px\] {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+}
+.bk-main .text-\[10px\] {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+}
+
+/* Card & Lengkungan disamakan dengan Presensi (8px, border #d5dce5, flat) */
+.bk-main .rounded-2xl,
+.bk-main .rounded-xl {
+    border-radius: 8px !important;
+}
+.bk-main .bg-white.rounded-2xl,
+.bk-main .bg-white.rounded-xl {
+    border: 1px solid #d5dce5 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+.bk-main .rounded-t-xl {
+    border-top-left-radius: 8px !important;
+    border-top-right-radius: 8px !important;
+}
+.bk-main .rounded-t-lg {
+    border-top-left-radius: 6px !important;
+    border-top-right-radius: 6px !important;
+}
+
+/* Responsif Mobile untuk seluruh halaman A3 (BK & Tes RIASEC) */
+@media (max-width: 640px) {
+    .bk-main {
+        padding: 16px 16px 32px;
+    }
+    .bk-main h1 {
+        font-size: 22px !important;
+        line-height: 28px !important;
+    }
+    .bk-main .p-6,
+    .bk-main .p-8 {
+        padding: 16px !important;
+    }
+    .bk-main .px-6 {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+    .bk-main .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+    }
+}

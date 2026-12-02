@@ -228,7 +228,7 @@ Route::middleware(['auth', 'role.a1:SISWA'])->prefix('siswa')->name('siswa.')->g
 });
 
 // 2. AREA GURU BK
-Route::middleware(['auth', 'role.a1:GURU,BUDAYA_POSITIF'])->prefix('bk')->name('bk.')->group(function () {
+Route::middleware(['auth', 'role.a1:GURU'])->prefix('bk')->name('bk.')->group(function () {
     // Dashboard
     Route::get('/dashboard', [GuruBkController::class, 'dashboard'])->name('dashboard');
 

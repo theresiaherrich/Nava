@@ -55,15 +55,10 @@
                 </p>
             </div>
             <div class="flex-none">
-                <div class="h-11 px-4 bg-white rounded-xl outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex items-center gap-2.5 shadow-2xs">
-                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="10" cy="10" r="7.5"/>
-                        <polyline points="10 6 10 10 12.5 11.5"/>
-                    </svg>
-                    <span class="text-slate-500 text-xs font-normal font-['Plus_Jakarta_Sans']">
-                        {{ $tanggalHariIni }}
-                    </span>
-                </div>
+                <span class="inline-flex items-center gap-1.5 h-8 px-3 bg-white border border-[#d5dce5] rounded-lg text-xs text-[#3b4658] whitespace-nowrap">
+                    <x-ui.icon name="calendar" :size="14" />
+                    <span>Hari ini · <strong class="font-bold text-slate-900">{{ $tanggalHariIni }}</strong></span>
+                </span>
             </div>
         </div>
 

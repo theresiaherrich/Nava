@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\OrangTua;
+use App\Models\PenugasanBk;
 use App\Models\RiwayatKelas;
 use App\Models\Role;
 use App\Models\Rombel;
@@ -33,7 +34,8 @@ class DemoAccountSeeder extends Seeder
         'kesiswaan' => ['Admin Kesiswaan Demo', ['KESISWAAN']],
         'guru_mapel' => ['Guru Mapel Demo', ['GURU']],
         'wali_kelas' => ['Wali Kelas Demo', ['GURU']],
-        'guru_bk' => ['Guru BK Demo', ['BUDAYA_POSITIF']],
+        'guru_bk' => ['Guru BK Demo', ['GURU']],
+        'budaya_positif' => ['Petugas Budaya Positif Demo', ['BUDAYA_POSITIF']],
         'siswa_demo' => ['Siswa Demo', ['SISWA']],
         'ortu_demo' => ['Orang Tua Demo', ['ORANG_TUA']],
     ];
@@ -74,8 +76,18 @@ class DemoAccountSeeder extends Seeder
         $guruWali = $this->profilGuru($akun['wali_kelas'], 'P');
         $this->waliKelas->tetapkan($kelasXB, $guruWali, $semester);
 
-        // Guru BK: profil guru diperlukan modul A3 (BK) untuk dashboard /bk/dashboard.
-        $this->profilGuru($akun['guru_bk'], 'P');
+        // Guru BK: profil guru + penugasan BK diperlukan modul A3 (BK) untuk dashboard /bk/dashboard.
+        $guruBk = $this->profilGuru($akun['guru_bk'], 'P');
+        foreach (['X', 'XI', 'XII'] as $tingkat) {
+            PenugasanBk::firstOrCreate(
+                [
+                    'id_guru' => $guruBk->id_guru,
+                    'id_semester' => $semester->id_semester,
+                    'tingkat' => $tingkat,
+                ],
+                ['jadwal_layanan' => 'Senin - Jumat, 08:00 - 14:00'],
+            );
+        }
 
         // Siswa demo = anggota X-B semester aktif.
         $siswa = Siswa::where('id_user', $akun['siswa_demo']->id_user)->first()

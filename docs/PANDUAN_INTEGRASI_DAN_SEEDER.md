@@ -22,6 +22,13 @@ Project ini **tidak menggunakan seeder** — seluruh struktur tabel dan data lan
 | Guru / Guru BK (A1 & A3) | `guru` | `/presensi/guru` (BK: `/bk/dashboard`) |
 | Siswa X / XI / XII | `siswa.x`, `siswa.xi`, `siswa.xii` | `/presensi/siswa` (BK: `/siswa/dashboard`) |
 
+### Khusus Tim A4 (Portal Orang Tua & Profil) — Agar Tidak Mengubah Modul A1, A2, A3
+Karena A4 masuk paling akhir, cukup sentuh bagian berikut saja:
+1. **`routes/web.php`:** Tambahkan route A4 hanya di blok baru `// A4 - PORTAL ORANG TUA`. Jangan mengubah/menimpa route profil yang sudah dipakai modul lain (`siswa.profil`, `bk.profil`, `admin.profil`, `password.change`).
+2. **`resources/views/components/sidebar.blade.php`:** Ubah **hanya** item `Portal Orang Tua` (ganti `'href' => '#'` dengan route/submenu A4). Jangan ubah `$presensiItems`, `$akademikItems`, `$a3Items`, `$isGuruBk`, atau `budaya_positif`.
+3. **`app/Http/Controllers/AuthController.php` & `app/Support/WebNavigation.php`:** Update hanya mapping `'ORANG_TUA'` di `loginWeb()` dan `WebNavigation::links()` ke halaman beranda A4 (jangan ubah mapping `SISWA`, `GURU`, `ADMIN`, `BUDAYA_POSITIF`, `KURIKULUM`).
+4. **`config/siakad.php` & `resources/css/`:** Jangan ubah label role (`BUDAYA_POSITIF => 'Budaya Positif'`) maupun CSS bersama (`sidebar.css`, `bk/bk.css`, dll.). Jika A4 menambah file CSS/JS baru, daftarkan di `vite.config.js` tanpa menghapus entry lama, pakai font **Plus Jakarta Sans**, lalu jalankan `npm run build` dan `php artisan view:clear`.
+
 ---
 
 ## 3. Langkah Merge Tim A2 & A4 ke `final`

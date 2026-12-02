@@ -30,6 +30,10 @@ trait KonteksGuruBk
 
         $penugasan = $guru->penugasanBkAktif($semester->id_semester);
 
+        if ($penugasan->isEmpty()) {
+            abort(403, 'Akses khusus Guru Bimbingan dan Konseling.');
+        }
+
         return compact('user', 'guru', 'semester', 'penugasan');
     }
 }

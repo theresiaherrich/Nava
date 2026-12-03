@@ -5,7 +5,7 @@
 {{-- Data Guru — Figma 2.06 (2222:64196). Tambah/ubah lewat /api/master/guru. --}}
 @php($A = \App\Http\Controllers\Web\Admin\OperatorPageController::class)
 @section('halaman')
-    <x-admin.head peran="Operator" title="Data Guru" subtitle="Guru ASN dan GTT memakai akun yang sama untuk seluruh modul.">
+    <x-admin.head peran="Admin" title="Data Guru" subtitle="Guru ASN dan GTT memakai akun yang sama untuk seluruh modul.">
         <x-slot:actions>
             {{-- TODO: data dari backend — format & impor Excel guru belum punya endpoint. --}}
             <button type="button" class="ad-btn ad-btn--outline" disabled title="Format impor guru belum tersedia"><x-ui.icon name="download" :size="14" />Unduh Format Excel</button>

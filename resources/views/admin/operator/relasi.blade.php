@@ -5,7 +5,7 @@
 {{-- Relasi Orang Tua – Anak — Figma 2.09 (2222:65184), pop-up Hubungkan 2.10 (2222:65468). Aksi lewat /api/master/orang-tua & /siswa/{id}/orang-tua. --}}
 @php($A = \App\Http\Controllers\Web\Admin\AdminPageController::class)
 @section('halaman')
-    <x-admin.head peran="Operator" title="Relasi Orang Tua – Anak" subtitle="Hubungkan akun orang tua dengan anaknya agar dapat melihat rapor yang sudah terbit.">
+    <x-admin.head peran="Admin" title="Relasi Orang Tua – Anak" subtitle="Hubungkan akun orang tua dengan anaknya agar dapat melihat rapor yang sudah terbit.">
         <x-slot:actions>
             <button type="button" class="ad-btn ad-btn--primary" x-on:click="$dispatch('open-modal', 'hubungkan')"><x-ui.icon name="plus" :size="14" />Hubungkan</button>
         </x-slot:actions>

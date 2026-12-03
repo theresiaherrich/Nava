@@ -5,7 +5,7 @@
 {{-- Data Siswa — Figma 2.04 (2222:63407), pop-up Impor 2.05 (2222:63767). Aksi lewat /api/master/siswa & /siswa-impor. --}}
 @php($A = \App\Http\Controllers\Web\Admin\AdminPageController::class)
 @section('halaman')
-    <x-admin.head peran="Operator" title="Data Siswa" subtitle="Data induk siswa yang dipakai seluruh modul SIAKAD.">
+    <x-admin.head peran="Admin" title="Data Siswa" subtitle="Data induk siswa yang dipakai seluruh modul SIAKAD.">
         <x-slot:actions>
             <button type="button" class="ad-btn ad-btn--outline" x-on:click="unduhFormat()"><x-ui.icon name="download" :size="14" />Unduh Format Excel</button>
             <button type="button" class="ad-btn ad-btn--outline" x-on:click="$dispatch('open-modal', 'impor')"><x-ui.icon name="upload" :size="14" />Impor Excel</button>

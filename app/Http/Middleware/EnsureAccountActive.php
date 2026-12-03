@@ -20,7 +20,7 @@ class EnsureAccountActive
             $request->session()->regenerateToken();
 
             return response()->json([
-                'message' => 'Akun Anda tidak aktif. Hubungi operator sekolah.',
+                'message' => 'Akun Anda tidak aktif. Hubungi admin sekolah.',
                 'code' => 'ACCOUNT_INACTIVE',
             ], 403);
         }

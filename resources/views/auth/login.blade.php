@@ -63,8 +63,8 @@
                             class="absolute top-1/2 right-3 -translate-y-1/2 rounded-md px-1.5 py-1 text-xs font-semibold text-link hover:bg-primary-faint"
                             x-text="lihat ? 'Sembunyikan' : 'Lihat'">Lihat</button>
                 </div>
-                {{-- Akun & sandi dikelola Operator; reset mandiri belum tersedia. --}}
-                <p class="mt-2 text-[13px] text-muted">Lupa kata sandi? Hubungi Operator sekolah.</p>
+                {{-- Akun & sandi dikelola Admin; reset mandiri belum tersedia. --}}
+                <p class="mt-2 text-[13px] text-muted">Lupa kata sandi? Hubungi Admin sekolah.</p>
                 <p data-error role="alert" class="mt-4 text-sm text-danger"></p>
 
                 <button type="submit"
@@ -78,7 +78,7 @@
         <footer class="mt-10 text-center text-xs text-muted">
             © 2026 SMA Negeri 1 Kota Malang ·
             <button type="button" x-on:click="bantuan = !bantuan" :aria-expanded="bantuan" aria-controls="info-bantuan" class="font-semibold text-link hover:underline">Pusat Bantuan</button>
-            <p id="info-bantuan" x-show="bantuan" x-cloak class="mt-2">Kendala akun? Hubungi operator sekolah di ruang Tata Usaha.</p>
+            <p id="info-bantuan" x-show="bantuan" x-cloak class="mt-2">Kendala akun? Hubungi admin sekolah di ruang Tata Usaha.</p>
         </footer>
     </main>
 </div>

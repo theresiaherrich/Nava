@@ -4,7 +4,7 @@
 
 {{-- Data Kelas & Anggota Kelas — Figma 2.07 (2222:64567), pop-up Pindahkan 2.08 (2222:64860). Aksi lewat /api/master/kelas & /anggota-kelas. --}}
 @section('halaman')
-    <x-admin.head peran="Operator" title="Data Kelas & Anggota Kelas" subtitle="Kelas asal siswa per semester.">
+    <x-admin.head peran="Admin" title="Data Kelas & Anggota Kelas" subtitle="Kelas asal siswa per semester.">
         <x-slot:actions>
             <button type="button" class="ad-btn ad-btn--primary" x-on:click="$dispatch('open-modal', 'kelas-baru')"><x-ui.icon name="plus" :size="14" />Tambah Kelas</button>
         </x-slot:actions>

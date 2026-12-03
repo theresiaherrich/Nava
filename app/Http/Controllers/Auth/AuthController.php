@@ -60,14 +60,14 @@ class AuthController extends Controller
 
             return response()->json([
                 'message' => $belum
-                    ? 'Akun belum aktif. Hubungi operator sekolah untuk aktivasi.'
-                    : 'Akun Anda dinonaktifkan. Hubungi operator sekolah.',
+                    ? 'Akun belum aktif. Hubungi admin sekolah untuk aktivasi.'
+                    : 'Akun Anda dinonaktifkan. Hubungi admin sekolah.',
                 'code' => $belum ? 'ACCOUNT_NOT_ACTIVATED' : 'ACCOUNT_DISABLED',
             ], 403);
         }
 
         if ($user->kodeRoles() === []) {
-            return response()->json(['message' => 'Akun Anda belum memiliki peran. Hubungi operator sekolah.', 'code' => 'NO_ROLE'], 403);
+            return response()->json(['message' => 'Akun Anda belum memiliki peran. Hubungi admin sekolah.', 'code' => 'NO_ROLE'], 403);
         }
 
         Auth::login($user);

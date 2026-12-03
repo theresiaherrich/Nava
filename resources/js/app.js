@@ -59,7 +59,7 @@ Alpine.store('ref', {
     peran: {
         'Admin Kurikulum': 'success',
         'Admin Kesiswaan': 'success',
-        Operator: 'neutral',
+        Admin: 'neutral',
         Guru: 'info',
         'Wali Kelas': 'violet',
         'Guru BK': 'warning',

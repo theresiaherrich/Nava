@@ -1,9 +1,9 @@
 @extends('admin.layout')
-@section('title', 'Dashboard Operator')
+@section('title', 'Dashboard Admin')
 
 {{-- Dashboard Operator — Figma 2.01 (node 2222:62359). --}}
 @section('halaman')
-    <x-admin.head peran="Operator" :title="$sapaan" subtitle="Kelola data induk yang dipakai seluruh modul SIAKAD.">
+    <x-admin.head peran="Admin" :title="$sapaan" subtitle="Kelola data induk yang dipakai seluruh modul SIAKAD.">
         <x-slot:actions>
             <span class="ad-today"><x-ui.icon name="calendar" :size="14" />Hari ini · <strong>{{ $hariIni }}</strong></span>
         </x-slot:actions>

@@ -5,7 +5,7 @@
 {{-- Kelola Akun & Peran — Figma 2.02 (2222:62575), pop-up 2.03 (2222:62958). Aksi lewat /api/akun & /api/master/guru. --}}
 @php($A = \App\Http\Controllers\Web\Admin\OperatorPageController::class)
 @section('halaman')
-    <x-admin.head peran="Operator" title="Kelola Akun & Peran" subtitle="Atur akun pengguna dan peran yang dimiliki.">
+    <x-admin.head peran="Admin" title="Kelola Akun & Peran" subtitle="Atur akun pengguna dan peran yang dimiliki.">
         <x-slot:actions>
             <button type="button" class="ad-btn ad-btn--primary" x-on:click="tambah()"><x-ui.icon name="plus" :size="14" />Tambah Akun</button>
         </x-slot:actions>

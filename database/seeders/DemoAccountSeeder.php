@@ -36,6 +36,8 @@ class DemoAccountSeeder extends Seeder
         'guru_bk' => ['Guru BK Demo', ['GURU']],
         'budaya_positif' => ['Petugas Budaya Positif Demo', ['BUDAYA_POSITIF']],
         'siswa_demo' => ['Siswa Demo', ['SISWA']],
+        'siswa_xi_demo' => ['Siswa XI Demo', ['SISWA']],
+        'siswa_xii_demo' => ['Siswa XII Demo', ['SISWA']],
         'ortu_demo' => ['Orang Tua Demo', ['ORANG_TUA']],
     ];
 
@@ -97,6 +99,31 @@ class DemoAccountSeeder extends Seeder
             ['id_siswa' => $siswa->id_siswa, 'id_semester' => $semester->id_semester],
             ['id_kelas' => $kelasXB->id_kelas],
         );
+
+        // Siswa demo kelas XI dan XII untuk uji coba alur jenjang A3.
+        $siswaTambahan = [
+            ['username' => 'siswa_xi_demo', 'nis' => 'DEMO-011', 'nama' => 'Siswa XI Demo', 'jk' => 'P', 'tahun' => 2025, 'kelas' => 'XI-A', 'tingkat' => 'XI'],
+            ['username' => 'siswa_xii_demo', 'nis' => 'DEMO-012', 'nama' => 'Siswa XII Demo', 'jk' => 'L', 'tahun' => 2024, 'kelas' => 'XII-A', 'tingkat' => 'XII'],
+        ];
+        foreach ($siswaTambahan as $item) {
+            $kelasItem = Kelas::firstOrCreate(
+                ['id_tahun_ajaran' => $semester->id_tahun_ajaran, 'nama' => $item['kelas']],
+                ['tingkat' => $item['tingkat'], 'fase' => Kelas::faseUntuk($item['tingkat'])],
+            );
+            $siswaItem = Siswa::where('id_user', $akun[$item['username']]->id_user)->first()
+                ?? Siswa::firstOrNew(['nis' => $item['nis']]);
+            $siswaItem->fill([
+                'nis' => $item['nis'],
+                'nama' => $item['nama'],
+                'jenis_kelamin' => $item['jk'],
+                'tahun_masuk' => $item['tahun'],
+                'status' => 'aktif',
+            ])->forceFill(['id_user' => $akun[$item['username']]->id_user])->save();
+            RiwayatKelas::updateOrCreate(
+                ['id_siswa' => $siswaItem->id_siswa, 'id_semester' => $semester->id_semester],
+                ['id_kelas' => $kelasItem->id_kelas],
+            );
+        }
 
         // Orang tua demo = ibu dari siswa demo.
         $ortu = OrangTua::firstOrNew(['id_user' => $akun['ortu_demo']->id_user]);

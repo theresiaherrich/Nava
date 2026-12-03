@@ -75,7 +75,11 @@
     // ==============================================================
     // Modul A3 (BK): tingkat kelas siswa untuk menu peminatan (dari branch final).
     // ==============================================================
-    $tingkat = strtoupper($context['grade'] ?? (auth()->user()?->siswa?->kelas?->tingkat ?? 'X'));
+    $tingkat = strtoupper(
+        $context['grade']
+        ?? auth()->user()?->siswa?->riwayatKelasAktif?->kelas?->tingkat
+        ?? 'X'
+    );
 
     // ==============================================================
     // A3 - PEMINATAN & BIMBINGAN KONSELING MENU ITEMS

@@ -10,12 +10,6 @@
                 <h1 class="text-slate-900 text-3xl sm:text-4xl font-black font-['Plus_Jakarta_Sans'] leading-tight tracking-tight">Petunjuk Tes RIASEC</h1>
                 <p class="text-slate-500 text-xs font-normal font-['Plus_Jakarta_Sans'] mt-1.5">Baca petunjuk berikut dengan saksama sebelum memulai tes.</p>
             </div>
-            <div class="flex items-center gap-2 px-3 py-2 bg-white rounded-xl outline outline-[0.80px] outline-slate-200 text-xs text-slate-600 font-['Plus_Jakarta_Sans'] shadow-2xs w-fit flex-none">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                </svg>
-                <span>{{ $semester->nama_semester ?? 'Semester Aktif' }}</span>
-            </div>
         </div>
     </div>
 
@@ -56,6 +50,32 @@
                         <p class="text-2xl font-black text-emerald-500">Hasil</p>
                         <p class="text-[11px] text-gray-500 mt-1">Langsung Keluar</p>
                     </div>
+                </div>
+            </div>
+
+            {{-- Mengenal Tes RIASEC & 6 Dimensi --}}
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#089BD5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                    Mengenal Tes RIASEC &amp; 6 Dimensi
+                </h2>
+                <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                    <strong>RIASEC</strong> (model kepribadian Holland) memetakan minat belajarmu dan kecenderungan karir ke dalam enam dimensi utama. Hasil tes akan membentuk kode dominan 3 huruf untuk merekomendasikan mata pelajaran pilihan maupun program studi yang paling sesuai.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @foreach($dimensiList ?? [] as $dim)
+                        <div class="p-3 bg-slate-50/80 border border-slate-100 rounded-xl flex items-start gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#089BD5] flex items-center justify-center text-xs font-black flex-none">
+                                {{ $dim->kode }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800">{{ $dim->nama }}</p>
+                                <p class="text-[11px] text-slate-500 leading-snug mt-0.5">{{ $dim->deskripsi }}</p>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 

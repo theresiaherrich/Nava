@@ -52,7 +52,7 @@
 
     <div class="max-w-6xl mx-auto py-3">
         {{-- Breadcrumb Eyebrow --}}
-        <div class="text-[#089BD5] text-[11px] font-bold font-['Plus_Jakarta_Sans'] tracking-wider uppercase mb-1.5">
+        <div class="text-[#0b78bd] text-[10px] font-bold font-['Plus_Jakarta_Sans'] tracking-wider uppercase mb-1">
             SMA NEGERI 1 KOTA MALANG · KELAS {{ $tingkatClean }}
         </div>
 

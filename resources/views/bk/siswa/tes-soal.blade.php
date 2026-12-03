@@ -60,14 +60,14 @@
                         {{-- Konten Soal --}}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 mb-2">
-                                <span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full tracking-wider">
-                                    {{ $item->dimensi->kode ?? '?' }}
+                                <span class="px-2.5 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full">
+                                    {{ $item->dimensi->nama ?? ($item->dimensi->kode ?? '-') }}
                                 </span>
                             </div>
                             <p class="text-xs font-medium text-gray-800 leading-relaxed mb-4">{{ $item->teks }}</p>
 
                             {{-- Skala Radio --}}
-                            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
                                 @foreach([
                                     1 => 'Sangat Tidak Setuju',
                                     2 => 'Tidak Setuju',
@@ -75,7 +75,8 @@
                                     4 => 'Setuju',
                                     5 => 'Sangat Setuju',
                                 ] as $nilai => $labelSkala)
-                                    <label class="flex flex-col items-center gap-1 cursor-pointer group">
+                                    <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white cursor-pointer group
+                                        has-[:checked]:bg-[#089BD5]/10 has-[:checked]:border-[#089BD5] hover:border-[#089BD5] transition-all duration-150">
                                         <input
                                             type="radio"
                                             name="jawaban[{{ $item->id_soal_riasec }}]"
@@ -84,12 +85,12 @@
                                             data-soal-id="{{ $item->id_soal_riasec }}"
                                             required
                                         />
-                                        <span class="w-9 h-9 rounded-xl border-2 border-gray-200 flex items-center justify-center text-xs font-black text-gray-400
+                                        <span class="w-6 h-6 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center text-[11px] font-black text-gray-500
                                             group-has-[:checked]:bg-[#089BD5] group-has-[:checked]:border-[#089BD5] group-has-[:checked]:text-white
-                                            hover:border-[#089BD5] hover:text-[#089BD5] transition-all duration-150">
+                                            group-hover:border-[#089BD5] group-hover:text-[#089BD5] transition-all duration-150">
                                             {{ $nilai }}
                                         </span>
-                                        <span class="text-[9px] text-gray-400 text-center leading-tight max-w-[52px] hidden sm:block">{{ $labelSkala }}</span>
+                                        <span class="text-[11px] font-medium text-gray-600 group-has-[:checked]:text-[#0b78bd] group-has-[:checked]:font-bold hidden sm:inline">{{ $labelSkala }}</span>
                                     </label>
                                 @endforeach
                             </div>
@@ -118,6 +119,31 @@
     </form>
 
     </div>{{-- /max-w-6xl --}}
+
+    {{-- Pop-up Peringatan Keluar Saat Tes Belum Selesai --}}
+    <x-ui.modal name="peringatan-keluar" title="Tes RIASEC Belum Selesai" width="max-w-[440px]">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div class="text-xs text-slate-600 leading-relaxed">
+                <p>Jawaban tes kamu belum disimpan. Jika meninggalkan halaman sekarang, seluruh progres pengisian tes akan hilang.</p>
+                <p class="mt-1.5 font-semibold text-slate-800">Apakah kamu yakin ingin keluar dari halaman tes?</p>
+            </div>
+        </div>
+        <div class="mt-5 pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+            <button type="button" x-data x-on:click="$dispatch('close-modal', 'peringatan-keluar')"
+                class="px-4 py-2 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-sm">
+                Lanjutkan Tes
+            </button>
+            <button type="button" id="confirm-leave-test"
+                class="px-4 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-xs font-bold rounded-xl transition">
+                Ya, Keluar
+            </button>
+        </div>
+    </x-ui.modal>
 
     @vite('resources/js/bk/student-x.js')
 

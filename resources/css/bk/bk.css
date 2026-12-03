@@ -246,3 +246,27 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+
+/* Samakan spacing atas/bawah & lebar konten seluruh halaman A3 dengan A2 (.ad-page) */
+.bk-main > .max-w-6xl,
+.bk-main > .max-w-5xl,
+.bk-main > .max-w-4xl,
+.bk-main > .w-full {
+    max-width: none !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* Samakan warna primary blue A3 (#009bf2 -> #089bd5) dengan A2 */
+.bk-main .bg-\[\#009bf2\] {
+    background-color: #089bd5 !important;
+}
+.bk-main .bg-\[\#009bf2\]:hover {
+    background-color: #0786ba !important;
+}
+.bk-main .text-\[\#009bf2\] {
+    color: #089bd5 !important;
+}
+.bk-main .border-\[\#009bf2\] {
+    border-color: #089bd5 !important;
+}

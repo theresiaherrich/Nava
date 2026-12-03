@@ -81,24 +81,35 @@
                                         <span class="px-2.5 py-0.5 bg-gray-100 text-gray-700 text-[10px] font-bold rounded-full">{{ ucfirst($item->status_validasi ?? '-') }}</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-2">
-                                        <a href="{{ route('admin.prodi.edit', $item->id_prodi) }}"
-                                            class="p-1.5 text-gray-400 hover:text-[#089BD5] hover:bg-sky-50 rounded-lg transition" title="Edit">
+                                <td class="px-4 py-3 align-middle">
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" x-data
+                                            x-on:click="$dispatch('set-edit-prodi', @js([
+                                                'action' => route('admin.prodi.update', $item->id_prodi),
+                                                'nama' => $item->nama,
+                                                'rumpun' => $item->rumpun,
+                                                'kode_riasec' => $item->kode_riasec,
+                                                'tentang' => $item->tentang,
+                                                'deskripsi' => $item->deskripsi,
+                                                'profesi' => $item->profesi->pluck('id_profesi')->map(fn ($id) => (string) $id)->values()->all(),
+                                            ])); $dispatch('open-modal', 'edit-prodi')"
+                                            title="Edit" aria-label="Edit"
+                                            class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                             </svg>
-                                        </a>
-                                        <form action="{{ route('admin.prodi.destroy', $item->id_prodi) }}" method="POST"
-                                            onsubmit="return confirm('Hapus program studi ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                </svg>
-                                            </button>
-                                        </form>
+                                        </button>
+                                        <button type="button" x-data
+                                            x-on:click="$dispatch('set-hapus-prodi', @js([
+                                                'action' => route('admin.prodi.destroy', $item->id_prodi),
+                                                'nama' => $item->nama,
+                                            ])); $dispatch('open-modal', 'hapus-prodi')"
+                                            title="Hapus" aria-label="Hapus"
+                                            class="inline-flex items-center justify-center p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -119,6 +130,7 @@
     <x-ui.modal name="tambah-prodi" title="Tambah Program Studi" subtitle="Tambahkan data program studi baru, profil RIASEC, dan prospek profesi." width="max-w-[560px]">
         <form action="{{ route('admin.prodi.store') }}" method="POST" class="space-y-4">
             @csrf
+            <input type="hidden" name="_modal" value="tambah-prodi">
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Program Studi</label>
@@ -187,8 +199,117 @@
         </form>
     </x-ui.modal>
 
+    {{-- Pop-up Edit Program Studi --}}
+    <x-ui.modal name="edit-prodi" title="Edit Program Studi" subtitle="Perbarui data program studi, profil RIASEC, dan prospek profesi." width="max-w-[560px]">
+        <div x-data="{ form: @js([
+                'action' => old('_edit_action', ''),
+                'nama' => old('nama', ''),
+                'rumpun' => old('rumpun', ''),
+                'kode_riasec' => old('kode_riasec', ''),
+                'tentang' => old('tentang', ''),
+                'deskripsi' => old('deskripsi', ''),
+                'profesi' => collect(old('profesi', []))->map(fn ($id) => (string) $id)->values()->all(),
+            ]) }"
+            x-on:set-edit-prodi.window="form = $event.detail">
+            <form :action="form.action" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="_modal" value="edit-prodi">
+                <input type="hidden" name="_edit_action" :value="form.action">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Program Studi</label>
+                    <input type="text" name="nama" x-model="form.nama" required placeholder="Contoh: Teknik Informatika"
+                        class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#089BD5] focus:ring-2 focus:ring-[#089BD5]/20 outline-hidden">
+                    @error('nama') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Rumpun Ilmu</label>
+                        <input type="text" name="rumpun" x-model="form.rumpun" placeholder="Contoh: Sains dan Teknologi"
+                            class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#089BD5] focus:ring-2 focus:ring-[#089BD5]/20 outline-hidden">
+                        @error('rumpun') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Profil RIASEC (3 Huruf)</label>
+                        <input type="text" name="kode_riasec" x-model="form.kode_riasec" required maxlength="3" placeholder="Contoh: IRC"
+                            class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#089BD5] focus:ring-2 focus:ring-[#089BD5]/20 outline-hidden uppercase font-mono tracking-widest">
+                        @error('kode_riasec') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                <p class="text-[10px] text-gray-400 -mt-2">Gunakan kombinasi 3 huruf berbeda dari R, I, A, S, E, C tanpa tanda hubung.</p>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tentang Program Studi</label>
+                    <textarea name="tentang" rows="2" x-model="form.tentang" placeholder="Fokus kajian utama..."
+                        class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#089BD5] focus:ring-2 focus:ring-[#089BD5]/20 outline-hidden"></textarea>
+                    @error('tentang') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Lengkap</label>
+                    <textarea name="deskripsi" rows="3" x-model="form.deskripsi" placeholder="Deskripsi prospek dan kompetensi..."
+                        class="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#089BD5] focus:ring-2 focus:ring-[#089BD5]/20 outline-hidden"></textarea>
+                    @error('deskripsi') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Prospek Profesi Terkait</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl max-h-40 overflow-y-auto">
+                        @forelse($profesiList ?? [] as $pf)
+                            <label class="flex items-center gap-2 text-xs text-slate-700 hover:text-[#089BD5] cursor-pointer">
+                                <input type="checkbox" name="profesi[]" value="{{ $pf->id_profesi }}" x-model="form.profesi"
+                                    class="rounded border-gray-300 text-[#089BD5] focus:ring-[#089BD5]">
+                                <span class="truncate">{{ $pf->nama }}</span>
+                            </label>
+                        @empty
+                            <p class="text-xs text-gray-400 col-span-3">Belum ada master profesi aktif.</p>
+                        @endforelse
+                    </div>
+                    @error('profesi') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+                    <button type="button" x-on:click="$dispatch('close-modal', 'edit-prodi')"
+                        class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-sm">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </x-ui.modal>
+
+    {{-- Pop-up Hapus Program Studi --}}
+    <x-ui.modal name="hapus-prodi" title="Hapus Program Studi" width="max-w-[420px]">
+        <div x-data="{ action: '', nama: '' }" x-on:set-hapus-prodi.window="action = $event.detail.action; nama = $event.detail.nama">
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Apakah Anda yakin ingin menghapus program studi <strong class="text-slate-900" x-text="nama"></strong>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <form :action="action" method="POST" class="mt-5 pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+                @csrf
+                @method('DELETE')
+                <button type="button" x-on:click="$dispatch('close-modal', 'hapus-prodi')"
+                    class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition">
+                    Batal
+                </button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700 transition shadow-sm">
+                    Ya, Hapus
+                </button>
+            </form>
+        </div>
+    </x-ui.modal>
+
     @if ($errors->any())
-        <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-prodi'))"></div>
+        @if (old('_modal') === 'edit-prodi')
+            <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'edit-prodi'))"></div>
+        @else
+            <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-prodi'))"></div>
+        @endif
     @endif
 
 </x-layouts.admin>

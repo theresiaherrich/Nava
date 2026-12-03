@@ -15,7 +15,6 @@ trait RecordsA3Activity
             'nama_entitas' => $entity,
             'entitas_id' => $entityId,
             'created_at' => now(),
-            'updated_at' => now(),
         ]);
     }
 }

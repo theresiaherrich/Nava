@@ -62,20 +62,29 @@ class GuruBkController extends Controller
         $idSemester = $ctx['semester']->id_semester;
         $idGuru = $ctx['guru']->id_guru;
         $tingkatDitugaskan = $ctx['penugasan']->pluck('tingkat')->unique()->values()->all();
+        // Hanya Kelas X dan XII yang mengikuti tes RIASEC di semester aktif (Kelas XI memakai hasil Kelas X).
+        $tingkatTes = array_values(array_intersect($tingkatDitugaskan, ['X', 'XII']));
 
-        $riwayatSiswaQuery = RiwayatKelas::query()
-            ->where('id_semester', $idSemester)
-            ->whereHas('kelas', fn ($query) => $query->whereIn('tingkat', $tingkatDitugaskan));
-        $totalSiswa = (clone $riwayatSiswaQuery)->count();
+        if (empty($tingkatTes)) {
+            $totalSiswa = 0;
+            $sesiSelesaiQuery = DB::table('sesi_tes')->whereRaw('1 = 0');
+            $sudahTes = 0;
+        } else {
+            $riwayatSiswaQuery = RiwayatKelas::query()
+                ->where('id_semester', $idSemester)
+                ->whereHas('kelas', fn ($query) => $query->whereIn('tingkat', $tingkatTes));
+            $totalSiswa = (clone $riwayatSiswaQuery)->count();
 
-        $sesiSelesaiQuery = DB::table('sesi_tes')
-            ->join('riwayat_kelas as riwayat', 'riwayat.id_riwayat_kelas', '=', 'sesi_tes.id_riwayat_kelas')
-            ->join('kelas', 'kelas.id_kelas', '=', 'riwayat.id_kelas')
-            ->where('riwayat.id_semester', $idSemester)
-            ->where('sesi_tes.status', 'selesai')
-            ->whereIn('kelas.tingkat', $tingkatDitugaskan);
+            $sesiSelesaiQuery = DB::table('sesi_tes')
+                ->join('riwayat_kelas as riwayat', 'riwayat.id_riwayat_kelas', '=', 'sesi_tes.id_riwayat_kelas')
+                ->join('kelas', 'kelas.id_kelas', '=', 'riwayat.id_kelas')
+                ->where('riwayat.id_semester', $idSemester)
+                ->where('sesi_tes.status', 'selesai')
+                ->whereIn('kelas.tingkat', $tingkatTes);
 
-        $sudahTes = (clone $sesiSelesaiQuery)->distinct()->count('riwayat.id_siswa');
+            $sudahTes = (clone $sesiSelesaiQuery)->distinct()->count('riwayat.id_siswa');
+        }
+
         $rekapStats = (object) [
             'total_siswa' => $totalSiswa,
             'sudah_tes' => $sudahTes,
@@ -573,7 +582,6 @@ class GuruBkController extends Controller
             'nama_entitas' => 'user',
             'entitas_id'   => $ctx['user']->id_user,
             'created_at'   => now(),
-            'updated_at'   => now(),
         ]);
 
         return redirect()->route('bk.profil')->with('success', 'Kata sandi berhasil diubah.');

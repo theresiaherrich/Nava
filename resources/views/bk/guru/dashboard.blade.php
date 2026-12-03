@@ -37,7 +37,7 @@
 
     <div class="max-w-6xl mx-auto py-3">
         {{-- Breadcrumb Eyebrow --}}
-        <div class="text-[#089BD5] text-[10px] font-bold font-['Plus_Jakarta_Sans'] tracking-wider uppercase mb-1">
+        <div class="text-[#0b78bd] text-[10px] font-bold font-['Plus_Jakarta_Sans'] tracking-wider uppercase mb-1">
             SMA NEGERI 1 KOTA MALANG · BK
         </div>
 
@@ -95,6 +95,10 @@
         </div>
 
         {{-- 4 Stat Cards Sesuai Desain Figma A3-BK --}}
+        @php
+            $tingkatTesList = array_values(array_intersect($tingkatDitugaskan ?? [], ['X', 'XII']));
+            $labelKelasTes = !empty($tingkatTesList) ? 'Kelas ' . implode(' & ', $tingkatTesList) : 'Belum ada kelas tes';
+        @endphp
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
             {{-- Card 1: Total Siswa --}}
             <div class="min-h-28 p-5 bg-white rounded-xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex items-center gap-3.5">
@@ -110,7 +114,7 @@
                         {{ number_format($totalSiswa) }}
                     </div>
                     <div class="text-gray-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Kelas X, XI, dan XII
+                        {{ $labelKelasTes }}
                     </div>
                 </div>
             </div>
@@ -128,7 +132,7 @@
                         {{ number_format($sudahTes) }}
                     </div>
                     <div class="text-gray-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        {{ str_replace('.', ',', (string) $persenSudahTes) }}% siswa
+                        {{ str_replace('.', ',', (string) $persenSudahTes) }}% siswa · {{ $labelKelasTes }}
                     </div>
                 </div>
             </div>
@@ -147,7 +151,7 @@
                         {{ number_format($belumTes) }}
                     </div>
                     <div class="text-gray-400 text-[8.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Perlu tindak lanjut
+                        Perlu tindak lanjut · {{ $labelKelasTes }}
                     </div>
                 </div>
             </div>

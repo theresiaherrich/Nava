@@ -99,14 +99,34 @@
                             <td class="px-4 py-3">
                                 <span class="px-3 py-1 {{ $badgeClass }} text-[10px] font-bold rounded-full">{{ $statusLabel }}</span>
                             </td>
-                            <td class="px-4 py-3">
-                                <a href="{{ route('bk.pengajuan.tindak-lanjut', $item->getKey()) }}"
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#009bf2] text-white text-[10px] font-bold rounded-lg hover:bg-blue-600 transition">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            <td class="px-4 py-3 align-middle">
+                                @php
+                                    $defaultJadwal = '';
+                                    if (!empty($item->tanggal_bimbingan)) {
+                                        $tgl = \Carbon\Carbon::parse($item->tanggal_bimbingan)->format('Y-m-d');
+                                        $jam = substr($item->jam_bimbingan ?? '08:00:00', 0, 5);
+                                        $defaultJadwal = $tgl . 'T' . $jam;
+                                    }
+                                @endphp
+                                <button type="button" x-data
+                                    x-on:click="$dispatch('set-tindak-lanjut', @js([
+                                        'action' => route('bk.pengajuan.update', $item->getKey()),
+                                        'kode' => 'BK-' . str_pad($item->getKey(), 4, '0', STR_PAD_LEFT),
+                                        'siswa' => $namaSiswa,
+                                        'kelas' => $item->siswa?->riwayatKelasAktif?->kelas?->nama ?? '-',
+                                        'topik' => $item->topik ?? '-',
+                                        'deskripsi' => $item->deskripsi ?? '-',
+                                        'waktu' => $item->created_at ? \Carbon\Carbon::parse($item->created_at)->locale('id')->isoFormat('D MMMM Y, HH:mm') : '-',
+                                        'status' => $status === 'menunggu' ? '' : $status,
+                                        'jadwal_bimbingan' => $defaultJadwal,
+                                        'balasan' => $item->balasan ?? '',
+                                    ])); $dispatch('open-modal', 'tindak-lanjut')"
+                                    title="Tindak Lanjut" aria-label="Tindak Lanjut"
+                                    class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                                     </svg>
-                                    Detail
-                                </a>
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -139,5 +159,104 @@
     </div>
 
     </div>{{-- /w-full --}}
+
+    {{-- Pop-up Tindak Lanjut Pengajuan BK --}}
+    <x-ui.modal name="tindak-lanjut" title="Tindak Lanjut Pengajuan BK" subtitle="Perbarui status, jadwal, dan catatan bimbingan siswa." width="max-w-[580px]">
+        <div x-data="{ form: @js([
+                'action' => old('_edit_action', ''),
+                'kode' => old('_edit_kode', ''),
+                'siswa' => old('_edit_siswa', ''),
+                'kelas' => old('_edit_kelas', ''),
+                'topik' => old('_edit_topik', ''),
+                'deskripsi' => old('_edit_deskripsi', ''),
+                'waktu' => old('_edit_waktu', ''),
+                'status' => old('status', ''),
+                'jadwal_bimbingan' => old('jadwal_bimbingan', ''),
+                'balasan' => old('balasan', ''),
+            ]) }"
+            x-on:set-tindak-lanjut.window="form = $event.detail">
+
+            {{-- Ringkasan Pengajuan --}}
+            <div class="mb-4 p-3.5 bg-gray-50 border border-gray-200/80 rounded-xl space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-slate-900" x-text="form.siswa"></p>
+                        <p class="text-[11px] text-gray-500">
+                            <span x-text="form.kelas"></span> &middot; <span x-text="form.waktu"></span>
+                        </p>
+                    </div>
+                    <span class="px-2.5 py-0.5 bg-sky-50 text-[#0b78bd] border border-sky-200 text-[10px] font-bold rounded-lg" x-text="form.kode"></span>
+                </div>
+                <div class="pt-2 border-t border-gray-200/70">
+                    <p class="text-[11px] font-bold text-slate-800" x-text="form.topik"></p>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed" x-text="form.deskripsi"></p>
+                </div>
+            </div>
+
+            <form method="POST" :action="form.action" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="_edit_action" :value="form.action">
+                <input type="hidden" name="_edit_kode" :value="form.kode">
+                <input type="hidden" name="_edit_siswa" :value="form.siswa">
+                <input type="hidden" name="_edit_kelas" :value="form.kelas">
+                <input type="hidden" name="_edit_topik" :value="form.topik">
+                <input type="hidden" name="_edit_deskripsi" :value="form.deskripsi">
+                <input type="hidden" name="_edit_waktu" :value="form.waktu">
+
+                <div>
+                    <label for="tl-status" class="block text-xs font-bold text-gray-700 mb-1">
+                        Status Pengajuan <span class="text-red-500">*</span>
+                    </label>
+                    <select id="tl-status" name="status" x-model="form.status" required
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('status') border-red-400 @enderror">
+                        <option value="">— Pilih Status —</option>
+                        <option value="diproses">Diproses</option>
+                        <option value="dijadwalkan">Dijadwalkan</option>
+                        <option value="selesai">Selesai</option>
+                        <option value="ditolak">Ditolak</option>
+                    </select>
+                    @error('status') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div x-show="form.status === 'dijadwalkan'" x-cloak>
+                    <label for="tl-jadwal" class="block text-xs font-bold text-gray-700 mb-1">
+                        Jadwal Bimbingan <span class="text-red-500">*</span>
+                    </label>
+                    <input type="datetime-local" id="tl-jadwal" name="jadwal_bimbingan"
+                        x-model="form.jadwal_bimbingan" :required="form.status === 'dijadwalkan'"
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('jadwal_bimbingan') border-red-400 @enderror">
+                    @error('jadwal_bimbingan') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="tl-balasan" class="block text-xs font-bold text-gray-700 mb-1">
+                        Balasan / Catatan
+                        <span class="text-red-500" x-show="['selesai', 'ditolak'].includes(form.status)">*</span>
+                    </label>
+                    <textarea id="tl-balasan" name="balasan" rows="3" x-model="form.balasan"
+                        :required="['selesai', 'ditolak'].includes(form.status)"
+                        placeholder="Tulis catatan, jadwal, atau alasan penolakan..."
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] resize-none @error('balasan') border-red-400 @enderror"></textarea>
+                    @error('balasan') <p class="text-[11px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+                    <button type="button" x-on:click="$dispatch('close-modal', 'tindak-lanjut')"
+                        class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-sm">
+                        Simpan Tindak Lanjut
+                    </button>
+                </div>
+            </form>
+        </div>
+    </x-ui.modal>
+
+    @if ($errors->any())
+        <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tindak-lanjut'))"></div>
+    @endif
 
 </x-layouts.admin>

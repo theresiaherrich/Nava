@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\A3_BK\Siswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\DimensiRiasec;
 use App\Services\RekomendasiService;
 use App\Services\TesRiasecService;
 use Illuminate\Http\Request;
@@ -29,8 +30,9 @@ class TesController extends Controller
         }
 
         $jumlahSoal = $this->tesService->getSoalAktif()->count();
+        $dimensiList = DimensiRiasec::orderBy('id_dimensi')->get();
 
-        return view('bk.siswa.tes-petunjuk', array_merge($ctx, compact('jumlahSoal', 'tingkat')));
+        return view('bk.siswa.tes-petunjuk', array_merge($ctx, compact('jumlahSoal', 'tingkat', 'dimensiList')));
     }
 
     public function soal()

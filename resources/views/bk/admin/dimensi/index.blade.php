@@ -66,14 +66,20 @@
                                 <td class="px-4 py-3 text-xs text-gray-600">
                                     {{ \Illuminate\Support\Str::limit($item->deskripsi, 80) }}
                                 </td>
-                                <td class="px-4 py-3">
-                                    <a href="{{ route('admin.dimensi.edit', $item->id_dimensi) }}"
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#089BD5] text-white text-[10px] font-bold rounded-lg hover:bg-[#078ec4] transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                <td class="px-4 py-3 align-middle">
+                                    <button type="button" x-data
+                                        x-on:click="$dispatch('set-edit-dimensi', @js([
+                                            'action' => route('admin.dimensi.update', $item->id_dimensi),
+                                            'kode' => $item->kode,
+                                            'nama' => $item->nama,
+                                            'deskripsi' => $item->deskripsi,
+                                        ])); $dispatch('open-modal', 'edit-dimensi')"
+                                        title="Edit" aria-label="Edit"
+                                        class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                         </svg>
-                                        Edit
-                                    </a>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
@@ -98,6 +104,7 @@
     <x-ui.modal name="tambah-dimensi" title="Tambah Dimensi" subtitle="Tambahkan data dimensi kepribadian RIASEC baru." width="max-w-[520px]">
         <form method="POST" action="{{ route('admin.dimensi.store') }}" class="space-y-4">
             @csrf
+            <input type="hidden" name="_modal" value="tambah-dimensi">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -144,8 +151,60 @@
         </form>
     </x-ui.modal>
 
+    {{-- Pop-up Edit Dimensi --}}
+    <x-ui.modal name="edit-dimensi" title="Edit Dimensi" subtitle="Perbarui deskripsi dimensi RIASEC." width="max-w-[520px]">
+        <div x-data="{ form: @js(['action' => old('_edit_action', ''), 'kode' => old('_edit_kode', ''), 'nama' => old('_edit_nama', ''), 'deskripsi' => old('deskripsi', '')]) }"
+             x-on:set-edit-dimensi.window="form = $event.detail">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 p-3.5 bg-gray-50 rounded-xl border border-gray-100">
+                <div>
+                    <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-0.5">Kode</p>
+                    <p class="text-sm font-extrabold text-[#089BD5] tracking-widest" x-text="form.kode"></p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-0.5">Nama</p>
+                    <p class="text-sm font-bold text-[#0f1b33]" x-text="form.nama"></p>
+                </div>
+            </div>
+
+            <form method="POST" :action="form.action" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="_modal" value="edit-dimensi">
+                <input type="hidden" name="_edit_action" :value="form.action">
+                <input type="hidden" name="_edit_kode" :value="form.kode">
+                <input type="hidden" name="_edit_nama" :value="form.nama">
+
+                <div>
+                    <label for="edit-dim-deskripsi" class="block text-xs font-semibold text-gray-700 mb-1">
+                        Deskripsi <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="edit-dim-deskripsi" name="deskripsi" rows="4" minlength="10" required
+                        x-model="form.deskripsi"
+                        placeholder="Masukkan deskripsi dimensi (minimal 10 karakter)..."
+                        class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] @error('deskripsi') border-red-400 @enderror"></textarea>
+                    @error('deskripsi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2 border-t border-gray-100">
+                    <button type="button" x-on:click="$dispatch('close-modal', 'edit-dimensi')"
+                        class="px-4 py-2 bg-gray-100 text-gray-600 text-xs font-bold rounded-xl hover:bg-gray-200 transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-sm">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </x-ui.modal>
+
     @if ($errors->any())
-        <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-dimensi'))"></div>
+        @if (old('_modal') === 'edit-dimensi')
+            <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'edit-dimensi'))"></div>
+        @else
+            <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-dimensi'))"></div>
+        @endif
     @endif
 
 </x-layouts.admin>

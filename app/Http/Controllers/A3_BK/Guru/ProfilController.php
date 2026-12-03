@@ -73,7 +73,6 @@ class ProfilController extends Controller
             'nama_entitas' => 'user',
             'entitas_id'   => $ctx['user']->id_user,
             'created_at'   => now(),
-            'updated_at'   => now(),
         ]);
 
         return redirect()->route('bk.profil')->with('success', 'Kata sandi berhasil diubah.');

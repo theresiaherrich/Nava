@@ -75,7 +75,6 @@ class ValidasiController extends Controller
             'nama_entitas' => $entity,
             'entitas_id' => $entityId,
             'created_at' => now(),
-            'updated_at' => now(),
         ]);
     }
 }

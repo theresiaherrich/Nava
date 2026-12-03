@@ -317,8 +317,8 @@
                                     </a>
                                 @endforeach
 
-                                {{-- Sidebar Wali Kelas (Figma 6.01) dan Admin (Operator/Kurikulum) hanya berisi menu perannya, tanpa "Masuk sebagai …". --}}
-                                @if ($m['label'] === 'Akademik' && ! in_array($peranAktif, ['WALI_KELAS', 'ADMIN', 'KURIKULUM'], true))
+                                {{-- Sidebar Admin (Operator/Kurikulum) hanya berisi menu perannya. Wali Kelas tetap bisa pindah ke peran A2 lain (mis. Guru Mapel). --}}
+                                @if ($m['label'] === 'Akademik' && ! in_array($peranAktif, ['ADMIN', 'KURIKULUM'], true))
                                     @foreach ($peranLain as $kode => $labelPeran)
                                         <form method="POST" action="/api/auth/switch-role" data-auth="switch-role">
                                             @csrf

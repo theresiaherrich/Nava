@@ -8,18 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('permintaan_konsultasi', function (Blueprint $t) {
-            $t->increments('id_permintaan');
-            $t->unsignedInteger('id_siswa')->nullable();
-            $t->string('status', 30)->default('Menunggu'); // Menunggu, Diproses, Dijadwalkan, Selesai
-            $t->text('catatan')->nullable();
-            $t->timestamp('created_at')->useCurrent();
-
-            $t->foreign('id_siswa', 'fk_pk_siswa')
-                ->references('id_siswa')->on('siswa')
-                ->onDelete('cascade');
-        });
-
         Schema::create('pengajuan_bk', function (Blueprint $t) {
             $t->increments('id_pengajuan_bk');
             $t->unsignedInteger('id_riwayat_kelas');
@@ -44,6 +32,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('pengajuan_bk');
-        Schema::dropIfExists('permintaan_konsultasi');
     }
 };

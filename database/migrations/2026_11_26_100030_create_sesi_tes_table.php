@@ -9,19 +9,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('periode_tes', function (Blueprint $t) {
-            $t->increments('id_periode_tes');
-            $t->unsignedInteger('id_semester');
-            $t->string('nama', 120);
-            $t->enum('tingkat', ['X', 'XI', 'XII']);
-            $t->date('tanggal_mulai');
-            $t->date('tanggal_selesai');
-            $t->enum('status', ['terjadwal', 'aktif', 'selesai'])->default('terjadwal');
-
-            $t->foreign('id_semester', 'fk_pt_semester')->references('id_semester')->on('semester');
-            $t->unique(['id_semester', 'tingkat'], 'uq_periode_tes');
-        });
-
         Schema::create('sesi_tes', function (Blueprint $t) {
             $t->increments('id_sesi_tes');
             $t->unsignedInteger('id_riwayat_kelas');
@@ -43,6 +30,5 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('sesi_tes');
-        Schema::dropIfExists('periode_tes');
     }
 };

@@ -14,7 +14,7 @@ use App\Services\AccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Kelola akun & peran (SUPERADMIN penuh; ADMIN sesuai config('siakad.role_manageable')). */
+/** Kelola akun & peran oleh Operator (ADMIN), dibatasi config('siakad.role_manageable'). */
 class AkunController extends Controller
 {
     public function __construct(private AccountService $akun) {}

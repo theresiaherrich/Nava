@@ -25,7 +25,6 @@ class User extends Authenticatable
      * Kode lain (GURU, SISWA, ADMIN, dst.) sama di kedua modul.
      */
     public const PERAN_KE_ROLE_A1 = [
-        'SUPERADMIN' => 'ADMIN',
         'WALI_KELAS' => 'GURU',
     ];
 
@@ -141,7 +140,7 @@ class User extends Authenticatable
     /**
      * @return list<string> mis. ['GURU', 'WALI_KELAS'], diurutkan sesuai config('siakad.roles').
      * Sumbernya role_user. Hanya akun A1 murni (tanpa baris role_user) yang memakai kolom user.role,
-     * agar nilai hasil pemetaan (mis. SUPERADMIN → ADMIN) tidak menambah peran A2.
+     * agar nilai hasil pemetaan (mis. WALI_KELAS → GURU) tidak menambah peran A2.
      */
     public function kodeRoles(): array
     {

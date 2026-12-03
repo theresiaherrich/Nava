@@ -6,7 +6,7 @@ use App\Http\Controllers\Akun\AuditLogController;
 use Illuminate\Support\Facades\Route;
 
 // Batas peran yang dapat dikelola tiap peran aktif: config('siakad.role_manageable').
-Route::middleware('role:SUPERADMIN,ADMIN')->group(function () {
+Route::middleware('role:ADMIN')->group(function () {
     Route::get('/roles', [AkunController::class, 'roles']);
     Route::get('/akun', [AkunController::class, 'index']);
     Route::post('/akun', [AkunController::class, 'store']);

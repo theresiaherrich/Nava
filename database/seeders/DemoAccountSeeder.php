@@ -28,7 +28,6 @@ class DemoAccountSeeder extends Seeder
 {
     /** username => [nama, peran]. WALI_KELAS tidak ditulis di sini: diberikan otomatis lewat penetapan wali kelas. */
     public const AKUN = [
-        'superadmin' => ['Super Admin Demo', ['SUPERADMIN']],
         'operator' => ['Operator Demo', ['ADMIN']],
         'kurikulum' => ['Admin Kurikulum Demo', ['KURIKULUM']],
         'kesiswaan' => ['Admin Kesiswaan Demo', ['KESISWAAN']],

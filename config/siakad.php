@@ -5,8 +5,7 @@ return [
     | Peran (roles.kode => label UI). Urutan = prioritas peran aktif default saat login.
     */
     'roles' => [
-        'SUPERADMIN' => 'Super Admin',
-        'ADMIN' => 'Operator',
+        'ADMIN' => 'Admin',
         'KURIKULUM' => 'Admin Kurikulum',
         'KESISWAAN' => 'Admin Kesiswaan',
         'WALI_KELAS' => 'Wali Kelas',
@@ -16,8 +15,8 @@ return [
         'ORANG_TUA' => 'Orang Tua',
     ],
 
-    // Hanya lewat `php artisan siakad:create-superadmin`.
-    'role_khusus_cli' => ['SUPERADMIN'],
+    // Tidak ada peran yang hanya bisa dibuat lewat CLI. Akun Operator pertama dibuat dengan `siakad:create-admin`.
+    'role_khusus_cli' => [],
 
     // Diberikan/dicabut otomatis lewat penetapan wali kelas; tidak bisa dipilih manual.
     'role_otomatis' => ['WALI_KELAS'],
@@ -30,8 +29,7 @@ return [
     |   'ADMIN' => ['GURU', 'SISWA', 'ORANG_TUA'],
     */
     'role_manageable' => [
-        'SUPERADMIN' => ['ADMIN', 'KURIKULUM', 'KESISWAAN', 'GURU', 'BUDAYA_POSITIF', 'SISWA', 'ORANG_TUA'],
-        'ADMIN' => [],
+        'ADMIN' => ['ADMIN', 'KURIKULUM', 'KESISWAAN', 'GURU', 'BUDAYA_POSITIF', 'SISWA', 'ORANG_TUA'],
     ],
 
     'password' => [

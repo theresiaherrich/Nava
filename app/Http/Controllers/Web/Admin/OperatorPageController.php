@@ -61,7 +61,7 @@ class OperatorPageController extends AdminPageController
     /** Warna badge peran (Figma 2.02). */
     public const WARNA_PERAN = [
         'KURIKULUM' => 'green', 'GURU' => 'blue', 'WALI_KELAS' => 'violet', 'ADMIN' => 'gray', 'KESISWAAN' => 'green',
-        'BUDAYA_POSITIF' => 'orange', 'SISWA' => 'gray', 'ORANG_TUA' => 'orange', 'SUPERADMIN' => 'gray',
+        'BUDAYA_POSITIF' => 'orange', 'SISWA' => 'gray', 'ORANG_TUA' => 'orange',
     ];
 
     public function akun(Request $request): View
@@ -91,7 +91,7 @@ class OperatorPageController extends AdminPageController
                 'anak' => DB::table('orang_tua_siswa')->distinct()->count('id_siswa'),
             ],
             'roles' => $roles,
-            // Peran yang dapat dipilih manual (Wali Kelas otomatis lewat penetapan; Super Admin hanya lewat CLI).
+            // Peran yang dapat dipilih manual (Wali Kelas otomatis lewat penetapan; tidak ada peran khusus CLI).
             'rolesPilih' => array_diff_key($roles, array_flip([...config('siakad.role_otomatis'), ...config('siakad.role_khusus_cli')])),
             'filter' => compact('peran', 'status', 'q'),
         ]);

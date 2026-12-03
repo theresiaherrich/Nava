@@ -94,12 +94,12 @@ class AuthTest extends TestCase
 
     public function test_wajib_ganti_sandi_memblokir_endpoint_lain(): void
     {
-        $user = $this->buatUser(['SUPERADMIN'], ['must_change_password' => true]);
+        $user = $this->buatUser(['ADMIN'], ['must_change_password' => true]);
         $this->sebagai($user);
 
         $this->getJson('/api/auth/me')->assertOk()->assertJsonPath('data.must_change_password', true);
         $this->getJson('/api/akun')->assertForbidden()->assertJsonPath('code', 'MUST_CHANGE_PASSWORD');
-        $this->postJson('/api/auth/switch-role', ['peran' => 'SUPERADMIN'])->assertForbidden()->assertJsonPath('code', 'MUST_CHANGE_PASSWORD');
+        $this->postJson('/api/auth/switch-role', ['peran' => 'ADMIN'])->assertForbidden()->assertJsonPath('code', 'MUST_CHANGE_PASSWORD');
 
         $this->postJson('/api/auth/password/change', [
             'password_lama' => 'Rahasia-Uji-123',
@@ -128,12 +128,12 @@ class AuthTest extends TestCase
         $this->sebagai($user, 'GURU');
 
         $this->postJson('/api/auth/switch-role', ['peran' => 'WALI_KELAS'])->assertOk()->assertJsonPath('data.peran_aktif', 'WALI_KELAS');
-        $this->postJson('/api/auth/switch-role', ['peran' => 'SUPERADMIN'])->assertStatus(422);
+        $this->postJson('/api/auth/switch-role', ['peran' => 'KESISWAAN'])->assertStatus(422);
     }
 
     public function test_akun_dinonaktifkan_saat_sesi_hidup_langsung_dikeluarkan(): void
     {
-        $user = $this->buatUser(['SUPERADMIN']);
+        $user = $this->buatUser(['ADMIN']);
         $this->sebagai($user);
         $user->update(['status_akun' => 'nonaktif']); // instance yang sama dengan guard
 
@@ -142,10 +142,10 @@ class AuthTest extends TestCase
 
     public function test_registrasi_mandiri_tidak_tersedia(): void
     {
-        // Akun dibuat Superadmin/Operator; tidak ada pendaftaran mandiri (A2 maupun A1/A4).
+        // Akun dibuat Operator; tidak ada pendaftaran mandiri (A2 maupun A1/A4).
         $this->postJson('/api/auth/register', ['username' => 'x'])->assertNotFound();
         $this->postJson('/api/register', ['username' => 'x'])->assertNotFound();
         $this->get('/register')->assertNotFound();
-        $this->get('/login')->assertOk()->assertDontSee('Register')->assertSee('Lupa kata sandi? Hubungi Operator sekolah.');
+        $this->get('/login')->assertOk()->assertDontSee('Register')->assertSee('Lupa kata sandi? Hubungi Admin sekolah.');
     }
 }

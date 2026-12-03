@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Pengelolaan akun & peran dengan hierarki SUPERADMIN → ADMIN → peran lain.
+ * Pengelolaan akun & peran oleh Operator (ADMIN).
  * Batas peran yang dapat dikelola diatur di config('siakad.role_manageable').
  */
 class AccountService
@@ -44,9 +44,8 @@ class AccountService
     /**
      * Akun target boleh dikelola bila semua perannya (selain peran otomatis) ada di daftar
      * yang boleh dikelola peran aktif. Akun sendiri dikelola lewat /auth, bukan di sini.
-     * $hanyaStatus: SUPERADMIN boleh mengaktif/nonaktifkan & reset sandi SUPERADMIN lain.
      */
-    public function pastikanBolehKelola(User $target, bool $hanyaStatus = false): void
+    public function pastikanBolehKelola(User $target): void
     {
         if ((int) $target->id_user === (int) Auth::id()) {
             throw AturanBisnisException::dilarang('Akun sendiri tidak dapat diubah dari menu kelola akun.', 'SELF_MANAGEMENT');
@@ -55,10 +54,6 @@ class AccountService
         $peranAktif = AcademicAccess::peranAktif();
         $boleh = $this->peranDapatDikelola($peranAktif);
         $peranTarget = array_values(array_diff($target->kodeRoles(), config('siakad.role_otomatis')));
-
-        if ($hanyaStatus && $peranAktif === 'SUPERADMIN' && in_array('SUPERADMIN', $peranTarget, true)) {
-            return;
-        }
 
         if ($boleh === [] || array_diff($peranTarget, $boleh) !== []) {
             throw AturanBisnisException::dilarang('Peran aktif Anda tidak berwenang mengelola akun ini.', 'ROLE_HIERARCHY');
@@ -165,17 +160,9 @@ class AccountService
 
     public function ubahStatus(User $user, string $status, ?string $alasan = null): User
     {
-        $this->pastikanBolehKelola($user, hanyaStatus: true);
+        $this->pastikanBolehKelola($user);
 
         return DB::transaction(function () use ($user, $status, $alasan) {
-            if ($status !== 'aktif' && $user->hasRole('SUPERADMIN')) {
-                $aktifLain = User::whereKeyNot($user->id_user)->where('status_akun', 'aktif')
-                    ->whereHas('roles', fn ($q) => $q->where('kode', 'SUPERADMIN'))->lockForUpdate()->count();
-                if ($aktifLain === 0) {
-                    throw AturanBisnisException::dilarang('Super Admin terakhir tidak dapat dinonaktifkan.', 'LAST_SUPERADMIN');
-                }
-            }
-
             $sebelum = ['status_akun' => $user->status_akun];
             $user->update(['status_akun' => $status]);
             $this->audit->catat('ubah_status_akun', 'user', $user->id_user, $sebelum, ['status_akun' => $status], $alasan);
@@ -191,7 +178,7 @@ class AccountService
     /** @return string kata sandi sementara, ditampilkan sekali. */
     public function resetPassword(User $user): string
     {
-        $this->pastikanBolehKelola($user, hanyaStatus: true);
+        $this->pastikanBolehKelola($user);
         $plain = self::passwordAcak();
 
         DB::transaction(function () use ($user, $plain) {

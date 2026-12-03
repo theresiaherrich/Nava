@@ -20,7 +20,7 @@ use RuntimeException;
 /**
  * Data contoh untuk development (kelas, guru, siswa, nilai). Hanya jalan di APP_ENV local/testing dan
  * membaca kata sandi dari SEED_DEFAULT_PASSWORD, atau NAVA_DEMO_PASSWORD bila kosong (tidak ada sandi di kode).
- * Akun per peran (superadmin, operator, kurikulum, ...) ada di DemoAccountSeeder.
+ * Akun per peran (operator, kurikulum, ...) ada di DemoAccountSeeder.
  */
 class DevSeeder extends Seeder
 {
@@ -59,7 +59,7 @@ class DevSeeder extends Seeder
             );
         }
 
-        // Akun superadmin/operator/kurikulum/kesiswaan dibuat oleh DemoAccountSeeder (satu akun per peran).
+        // Akun operator/kurikulum/kesiswaan dibuat oleh DemoAccountSeeder (satu akun per peran).
 
         $guru1 = $this->guru('198001012005011001', 'ASN', 'Budi Santoso', 'L', $islam, 'budi');
         $guru2 = $this->guru(null, 'GTT', 'Sari Wulandari', 'P', $kristen, 'sari');

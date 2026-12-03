@@ -15,6 +15,9 @@ Route::middleware(['auth', 'account.active'])->group(function () {
     Route::view('/ganti-sandi', 'auth.change-password')->name('password.change');
 
     Route::middleware('password.changed')->group(function () {
+        Route::view('/jadwal-mengajar', 'jadwal.index', ['title' => 'Jadwal Mengajar'])
+            ->middleware('role:GURU,BUDAYA_POSITIF,KURIKULUM');
+
         Route::get('/dashboard', fn () => redirect()->to(WebNavigation::dashboard()))->name('dashboard');
 
         Route::middleware('role:GURU')->prefix('guru')->group(function () {
@@ -57,7 +60,6 @@ Route::middleware(['auth', 'account.active'])->group(function () {
             Route::get('/relasi-orang-tua', [OperatorPageController::class, 'relasi']);
             Route::view('/data-master', 'academic.master', ['title' => 'Data Master']);
         });
-        Route::view('/superadmin/dashboard', 'academic.dashboard', ['title' => 'Dashboard Super Admin'])->middleware('role:SUPERADMIN');
         Route::view('/kesiswaan/dashboard', 'academic.dashboard', ['title' => 'Dashboard Kesiswaan', 'endpoint' => '/kesiswaan/dashboard'])->middleware('role:KESISWAAN');
         Route::view('/kesiswaan/ekskul', 'academic.ekskul')->middleware('role:KESISWAAN');
         Route::view('/bk/dashboard', 'academic.dashboard', ['title' => 'Dashboard Guru BK'])->middleware('role:BUDAYA_POSITIF');

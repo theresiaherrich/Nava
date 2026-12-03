@@ -50,7 +50,7 @@ class AuthTest extends TestCase
             ->assertForbidden()->assertJsonPath('code', 'ACCOUNT_DISABLED');
         $this->postJson('/api/auth/login', ['username' => 'baru', 'password' => 'Rahasia-Uji-123'])
             ->assertForbidden()->assertJsonPath('code', 'ACCOUNT_NOT_ACTIVATED')
-            ->assertJsonPath('message', 'Akun belum aktif. Hubungi operator sekolah untuk aktivasi.');
+            ->assertJsonPath('message', 'Akun belum aktif. Hubungi admin sekolah untuk aktivasi.');
         $this->assertGuest();
     }
 

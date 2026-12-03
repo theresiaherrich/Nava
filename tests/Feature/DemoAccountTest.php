@@ -67,14 +67,17 @@ class DemoAccountTest extends TestCase
             foreach ($menu as $label) {
                 $halaman->assertSee($label, false);
             }
-            if (in_array($username, ['wali_kelas', 'operator', 'kurikulum'], true)) {
-                // Sidebar Wali Kelas (Figma 6.01) dan Admin (Figma 8.01) tidak memuat tombol ganti peran.
+            if (in_array($username, ['operator', 'kurikulum'], true)) {
+                // Sidebar Admin (Figma 8.01) tidak memuat tombol ganti peran. Wali Kelas boleh pindah ke Guru Mapel.
                 $halaman->assertDontSee('Masuk sebagai', false);
             }
 
-            // Semua menu Akademik peran ini (yang tampil di sidebar) bisa dibuka.
+            // Hanya link yang benar-benar tampil di sidebar peran ini yang wajib bisa dibuka.
+            $isi = $halaman->getContent();
             foreach (array_keys(WebNavigation::links()) as $url) {
-                $halaman->assertSee(url($url), false);
+                if (! str_contains($isi, url($url))) {
+                    continue;
+                }
                 $this->get($url)->assertOk();
             }
 

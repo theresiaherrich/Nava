@@ -20,7 +20,7 @@ class Mapel extends Model
     protected $fillable = [
         // A2
         'kode', 'nama', 'kelompok', 'urutan_rapor', 'id_agama', 'kktp_default',
-        'deskripsi_kuat', 'deskripsi_penguatan', 'aktif',
+        'deskripsi_kuat', 'deskripsi_penguatan', 'aktif', 'is_konseling',
         // A3 (BK)
         'id_dimensi', 'rumpun', 'deskripsi',
         'is_pilihan',       // 1 = mapel pilihan (dipakai untuk rekomendasi kelas X)

@@ -72,6 +72,7 @@ class RombelGuruController extends Controller
         return Rombel::with('mapel:id_mapel,kode,nama')->withCount(['peserta', 'tp'])
             ->where('id_semester', $idSemester)
             ->whereHas('guru', fn ($q) => $q->where('guru.id_guru', $guru->id_guru))
+            ->whereHas('mapel', fn ($q) => $q->where('is_konseling', false))
             ->orderBy('nama')->get();
     }
 

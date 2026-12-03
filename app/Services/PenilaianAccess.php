@@ -22,6 +22,12 @@ class PenilaianAccess
         if (! AcademicAccess::peranIs('GURU') || ! $mengampu) {
             throw AturanBisnisException::dilarang('Rombel ini bukan rombel yang Anda ampu.', 'NOT_PENGAMPU');
         }
+
+        // Mapel konseling hanya untuk jadwal; tidak ada TP, nilai, atau paket.
+        $rombel->loadMissing('mapel');
+        if ($rombel->mapel?->is_konseling) {
+            throw AturanBisnisException::dilarang('Mapel konseling tidak memiliki data penilaian.', 'MAPEL_KONSELING');
+        }
     }
 
     /** Boleh membaca rekap rombel: Kurikulum, pengampu, atau wali dari kelas peserta. */

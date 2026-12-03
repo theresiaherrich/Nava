@@ -38,7 +38,7 @@
         },
         {
             "key": "username",
-            "value": "superadmin"
+            "value": "operator"
         },
         {
             "key": "password",
@@ -239,7 +239,7 @@
             ]
         },
         {
-            "name": "01 Akun (SUPERADMIN/ADMIN)",
+            "name": "01 Akun (ADMIN)",
             "item": [
                 {
                     "name": "GET /akun",

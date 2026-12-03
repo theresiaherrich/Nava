@@ -44,7 +44,6 @@ Semua akun memakai sandi yang sama, yaitu nilai `NAVA_DEMO_PASSWORD`. Semua akun
 
 | Username | Peran | Halaman pertama setelah login |
 |---|---|---|
-| `superadmin` | Super Admin | `/superadmin/dashboard` |
 | `operator` | Operator (`ADMIN`) | `/operator/dashboard` |
 | `kurikulum` | Admin Kurikulum | `/kurikulum/dashboard` |
 | `kesiswaan` | Admin Kesiswaan | `/kesiswaan/dashboard` |
@@ -58,7 +57,7 @@ Catatan:
 - Setelah login, `/dashboard` mengarahkan ke halaman pertama peran aktif.
 - Akun dengan dua peran (`wali_kelas`) masuk sebagai Wali Kelas. Untuk pindah ke peran Guru Mapel, klik **Masuk sebagai Guru Mapel** di menu Akademik sidebar.
 - `wali_kelas` menggantikan Sari sebagai wali X-B. Akun data contoh lain (`budi`, `sari`, `andi`, dst.) tetap ada dengan sandi `SEED_DEFAULT_PASSWORD`, atau `NAVA_DEMO_PASSWORD` bila kosong.
-- Tidak ada pendaftaran akun mandiri. Akun dibuat oleh Superadmin/Operator. "Lupa kata sandi" juga ditangani Operator.
+- Tidak ada pendaftaran akun mandiri. Akun dibuat oleh Operator. "Lupa kata sandi" juga ditangani Operator.
 
 ## 4. URL halaman per peran
 
@@ -68,7 +67,6 @@ Diambil dari `php artisan route:list`. Halaman yang perannya tidak cocok akan di
 
 | Peran | URL |
 |---|---|
-| Super Admin | `/superadmin/dashboard` |
 | Operator | `/operator/dashboard`, `/operator/data-master` |
 | Admin Kurikulum | `/kurikulum/dashboard`, `/kurikulum/data-akademik`, `/kurikulum/periode-penguncian`, `/kurikulum/rekap-nilai`, `/kurikulum/cetak-rapor` |
 | Admin Kesiswaan | `/kesiswaan/dashboard`, `/kesiswaan/ekskul` |
@@ -83,7 +81,7 @@ Diambil dari `php artisan route:list`. Halaman yang perannya tidak cocok akan di
 
 | Peran | URL |
 |---|---|
-| Super Admin / Operator | `/presensi/admin`, `/presensi/admin/riwayat` |
+| Operator | `/presensi/admin`, `/presensi/admin/riwayat` |
 | Admin Kurikulum | `/presensi/kurikulum` |
 | Guru Mapel / Wali Kelas | `/presensi/guru`, `/presensi/kelola` |
 | Guru BK | `/presensi/budaya-positif`, `/presensi/budaya-positif/admin-presensi` |

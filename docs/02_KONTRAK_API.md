@@ -34,7 +34,7 @@ Frontend lintas origin membutuhkan konfigurasi CORS + `SESSION_DOMAIN` (belum di
 | HTTP | Kode umum | Arti |
 |---|---|---|
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` | Belum login / kredensial salah |
-| 403 | `ROLE_FORBIDDEN`, `FORBIDDEN`, `MUST_CHANGE_PASSWORD`, `ACCOUNT_NOT_ACTIVATED`, `ACCOUNT_DISABLED`, `ACCOUNT_INACTIVE`, `ROLE_HIERARCHY`, `ROLE_CLI_ONLY`, `SELF_MANAGEMENT`, `LAST_SUPERADMIN`, `NOT_PENGAMPU`, `NOT_WALI_KELAS`, `STUDENT_FORBIDDEN`, `RAPOR_NOT_PUBLISHED`, `PROFILE_NOT_LINKED` | Tidak berwenang |
+| 403 | `ROLE_FORBIDDEN`, `FORBIDDEN`, `MUST_CHANGE_PASSWORD`, `ACCOUNT_NOT_ACTIVATED`, `ACCOUNT_DISABLED`, `ACCOUNT_INACTIVE`, `ROLE_HIERARCHY`, `ROLE_CLI_ONLY`, `SELF_MANAGEMENT`, `NOT_PENGAMPU`, `NOT_WALI_KELAS`, `STUDENT_FORBIDDEN`, `RAPOR_NOT_PUBLISHED`, `PROFILE_NOT_LINKED` | Tidak berwenang |
 | 404 | `NOT_FOUND`, `IMPORT_TOKEN_INVALID`, `FILE_MISSING` | Data/endpoint tidak ada |
 | 409 | `DUPLICATE`, `PROFILE_ALREADY_LINKED`, `PRESENSI_A1_UNAVAILABLE` | Konflik |
 | 419 | `CSRF_MISMATCH` | Token CSRF/sesi tidak valid |
@@ -45,8 +45,7 @@ Frontend lintas origin membutuhkan konfigurasi CORS + `SESSION_DOMAIN` (belum di
 
 | Kode | Label UI | Catatan |
 |---|---|---|
-| `SUPERADMIN` | Super Admin | Hanya dibuat via `php artisan siakad:create-superadmin` |
-| `ADMIN` | Operator | Data master. Tidak boleh mengelola akun ADMIN/SUPERADMIN |
+| `ADMIN` | Operator | Data master, kelola akun, dan presensi admin. Akun pertama dibuat via `php artisan siakad:create-admin` |
 | `KURIKULUM` | Admin Kurikulum | |
 | `KESISWAAN` | Admin Kesiswaan | Ekskul |
 | `WALI_KELAS` | Wali Kelas | Otomatis dari penetapan wali kelas; tidak bisa dipilih manual |
@@ -55,7 +54,7 @@ Frontend lintas origin membutuhkan konfigurasi CORS + `SESSION_DOMAIN` (belum di
 | `SISWA` | Siswa | Tidak boleh digabung peran lain |
 | `ORANG_TUA` | Orang Tua | |
 
-Peran yang boleh dikelola tiap peran aktif diatur di `config/siakad.php` → `role_manageable` (default: SUPERADMIN semua kecuali SUPERADMIN/WALI_KELAS; ADMIN kosong).
+Peran yang boleh dikelola tiap peran aktif diatur di `config/siakad.php` → `role_manageable` (default: ADMIN mengelola semua peran kecuali WALI_KELAS).
 
 ## 4. Endpoint
 
@@ -78,7 +77,7 @@ Notasi akses: peran aktif yang diizinkan middleware. Pembatasan data (rombel yan
 
 Tidak ada `POST /auth/register` dan tidak ada lupa-sandi mandiri. Reset sandi dilakukan pengelola akun.
 
-### 4.2 Kelola akun — SUPERADMIN, ADMIN (dibatasi `role_manageable`)
+### 4.2 Kelola akun — ADMIN (dibatasi `role_manageable`)
 
 | Method | Path | Body / query | Keterangan |
 |---|---|---|---|
@@ -88,7 +87,7 @@ Tidak ada `POST /auth/register` dan tidak ada lupa-sandi mandiri. Reset sandi di
 | GET | `/akun/{id}` | | |
 | PUT | `/akun/{id}` | `username?`, `nama?`, `email?` | |
 | PUT | `/akun/{id}/peran` | `roles[]`, `id_guru?`… | Ganti peran manual; WALI_KELAS dipertahankan; sesi target diputus |
-| PATCH | `/akun/{id}/status` | `status_akun`, `alasan` (wajib bila nonaktif) | SUPERADMIN terakhir tidak bisa dinonaktifkan |
+| PATCH | `/akun/{id}/status` | `status_akun`, `alasan` (wajib bila nonaktif) | |
 | POST | `/akun/{id}/reset-password` | | `data.password_sementara` sekali tampil; wajib ganti saat login |
 | POST | `/akun/massal` | `jenis` (`siswa`/`guru`/`orang_tua`), `ids?[]`, `format?` (`json`/`xlsx`) | Akun untuk profil tanpa akun. Username: NISN (fallback NIS) / NIP (fallback `gttNNNN`) / `ortu<NISN anak><a\|i\|w>`. Kredensial sekali tampil |
 | GET | `/audit-log` | `aksi`, `nama_entitas`, `entitas_id`, `id_user`, `dari`, `sampai` | |

@@ -55,7 +55,6 @@ Tanpa `SEED_DEFAULT_PASSWORD`, seeder hanya membuat data referensi (peran, agama
 
 | Username | Peran | Catatan |
 |---|---|---|
-| `superadmin` | SUPERADMIN | |
 | `operator` | ADMIN | |
 | `kurikulum` | KURIKULUM | |
 | `kesiswaan` | KESISWAAN | |
@@ -68,15 +67,15 @@ Periode STS semester ganjil 2026/2027 sudah dibuka, dan Matematika X sudah punya
 
 ## 4. Produksi / server bersama
 
-Jangan menjalankan seeder contoh. Buat Super Admin pertama:
+Jangan menjalankan seeder contoh. Buat Operator pertama:
 
 ```bash
 php artisan migrate --force
 php artisan db:seed --force            # hanya peran & agama
-php artisan siakad:create-superadmin   # interaktif; tidak ada sandi bawaan
+php artisan siakad:create-admin       # interaktif; tidak ada sandi bawaan
 ```
 
-Perintah menolak bila SUPERADMIN sudah ada (pakai `--force` bila memang perlu menambah). Super Admin kemudian membuat akun Operator/Kurikulum/Kesiswaan dan akun massal guru/siswa/orang tua dari menu akun. Akun baru wajib mengganti sandi saat login pertama.
+Perintah menolak bila Operator sudah ada (pakai `--force` bila memang perlu menambah). Operator kemudian membuat akun Kurikulum/Kesiswaan/Guru/Siswa/Orang Tua dan akun massal dari menu akun. Akun baru wajib mengganti sandi saat login pertama.
 
 ## 5. Jalankan dan uji
 

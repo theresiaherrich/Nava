@@ -20,7 +20,6 @@ Dasar: `dev_backend` @ `ffb691d`. Branch itu berisi hasil merge dua implementasi
 | `POST /auth/password/forgot`, `/auth/password/reset`, `PasswordResetService` | Tanpa kanal email/WA, token reset tidak aman dibagikan. Reset lewat `/akun/{id}/reset-password` |
 | Controller root (`SiswaController`, `GuruController`, `KelasController`, `MapelController`, `SekolahController`, `TahunAjaranController`, `SemesterController`, `WaliKelasController`, `RombelController`, `TpController`, `NilaiController`, `PaketNilaiController`, `PeriodeNilaiController`, `RekapNilaiController`, `CetakRaporController`, `PelengkapRaporController`, `PesertaEkskulController`, `PresensiRingkasanController`, `EkskulController`, `SiswaKelasController`, `UserAccessController`, `AuthController`), `Api/*`, `Admin/*`, `Penilaian/*`, `Master/*` lama | Logikanya dipindah ke namespace baru per peran (lihat bawah) |
 | Middleware `EnsureActive`, `RequireRole` | `EnsureAccountActive`, `EnsureRole` (peran aktif) |
-| `siakad:create-admin` | `siakad:create-superadmin` |
 | `AlokasiTpService` (STS = floor(n/2) TP pertama) dan flag `masuk_sts`/`is_sas` | Diganti aturan spesifikasi: nilai menyimpan `id_periode`; STS = nilai yang diisi pada periode STS; SAS = TP urutan terbesar; mode "STS saja" per TP (`hanya_sts`). `docs/09` diarsipkan |
 | Tes lama (`SiakadTest`, `SiakadAuthTest`, `PenilaianTest`, `RekapNilaiTest`, `AlokasiTpTest`, `PaketNilaiSiwaTest`, `RaporSiwaTest`, `RombelTest`, `TpTest`) | Ditulis ulang untuk konvensi baru (lihat "Tes") |
 | `resources/views/welcome.blade.php`, `rapor/pdf.blade.php` | Root `/` mengembalikan JSON; view rapor baru `rapor/sts`, `rapor/semester`, `dkn/pdf` |
@@ -42,7 +41,7 @@ Dasar: `dev_backend` @ `ffb691d`. Branch itu berisi hasil merge dua implementasi
 
 ## Ditambah
 
-- **Auth & peran:** SUPERADMIN, `config('siakad.role_manageable')`, penjaga akun sendiri & SUPERADMIN terakhir, `must_change_password` global, throttle login per (username, IP), audit semua aksi akun/peran, akun massal dengan kredensial sekali tampil, `switch-role`.
+- **Auth & peran:** Operator (ADMIN) mengelola akun, `config('siakad.role_manageable')`, penjaga akun sendiri, `must_change_password` global, throttle login per (username, IP), audit semua aksi akun/peran, akun massal dengan kredensial sekali tampil, `switch-role`.
 - **Operator:** dashboard, impor siswa Excel dua langkah (pratinjau + laporan baris gagal), pindah kelas + `mutasi_kelas`, orang tua ↔ anak (`orang_tua_siswa`), filter/pencarian.
 - **Kurikulum:** dashboard; TA otomatis membuat semester & periode; satu semester aktif; mapel agama (`id_agama`), urutan rapor, KKTP default, template deskripsi; KKTP per TP; periode per semester dengan tingkat peserta; tutup periode; template rapor (whitelist view); terbitkan/cabut rapor.
 - **Guru:** dashboard dengan progres; urutan TP bisa digeser; mode "STS saja"; status `perlu_revisi`; konfirmasi kirim belum lengkap; rekap rombel + ekspor.
@@ -51,7 +50,7 @@ Dasar: `dev_backend` @ `ffb691d`. Branch itu berisi hasil merge dua implementasi
 - **Siswa/Orang tua:** portal beranda, nilai per mapel, detail per TP + "perlu penguatan", rapor terbit + versi, pilih anak.
 - **Notifikasi:** tabel `notifikasi` + endpoint list/baca/baca semua; pemicu nilai dikirim, revisi, disetujui, periode dibuka/diubah/ditutup, koreksi dibuka, rapor terbit.
 - **Analitik:** tren siswa, sebaran nilai (rerata, simpangan baku, min/maks, median, histogram), ketuntasan per mapel/TP, early warning.
-- **Seeder dev:** 1 SUPERADMIN, 1 ADMIN, 1 KURIKULUM, 1 KESISWAAN, 2 GURU (Sari = wali X-B), 3 SISWA, 1 ORANG_TUA; mapel, rombel campuran, TP, periode STS dibuka, ekskul, template. Sandi dari `SEED_DEFAULT_PASSWORD`.
+- **Seeder dev:** 1 ADMIN, 1 KURIKULUM, 1 KESISWAAN, 2 GURU (Sari = wali X-B), 3 SISWA, 1 ORANG_TUA; mapel, rombel campuran, TP, periode STS dibuka, ekskul, template. Sandi dari `SEED_DEFAULT_PASSWORD`.
 
 ## Tes
 
@@ -62,8 +61,8 @@ Wajib dari spesifikasi:
 | Skenario | Tes |
 |---|---|
 | Login / logout / must-change-password | `AuthTest::test_login_berhasil_*`, `test_logout_mengakhiri_sesi`, `test_wajib_ganti_sandi_memblokir_endpoint_lain` |
-| SUPERADMIN membuat ADMIN | `AkunTest::test_superadmin_membuat_akun_admin` |
-| ADMIN gagal membuat ADMIN/SUPERADMIN | `AkunTest::test_admin_gagal_membuat_admin_atau_superadmin` |
+| ADMIN membuat ADMIN | `AkunTest::test_operator_membuat_akun_operator_lain` |
+| Peran khusus dihapus, ditolak | `AkunTest::test_peran_khusus_tidak_lagi_ada` |
 | Batas 10 TP | `PenilaianTest::test_batas_sepuluh_tp_per_rombel` |
 | Kunci nilai menolak edit | `PenilaianTest::test_alur_kirim_setujui_kunci_dan_nilai_terkunci_menolak_edit` |
 | Wali hanya melihat kelasnya | `RaporTest::test_wali_hanya_melihat_kelasnya`, `PenilaianTest::test_wali_wajib_catatan_*` |

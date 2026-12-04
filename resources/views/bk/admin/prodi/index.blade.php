@@ -64,7 +64,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex flex-wrap gap-1 max-w-xs">
                                         @forelse($item->profesi as $pf)
-                                            <span class="px-2 py-0.5 bg-gray-100 text-gray-700 text-[10px] rounded-md">{{ $pf->nama }}</span>
+                                            <span class="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-[10px] rounded-md whitespace-nowrap">{{ $pf->nama }}</span>
                                         @empty
                                             <span class="text-[10px] text-gray-400 italic">-</span>
                                         @endforelse

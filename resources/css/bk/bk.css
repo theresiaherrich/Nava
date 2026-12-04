@@ -270,3 +270,37 @@
 .bk-main .border-\[\#009bf2\] {
     border-color: #089bd5 !important;
 }
+
+/* Samakan warna badge status di A3 dengan .ad-badge A2 */
+.bk-main span.rounded-full.bg-emerald-100,
+.bk-main span.rounded-full.bg-emerald-100\/80 {
+    background-color: #e7f6ee !important;
+    color: #157a46 !important;
+}
+.bk-main span.rounded-full.bg-amber-100,
+.bk-main span.rounded-full.bg-amber-100\/80 {
+    background-color: #fff6d6 !important;
+    color: #8a6400 !important;
+}
+.bk-main span.rounded-full.bg-sky-100,
+.bk-main span.rounded-full.bg-sky-100\/80 {
+    background-color: #e6f2fc !important;
+    color: #0b6aa8 !important;
+}
+.bk-main span.rounded-full.bg-purple-100,
+.bk-main span.rounded-full.bg-purple-100\/80,
+.bk-main span.rounded-full.bg-indigo-100 {
+    background-color: #f1ebfd !important;
+    color: #6b3fc4 !important;
+}
+.bk-main span.rounded-full.bg-rose-100,
+.bk-main span.rounded-full.bg-red-100,
+.bk-main span.rounded-full.bg-red-100\/80 {
+    background-color: #fdeaea !important;
+    color: #b42323 !important;
+}
+.bk-main span.rounded-full.bg-gray-100,
+.bk-main span.rounded-full.bg-gray-100\/80 {
+    background-color: #eef1f5 !important;
+    color: #4f5b6d !important;
+}

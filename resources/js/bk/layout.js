@@ -44,4 +44,50 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.key === 'Escape') { results.hidden = true; input.blur(); }
     });
   }
+
+  // Toggle status soal RIASEC via fetch() tanpa reload halaman.
+  document.querySelectorAll('[data-bk-toggle-form]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const btn = form.querySelector('[data-bk-toggle-btn]');
+      const knob = form.querySelector('[data-bk-toggle-knob]');
+      const label = form.querySelector('[data-bk-toggle-label]');
+      const row = form.closest('tr');
+      if (!btn || btn.disabled) return;
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: new FormData(form),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const aktif = Boolean(data.aktif);
+
+        btn.setAttribute('aria-checked', aktif ? 'true' : 'false');
+        btn.title = aktif ? 'Klik untuk menonaktifkan soal' : 'Klik untuk mengaktifkan soal';
+        btn.classList.toggle('bg-emerald-500', aktif);
+        btn.classList.toggle('bg-slate-300', !aktif);
+        knob?.classList.toggle('translate-x-4', aktif);
+        knob?.classList.toggle('translate-x-0', !aktif);
+        if (label) {
+          label.textContent = aktif ? 'Aktif' : 'Nonaktif';
+          label.classList.toggle('text-emerald-700', aktif);
+          label.classList.toggle('text-slate-500', !aktif);
+        }
+        if (row) row.dataset.bkSoalAktif = aktif ? '1' : '0';
+      } catch {
+        form.submit();
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    });
+  });
 });

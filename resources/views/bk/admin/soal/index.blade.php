@@ -54,7 +54,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-50">
                         @forelse($soal as $i => $item)
-                            <tr class="hover:bg-gray-50/50 transition">
+                            <tr class="hover:bg-gray-50/50 transition" data-bk-soal-aktif="{{ $item->aktif ? '1' : '0' }}">
                                 <td class="px-4 py-3 text-xs text-gray-500">{{ $i + 1 }}</td>
                                 <td class="px-4 py-3 text-xs text-gray-800">
                                     {{ \Illuminate\Support\Str::limit($item->teks, 60) }}
@@ -66,17 +66,18 @@
                                     <span class="ml-1 text-xs text-gray-500">{{ $item->dimensi->nama ?? '' }}</span>
                                 </td>
                                 <td class="px-4 py-3 align-middle">
-                                    <form method="POST" action="{{ route('admin.soal.toggle', $item->id_soal_riasec) }}" class="inline-flex items-center gap-2">
+                                    <form method="POST" action="{{ route('admin.soal.toggle', $item->id_soal_riasec) }}" data-bk-toggle-form class="inline-flex items-center gap-2">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit"
                                             role="switch"
+                                            data-bk-toggle-btn
                                             aria-checked="{{ $item->aktif ? 'true' : 'false' }}"
                                             title="{{ $item->aktif ? 'Klik untuk menonaktifkan soal' : 'Klik untuk mengaktifkan soal' }}"
                                             class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-400/40 {{ $item->aktif ? 'bg-emerald-500' : 'bg-slate-300' }}">
-                                            <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out {{ $item->aktif ? 'translate-x-4' : 'translate-x-0' }}"></span>
+                                            <span data-bk-toggle-knob class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out {{ $item->aktif ? 'translate-x-4' : 'translate-x-0' }}"></span>
                                         </button>
-                                        <span class="text-[11px] font-semibold {{ $item->aktif ? 'text-emerald-700' : 'text-slate-500' }}">
+                                        <span data-bk-toggle-label class="text-[11px] font-semibold {{ $item->aktif ? 'text-emerald-700' : 'text-slate-500' }}">
                                             {{ $item->aktif ? 'Aktif' : 'Nonaktif' }}
                                         </span>
                                     </form>
@@ -85,12 +86,12 @@
                                     <div class="flex items-center gap-1.5">
                                         {{-- Edit --}}
                                         <button type="button" x-data
-                                            x-on:click="$dispatch('set-edit-soal', @js([
-                                                'action' => route('admin.soal.update', $item->id_soal_riasec),
-                                                'id_dimensi' => (string) $item->id_dimensi,
-                                                'teks' => $item->teks,
-                                                'aktif' => (bool) $item->aktif,
-                                            ])); $dispatch('open-modal', 'edit-soal')"
+                                            x-on:click="$dispatch('set-edit-soal', {
+                                                action: @js(route('admin.soal.update', $item->id_soal_riasec)),
+                                                id_dimensi: @js((string) $item->id_dimensi),
+                                                teks: @js($item->teks),
+                                                aktif: $el.closest('tr')?.dataset.bkSoalAktif === '1',
+                                            }); $dispatch('open-modal', 'edit-soal')"
                                             title="Edit" aria-label="Edit"
                                             class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

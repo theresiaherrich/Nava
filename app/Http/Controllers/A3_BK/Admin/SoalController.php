@@ -94,6 +94,13 @@ class SoalController extends Controller
         $status = $soal->aktif ? 'diaktifkan' : 'dinonaktifkan';
         $this->recordA3Activity($status, 'soal_riasec', $soal->id_soal_riasec);
 
+        if (request()->expectsJson()) {
+            return response()->json([
+                'aktif' => (bool) $soal->aktif,
+                'message' => "Soal berhasil {$status}.",
+            ]);
+        }
+
         return redirect()->route('admin.soal')->with('success', "Soal berhasil {$status}.");
     }
 }

@@ -120,7 +120,7 @@ class RiasecMasterSeeder extends Seeder
         $mapelData = [
             [
                 'kode' => 'PIL-INF',
-                'nama' => 'Informatika Lanjut',
+                'nama' => 'Informatika',
                 'rumpun' => 'Sains & Teknologi',
                 'kode_riasec' => 'IRC',
                 'deskripsi' => 'Mempelajari pemrograman terstruktur, perancangan algoritma, struktur data, basis data, dan pengembangan aplikasi sederhana. Sangat relevan bagi siswa yang berminat melanjutkan ke Teknik Informatika, Sistem Informasi, atau Sains Data.',
@@ -128,7 +128,7 @@ class RiasecMasterSeeder extends Seeder
             ],
             [
                 'kode' => 'PIL-FIS',
-                'nama' => 'Fisika Terapan',
+                'nama' => 'Fisika',
                 'rumpun' => 'Sains & Teknologi',
                 'kode_riasec' => 'RIC',
                 'deskripsi' => 'Mengkaji mekanika fluida, termodinamika, kelistrikan, gelombang, serta penerapannya pada teknologi rekayasa melalui praktikum laboratorium. Cocok sebagai bekal menuju Teknik Mesin, Teknik Sipil, Teknik Elektro, dan Arsitektur.',
@@ -136,7 +136,7 @@ class RiasecMasterSeeder extends Seeder
             ],
             [
                 'kode' => 'PIL-KIM',
-                'nama' => 'Kimia Analitik',
+                'nama' => 'Kimia',
                 'rumpun' => 'Sains & Teknologi',
                 'kode_riasec' => 'IRS',
                 'deskripsi' => 'Berfokus pada stoikiometri lanjut, reaksi kesetimbangan, analisis kualitatif-kuantitatif di laboratorium, serta pengenalan kimia organik. Mendukung studi lanjut di Farmasi, Teknik Kimia, Kedokteran, dan Ilmu Pangan.',
@@ -144,7 +144,7 @@ class RiasecMasterSeeder extends Seeder
             ],
             [
                 'kode' => 'PIL-BIO',
-                'nama' => 'Biologi Kedokteran',
+                'nama' => 'Biologi',
                 'rumpun' => 'Kesehatan & Hayati',
                 'kode_riasec' => 'ISR',
                 'deskripsi' => 'Mendalami anatomi dan fisiologi sistem organ manusia, genetika molekuler, mikrobiologi, serta mekanisme imunologi. Menjadi fondasi kuat bagi siswa yang menargetkan Pendidikan Dokter, Keperawatan, Gizi, atau Bioteknologi.',
@@ -152,53 +152,103 @@ class RiasecMasterSeeder extends Seeder
             ],
             [
                 'kode' => 'PIL-MAT',
-                'nama' => 'Matematika Lanjut',
+                'nama' => 'Matematika Tingkat Lanjut',
                 'rumpun' => 'Sains & Teknologi',
                 'kode_riasec' => 'ICR',
                 'deskripsi' => 'Memperdalam kalkulus diferensial-integral, matriks, vektor, peluang lanjut, dan statistika inferensial untuk pemodelan masalah nyata. Sangat berguna bagi calon mahasiswa Teknik, Sains Data, Aktuaria, dan Ekonomi Kuantitatif.',
                 'status_validasi' => 'tervalidasi',
             ],
             [
-                'kode' => 'PIL-DES',
-                'nama' => 'Desain Komunikasi Visual',
-                'rumpun' => 'Seni & Desain',
-                'kode_riasec' => 'AIR',
-                'deskripsi' => 'Melatih kepekaan estetika melalui prinsip tata letak, tipografi, ilustrasi digital, fotografi, dan perancangan media komunikasi kreatif. Cocok untuk persiapan menuju Desain Komunikasi Visual, Desain Produk, maupun Arsitektur.',
+                'kode' => 'PIL-SOS',
+                'nama' => 'Sosiologi',
+                'rumpun' => 'Sosial Humaniora',
+                'kode_riasec' => 'SAE',
+                'deskripsi' => 'Menganalisis struktur sosial, interaksi masyarakat, perubahan sosial, serta metode penelitian sosial kualitatif melalui observasi lapangan. Mendukung peminatan ke Psikologi, Ilmu Komunikasi, Hukum, dan Ilmu Sosial.',
                 'status_validasi' => 'tervalidasi',
             ],
             [
-                'kode' => 'PIL-SOS',
-                'nama' => 'Sosiologi & Antropologi',
+                'kode' => 'PIL-ANT',
+                'nama' => 'Antropologi',
                 'rumpun' => 'Sosial Humaniora',
-                'kode_riasec' => 'SAE',
-                'deskripsi' => 'Menganalisis struktur sosial, keragaman budaya, perubahan masyarakat, serta metode penelitian sosial kualitatif melalui observasi lapangan. Mendukung peminatan ke Psikologi, Ilmu Komunikasi, Hukum, dan Ilmu Sosial.',
+                'kode_riasec' => 'ASI',
+                'deskripsi' => 'Mempelajari keragaman budaya, etnografi, bahasa, dan perilaku manusia dalam konteks masyarakat lokal maupun global. Cocok bagi calon mahasiswa Antropologi, Sosiologi, Hubungan Internasional, dan Ilmu Budaya.',
                 'status_validasi' => 'tervalidasi',
             ],
             [
                 'kode' => 'PIL-EKO',
-                'nama' => 'Ekonomi & Kewirausahaan',
+                'nama' => 'Ekonomi',
                 'rumpun' => 'Ekonomi & Bisnis',
                 'kode_riasec' => 'ECS',
-                'deskripsi' => 'Mempelajari mekanisme pasar, manajemen usaha kecil-menengah, strategi pemasaran digital, perencanaan bisnis (business plan), dan literasi investasi. Ideal bagi calon mahasiswa Manajemen, Bisnis Digital, dan Ilmu Ekonomi.',
+                'deskripsi' => 'Mempelajari mekanisme pasar, manajemen usaha, akuntansi dasar, kebijakan ekonomi, serta literasi keuangan dan investasi. Ideal bagi calon mahasiswa Manajemen, Akuntansi, Bisnis Digital, dan Ilmu Ekonomi.',
                 'status_validasi' => 'tervalidasi',
             ],
             [
-                'kode' => 'PIL-AKT',
-                'nama' => 'Akuntansi Keuangan',
-                'rumpun' => 'Ekonomi & Bisnis',
-                'kode_riasec' => 'CEI',
-                'deskripsi' => 'Membahas siklus akuntansi perusahaan jasa dan dagang, penyusunan neraca dan laporan laba rugi, analisis rasio keuangan, serta dasar perpajakan. Relevan untuk studi lanjut Akuntansi, Perbankan, dan Administrasi Keuangan.',
+                'kode' => 'PIL-GEO',
+                'nama' => 'Geografi',
+                'rumpun' => 'Sosial Humaniora',
+                'kode_riasec' => 'IRS',
+                'deskripsi' => 'Mengkaji sistem informasi geografis (SIG), penginderaan jauh, dinamika wilayah, serta perencanaan tata ruang dan lingkungan. Relevan untuk studi Perencanaan Wilayah & Kota, Geografi, dan Teknik Geodesi.',
                 'status_validasi' => 'tervalidasi',
             ],
             [
                 'kode' => 'PIL-BING',
-                'nama' => 'Bahasa Inggris Komunikasi',
+                'nama' => 'Bahasa Inggris Tingkat Lanjut',
                 'rumpun' => 'Bahasa & Sastra',
                 'kode_riasec' => 'ASE',
                 'deskripsi' => 'Mengasah keterampilan presentasi profesional, debat argumentatif, penulisan esai akademik, dan komunikasi lintas budaya dalam bahasa Inggris. Mendukung program studi Hubungan Internasional, Sastra, dan Pendidikan Bahasa.',
-                'status_validasi' => 'menunggu',
+                'status_validasi' => 'tervalidasi',
+            ],
+            [
+                'kode' => 'PIL-04',
+                'nama' => 'Bahasa Indonesia Tingkat Lanjut',
+                'rumpun' => 'Bahasa & Sastra',
+                'kode_riasec' => 'SAE',
+                'deskripsi' => 'Memperdalam penulisan ilmiah, analisis sastra, retorika, dan penyuntingan teks akademik maupun jurnalistik. Mendukung studi lanjut Pendidikan Bahasa, Sastra, Komunikasi, dan Hukum.',
+                'status_validasi' => 'tervalidasi',
+            ],
+            [
+                'kode' => 'BA-01',
+                'nama' => 'Bahasa Jerman',
+                'kelompok' => 'Bahasa Asing',
+                'rumpun' => 'Bahasa & Sastra',
+                'kode_riasec' => 'ASI',
+                'deskripsi' => 'Mempelajari tata bahasa, kosakata, percakapan, serta pemahaman budaya Jerman untuk persiapan studi lanjut dan komunikasi internasional.',
+                'status_validasi' => 'tervalidasi',
+            ],
+            [
+                'kode' => 'BA-02',
+                'nama' => 'Bahasa Jepang',
+                'kelompok' => 'Bahasa Asing',
+                'rumpun' => 'Bahasa & Sastra',
+                'kode_riasec' => 'AIS',
+                'deskripsi' => 'Mempelajari aksara Hiragana, Katakana, Kanji dasar, tata bahasa, dan komunikasi sehari-hari dalam bahasa Jepang beserta pengenalan budayanya.',
+                'status_validasi' => 'tervalidasi',
+            ],
+            [
+                'kode' => 'BA-03',
+                'nama' => 'Bahasa Mandarin',
+                'kelompok' => 'Bahasa Asing',
+                'rumpun' => 'Bahasa & Sastra',
+                'kode_riasec' => 'AES',
+                'deskripsi' => 'Mempelajari pelafalan nada (pinyin), penulisan karakter Hanzi dasar, percakapan bisnis dan harian, serta wawasan budaya Tiongkok.',
+                'status_validasi' => 'tervalidasi',
+            ],
+            [
+                'kode' => 'BA-04',
+                'nama' => 'Bahasa Arab',
+                'kelompok' => 'Bahasa Asing',
+                'rumpun' => 'Bahasa & Sastra',
+                'kode_riasec' => 'SAI',
+                'deskripsi' => 'Mempelajari kaidah nahwu-sharaf dasar, kosa kata, keterampilan membaca teks, dan percakapan bahasa Arab fusha maupun sehari-hari.',
+                'status_validasi' => 'tervalidasi',
             ],
         ];
+
+        $unusedMapelIds = Mapel::whereIn('kode', ['PIL-DES', 'PIL-AKT'])->pluck('id_mapel');
+        if ($unusedMapelIds->isNotEmpty()) {
+            \App\Models\RekomendasiSepuluh::whereIn('id_mapel', $unusedMapelIds)->delete();
+            Mapel::whereIn('id_mapel', $unusedMapelIds)->delete();
+        }
 
         foreach ($mapelData as $item) {
             $dimensiKode = substr($item['kode_riasec'], 0, 1);
@@ -207,7 +257,7 @@ class RiasecMasterSeeder extends Seeder
                 [
                     'id_dimensi' => $dimensiIds[$dimensiKode],
                     'nama' => $item['nama'],
-                    'kelompok' => 'Pilihan',
+                    'kelompok' => $item['kelompok'] ?? 'Pilihan',
                     'rumpun' => $item['rumpun'],
                     'kode_riasec' => $item['kode_riasec'],
                     'deskripsi' => $item['deskripsi'],

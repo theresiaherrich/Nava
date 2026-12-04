@@ -54,7 +54,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex flex-wrap gap-1 max-w-xs">
                                         @forelse($item->programStudi as $prd)
-                                            <span class="px-2 py-0.5 bg-sky-50 text-[#089BD5] text-[10px] rounded-md">{{ $prd->nama }}</span>
+                                            <span class="px-2 py-0.5 bg-sky-100/80 text-sky-800 border border-sky-200 font-semibold text-[10px] rounded-md">{{ $prd->nama }}</span>
                                         @empty
                                             <span class="text-[10px] text-gray-400 italic">-</span>
                                         @endforelse

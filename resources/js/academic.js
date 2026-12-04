@@ -198,7 +198,7 @@ Alpine.data('portalAkademik', (prefix, mode, rombel) => page({
     },
     async load() {
         this.data = null;
-        const path = mode === 'detail' ? '/nilai/' + rombel : '/' + mode;
+        const path = mode === 'detail' ? '/nilai/' + rombel : (mode === 'rapor' ? '/riwayat' : '/' + mode);
         this.data = await read('/portal' + path + this.params);
     },
 }));

@@ -6,6 +6,7 @@
     'academicYears' => null,            // daftar pilihan tahun ajaran; null = hanya tahun aktif
     'notifications' => [],              // [['judul','keterangan','waktu','baru' => bool, 'url' => opsional]]
     'searchPlaceholder' => 'Cari siswa (nama / NISN)...',
+    'searchMode' => 'siswa',            // siswa = cari data siswa (staf); menu = cari menu sidebar saja (siswa & orang tua); none = tanpa pencarian
     'searchAction' => '#',              // TODO (backend): arahkan ke route pencarian siswa
     'profileUrl' => '#',                // TODO (backend): route profil
 ])
@@ -39,19 +40,25 @@
         {!! $svg('menu') !!}
     </button>
 
-    {{-- Pencarian --}}
-    <form class="tb-search" action="{{ $searchAction }}" method="GET" role="search" data-tb-search>
+    {{-- Pencarian: siswa & orang tua hanya mencari menu sendiri (di sisi browser, tanpa data siswa lain). --}}
+    @if ($searchMode !== 'none')
+    <form class="tb-search relative" action="{{ $searchAction }}" method="GET" role="search" data-tb-search data-tb-mode="{{ $searchMode }}">
         <button type="button" class="tb-search__toggle" data-tb-search-toggle aria-label="Buka pencarian">
             {!! $svg('search') !!}
         </button>
         <label class="tb-search__field">
             {!! $svg('search', 'tb-icon tb-search__icon') !!}
-            <span class="tb-sr">Cari siswa</span>
-            <input type="search" name="q" class="tb-search__input" placeholder="{{ $searchPlaceholder }}"
+            <span class="tb-sr">{{ $searchMode === 'menu' ? 'Cari menu' : 'Cari siswa' }}</span>
+            <input type="search" name="q" class="tb-search__input" placeholder="{{ $searchMode === 'menu' ? 'Cari menu...' : $searchPlaceholder }}"
                    autocomplete="off" data-tb-search-input>
             <kbd class="tb-kbd" data-tb-kbd title="Pintasan keyboard">⌘K</kbd>
         </label>
+        <ul class="absolute top-full right-0 left-0 z-50 mt-2 max-h-80 overflow-y-auto rounded-control border border-line bg-surface p-1 shadow-card" data-tb-results hidden></ul>
+        <template data-tb-result-tpl>
+            <li><a class="block rounded-md px-3 py-2 text-sm text-ink-2 hover:bg-primary-faint"></a></li>
+        </template>
     </form>
+    @endif
 
     <div class="tb-actions">
         {{-- Tahun ajaran --}}

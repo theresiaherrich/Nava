@@ -51,5 +51,6 @@ Route::prefix('portal')->middleware('role:SISWA,ORANG_TUA')->group(function () {
     Route::get('/nilai', [PortalController::class, 'nilai']);
     Route::get('/nilai/{rombel}', [PortalController::class, 'nilaiDetail']);
     Route::get('/rapor', [PortalController::class, 'rapor']);
+    Route::get('/riwayat', [PortalController::class, 'riwayat']);
     Route::get('/rapor/{rapor}/unduh', [PortalController::class, 'unduh']);
 });

@@ -73,6 +73,17 @@
                 </button>
             </form>
 
+            @if (app()->environment('local'))
+                <div class="mt-7 border-t border-line pt-5">
+                    <p class="text-[11px] font-bold tracking-wide text-muted uppercase">Mode demo</p>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        @foreach (['Admin' => 'operator', 'Guru' => 'guru_mapel', 'Wali Kelas' => 'wali_kelas', 'Orang Tua' => 'ortu_demo', 'Siswa' => 'siswa_demo'] as $label => $akun)
+                            <button type="button" data-demo="{{ $akun }}" class="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-primary-faint">{{ $label }}</button>
+                        @endforeach
+                    </div>
+                    <p class="mt-2 text-xs text-muted">Pilih peran untuk mengisi nama pengguna. Kata sandi demo ada di NAVA_DEMO_PASSWORD.</p>
+                </div>
+            @endif
         </div>
 
         <footer class="mt-10 text-center text-xs text-muted">
@@ -82,5 +93,13 @@
         </footer>
     </main>
 </div>
+<script>
+    document.querySelectorAll('[data-demo]').forEach(function (tombol) {
+        tombol.addEventListener('click', function () {
+            document.getElementById('username').value = tombol.dataset.demo;
+            document.getElementById('password').focus();
+        });
+    });
+</script>
 </body>
 </html>

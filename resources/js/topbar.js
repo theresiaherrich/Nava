@@ -61,6 +61,51 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!searchInput.value) searchForm.classList.remove('is-open');
     });
 
+    /* Mode "menu": siswa & orang tua hanya mencari menu di sidebar (tanpa request ke server). */
+    if (searchForm.dataset.tbMode === 'menu') {
+        const hasil = bar.querySelector('[data-tb-results]');
+        const templateItem = bar.querySelector('[data-tb-result-tpl]');
+
+        const daftarMenu = () => {
+            const tautan = [...document.querySelectorAll('#app-sidebar a[href]')]
+                .map((a) => ({
+                    label: a.textContent.replace(/\s+/g, ' ').trim().replace(/^A\d\s*/, ''),
+                    href: a.getAttribute('href'),
+                }))
+                .filter((m) => m.href && m.href !== '#' && m.label);
+            return tautan.filter((m, i) => tautan.findIndex((x) => x.href === m.href) === i);
+        };
+
+        const tampilkanHasil = () => {
+            const kata = searchInput.value.trim().toLowerCase();
+            hasil.innerHTML = '';
+            if (!kata) {
+                hasil.hidden = true;
+                return;
+            }
+            const cocok = daftarMenu().filter((m) => m.label.toLowerCase().includes(kata));
+            if (!cocok.length) {
+                hasil.innerHTML = '<li class="px-3 py-2 text-sm text-muted">Menu tidak ditemukan</li>';
+            }
+            cocok.forEach((m) => {
+                const item = templateItem.content.firstElementChild.cloneNode(true);
+                const tautan = item.querySelector('a');
+                tautan.href = m.href;
+                tautan.textContent = m.label;
+                hasil.appendChild(item);
+            });
+            hasil.hidden = false;
+        };
+
+        searchInput.addEventListener('input', tampilkanHasil);
+        searchInput.addEventListener('blur', () => setTimeout(() => { hasil.hidden = true; }, 150));
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pertama = hasil.querySelector('a');
+            if (pertama) window.location.href = pertama.getAttribute('href');
+        });
+    }
+
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();

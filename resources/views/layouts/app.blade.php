@@ -27,6 +27,7 @@
         <x-topbar
             :role="$roles[$activeRole] ?? ($account?->role ?? '')"
             :academic-year="$academicYear"
+            :search-mode="in_array($activeRole, ['SISWA', 'ORANG_TUA'], true) ? 'menu' : 'siswa'"
             :profile-url="route('password.change')" />
         @yield('content')
         <x-ui.toast-stack />

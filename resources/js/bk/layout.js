@@ -19,13 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.key === 'Escape') setOpen(false);
   });
   window.matchMedia('(min-width: 769px)').addEventListener('change', (event) => { if(event.matches) setOpen(false); });
-  sidebar.querySelectorAll('.sb-toggle').forEach((button) => {
-    button.addEventListener('click', () => {
-      const group = button.closest('.sb-group');
-      const open = group?.classList.toggle('is-open') ?? false;
-      button.setAttribute('aria-expanded', String(open));
-    });
-  });
   const input = document.getElementById('a3-menu-search');
   const results = document.getElementById('a3-search-results');
   const links = [...sidebar.querySelectorAll('.sb-sub[href], .sb-brand[href]')];

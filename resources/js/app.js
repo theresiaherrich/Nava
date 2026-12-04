@@ -1,4 +1,4 @@
-import Alpine from 'alpinejs';
+﻿import Alpine from 'alpinejs';
 import focus from '@alpinejs/focus';
 
 /**
@@ -74,10 +74,10 @@ Alpine.store('ref', {
     },
 });
 
-/** $angka(2010) → "2.010" */
+/** $angka(2010) â†’ "2.010" */
 Alpine.magic('angka', () => (n) => Number(n ?? 0).toLocaleString('id-ID'));
 
-/** $tanggal('2026-10-30') → "30 Oktober 2026"; $tanggal(iso, true) → "30 Okt 2026" */
+/** $tanggal('2026-10-30') â†’ "30 Oktober 2026"; $tanggal(iso, true) â†’ "30 Okt 2026" */
 Alpine.magic('tanggal', () => (iso, pendek = false) => {
     if (!iso) return '';
     const [y, m, d] = iso.split('-').map(Number);
@@ -91,8 +91,8 @@ Alpine.plugin(focus);
 // Alpine.data() yang didaftarkan file JS halaman sudah tersedia.
 document.addEventListener('DOMContentLoaded', () => Alpine.start());
 
-// ─── Topbar modul A3 (BK) (<x-topbar>); dijaga data-tb-bound agar tidak terikat dua kali dengan resources/js/topbar.js ───
-// Topbar (<x-topbar>): dropdown, pencarian, dan pintasan Ctrl/⌘ + K.
+// â”€â”€â”€ Topbar modul A3 (BK) (<x-topbar>); dijaga data-tb-bound agar tidak terikat dua kali dengan resources/js/topbar.js â”€â”€â”€
+// Topbar (<x-topbar>): dropdown, pencarian, dan pintasan Ctrl/âŒ˜ + K.
 document.addEventListener('DOMContentLoaded', () => {
     const bar = document.querySelector('[data-topbar]');
     if (!bar || bar.dataset.tbBound === '1') return;

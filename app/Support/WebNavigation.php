@@ -45,7 +45,7 @@ class WebNavigation
             ],
             'KESISWAAN' => ['/kesiswaan/dashboard' => 'Dashboard Kesiswaan', '/kesiswaan/ekskul' => 'Predikat Ekstrakurikuler'],
             'BUDAYA_POSITIF' => ['/jadwal-mengajar' => 'Jadwal Mengajar'],
-            'SISWA' => ['/siswa/beranda' => 'Beranda', '/siswa/nilai' => 'Nilai per Mapel', '/siswa/rapor' => 'Rapor Saya'],
+            'SISWA' => ['/siswa/beranda' => 'Beranda', '/siswa/nilai' => 'Nilai per Mapel', '/siswa/rapor' => 'Rapor Saya', '/siswa/riwayat-rapor' => 'Riwayat Rapor'],
             'ORANG_TUA' => ['/orang-tua/beranda' => 'Beranda', '/orang-tua/nilai' => 'Nilai Anak', '/orang-tua/rapor' => 'Rapor Anak'],
             default => [],
         };

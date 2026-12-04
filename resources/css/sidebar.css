@@ -122,6 +122,12 @@
 }
 .sb-item.is-active .sb-item__code { opacity: 1; }
 
+/* Grup menu utama: pink selama submenu terbuka. Warna hanya ditentukan kelas is-open pada .sb-group. */
+.sb-group.is-open > .sb-toggle {
+    background: linear-gradient(90deg, var(--sb-pink-1), var(--sb-pink-2));
+    box-shadow: 0 6px 14px rgba(232, 20, 126, .35);
+}
+
 /* Aktif: submenu (biru terang + garis putih di kiri) */
 .sb-sub.is-active {
     font-weight: 400;

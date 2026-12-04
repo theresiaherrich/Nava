@@ -298,7 +298,7 @@
                 <div class="sb-group {{ $groupActive ? 'is-open' : '' }}">
                     @if (count($items))
                         <button type="button"
-                                class="sb-item sb-toggle {{ $groupActive ? 'is-active' : '' }}"
+                                class="sb-item sb-toggle"
                                 aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
                             {!! $svg($m['icon']) !!}
                             <span class="sb-item__text">{{ $m['label'] }}</span>
@@ -387,11 +387,22 @@
         var sb = document.getElementById('app-sidebar');
         if (!sb) return;
 
-        // Buka/tutup submenu
+        // Buka/tutup submenu. Hanya satu grup yang terbuka: grup lain otomatis tertutup.
         sb.addEventListener('click', function (e) {
             var btn = e.target.closest('.sb-toggle');
             if (!btn) return;
-            var open = btn.parentNode.classList.toggle('is-open');
+            var group = btn.parentNode;
+            var open = !group.classList.contains('is-open');
+
+            sb.querySelectorAll('.sb-group.is-open').forEach(function (other) {
+                if (other === group) return;
+                other.classList.remove('is-open');
+                var otherBtn = other.querySelector('.sb-toggle');
+                if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+            });
+
+            sb.querySelectorAll('.sb-item.is-active:not(.sb-toggle)').forEach(function (el) { el.classList.remove('is-active'); });
+            group.classList.toggle('is-open', open);
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
 

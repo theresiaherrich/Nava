@@ -27,6 +27,8 @@ class DemoAccountTest extends TestCase
         'guru_bk' => ['/bk/dashboard', ['Dashboard Guru BK'], []],
         'budaya_positif' => ['/presensi/budaya-positif', [], []],
         'siswa_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
+        'siswa_xi_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
+        'siswa_xii_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
         'ortu_demo' => ['/orang-tua/beranda', ['Nilai Anak', 'Rapor Anak'], ['/api/portal/anak']],
     ];
 

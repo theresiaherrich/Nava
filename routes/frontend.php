@@ -70,6 +70,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
                 Route::view('/nilai', 'academic.portal', ['prefix' => $prefix, 'mode' => 'nilai']);
                 Route::view('/nilai/{rombel}', 'academic.portal', ['prefix' => $prefix, 'mode' => 'detail'])->whereNumber('rombel');
                 Route::view('/rapor', 'academic.portal', ['prefix' => $prefix, 'mode' => 'rapor']);
+                Route::view('/riwayat-rapor', 'academic.portal', ['prefix' => $prefix, 'mode' => 'riwayat']);
             });
         }
     });

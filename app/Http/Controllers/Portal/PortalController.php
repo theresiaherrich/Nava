@@ -48,6 +48,7 @@ class PortalController extends Controller
             'semester' => $semester->only(['id_semester', 'nama']),
             'rata_rata' => $mapel->whereNotNull('nilai_akhir')->avg('nilai_akhir') !== null ? round($mapel->whereNotNull('nilai_akhir')->avg('nilai_akhir'), 2) : null,
             'jumlah_perlu_penguatan' => $mapel->sum('perlu_penguatan'),
+            'mapel' => $mapel->values(),
             'rapor_terbit_terbaru' => $this->raporTerbit($siswa->id_siswa)->first(),
         ]);
     }
@@ -104,6 +105,50 @@ class PortalController extends Controller
         return $raporController->pdf($rapor, $request->boolean('pratinjau'));
     }
 
+    /** Riwayat rapor: rapor terbit milik siswa, ditambah rapor semester aktif yang belum terbit. */
+    public function riwayat(Request $request): JsonResponse
+    {
+        $siswa = RaporAccess::siswaPortal($request->integer('id_siswa') ?: null);
+        $semester = AcademicAccess::semesterAktif();
+        $anggota = RiwayatKelas::with('kelas:id_kelas,nama,tingkat')
+            ->where('id_siswa', $siswa->id_siswa)->where('id_semester', $semester->id_semester)->first();
+
+        $terbit = Rapor::with(['periode.semester.tahunAjaran', 'riwayatKelas.kelas:id_kelas,nama'])
+            ->where('status', 'terbit')
+            ->whereHas('riwayatKelas', fn ($q) => $q->where('id_siswa', $siswa->id_siswa))
+            ->orderByDesc('waktu_terbit')->get()
+            ->map(fn (Rapor $r) => [
+                'id_rapor' => $r->id_rapor,
+                'tahun_ajaran' => $r->periode->semester->tahunAjaran->nama,
+                'semester' => $r->periode->semester->nama,
+                'jenis' => $r->periode->jenis,
+                'kelas' => $r->riwayatKelas->kelas?->nama,
+                'versi' => $r->versi,
+                'waktu_terbit' => $r->waktu_terbit,
+                'status' => 'terbit',
+            ]);
+
+        $belumTerbit = collect();
+        if ($anggota) {
+            $sudah = $terbit->where('semester', $semester->nama)->pluck('jenis')->all();
+            $belumTerbit = PeriodeNilai::with('semester.tahunAjaran')
+                ->where('id_semester', $semester->id_semester)->urutJenis()->get()
+                ->reject(fn (PeriodeNilai $p) => in_array($p->jenis, $sudah, true))
+                ->map(fn (PeriodeNilai $p) => [
+                    'id_rapor' => null,
+                    'tahun_ajaran' => $p->semester->tahunAjaran->nama,
+                    'semester' => $p->semester->nama,
+                    'jenis' => $p->jenis,
+                    'kelas' => $anggota->kelas?->nama,
+                    'versi' => null,
+                    'waktu_terbit' => null,
+                    'status' => 'belum_terbit',
+                ]);
+        }
+
+        return $this->ok($terbit->concat($belumTerbit)->values());
+    }
+
     private function ringkasMapel(RiwayatKelas $anggota)
     {
         $peserta = SiswaRombel::with(['rombel.mapel', 'rombel.tp'])->where('id_riwayat_kelas', $anggota->id_riwayat_kelas)->get();
@@ -116,7 +161,8 @@ class PortalController extends Controller
 
             return [
                 'id_rombel' => $p->id_rombel,
-                'mapel' => $m->only(['id_mapel', 'kode', 'nama']),
+                'mapel' => $m->only(['id_mapel', 'kode', 'nama', 'kelompok']),
+                'kktp' => (float) ($m->kktp_default ?? config('siakad.kktp_default')),
                 'perlu_penguatan' => $p->rombel->tp->filter(fn (Tp $t) => ($v = $n->get($t->id_tp)?->nilai) !== null && $v < $t->kktpEfektif($m))->count(),
             ] + NilaiService::hitung($p->rombel->tp, $n, $sts ? (int) $sts : null);
         })->sortBy(fn ($x) => $x['mapel']['nama']);

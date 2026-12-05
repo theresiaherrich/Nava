@@ -93,6 +93,22 @@
                                 </td>
                                 <td class="px-4 py-3 align-middle">
                                     <div class="flex items-center gap-1.5">
+                                        {{-- Lihat --}}
+                                        <button type="button" x-data
+                                            x-on:click="$dispatch('set-lihat-soal', {
+                                                kode: @js($item->dimensi->kode ?? '-'),
+                                                dimensi: @js($item->dimensi->nama ?? '-'),
+                                                teks: @js($item->teks),
+                                                aktif: $el.closest('tr')?.dataset.bkSoalAktif === '1',
+                                            }); $dispatch('open-modal', 'lihat-soal')"
+                                            title="Lihat Detail" aria-label="Lihat Detail"
+                                            class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                        </button>
+
                                         {{-- Edit --}}
                                         <button type="button" x-data
                                             x-on:click="$dispatch('set-edit-soal', {
@@ -286,5 +302,27 @@
             <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-soal'))"></div>
         @endif
     @endif
+
+    {{-- Pop-up Lihat Soal --}}
+    <x-ui.modal name="lihat-soal" title="Detail Soal RIASEC" width="max-w-[520px]">
+        <div x-data="{ detail: { kode: '', dimensi: '', teks: '', aktif: true } }"
+             x-on:set-lihat-soal.window="detail = $event.detail"
+             class="space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 bg-sky-100 text-sky-800 text-[11px] font-black rounded-lg" x-text="detail.kode"></span>
+                    <span class="font-bold text-slate-800" x-text="detail.dimensi"></span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                      :class="detail.aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'"
+                      x-text="detail.aktif ? 'Aktif' : 'Nonaktif'"></span>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-slate-800 leading-relaxed" x-text="detail.teks"></div>
+            <div class="pt-2 flex justify-end border-t border-gray-100">
+                <button type="button" x-on:click="$dispatch('close-modal', 'lihat-soal')"
+                    class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-200 transition">Tutup</button>
+            </div>
+        </div>
+    </x-ui.modal>
 
 </x-layouts.admin>

@@ -85,6 +85,22 @@
                                 <td class="px-4 py-3 align-middle">
                                     <div class="flex items-center gap-1.5">
                                         <button type="button" x-data
+                                            x-on:click="$dispatch('set-lihat-mapel', @js([
+                                                'kode' => $item->kode,
+                                                'nama' => $item->nama,
+                                                'rumpun' => $item->rumpun ?? ($item->kelompok ?? '-'),
+                                                'kode_riasec' => $item->kode_riasec ?? '-',
+                                                'status' => ucfirst(str_replace('_', ' ', $item->status_validasi ?? '-')),
+                                                'deskripsi' => $item->deskripsi ?? '-',
+                                            ])); $dispatch('open-modal', 'lihat-mapel')"
+                                            title="Lihat Detail" aria-label="Lihat Detail"
+                                            class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" x-data
                                             x-on:click="$dispatch('set-edit-mapel', @js([
                                                 'action' => route('admin.mapel.update', $item->id_mapel),
                                                 'kode' => $item->kode,
@@ -273,5 +289,29 @@
             <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-mapel'))"></div>
         @endif
     @endif
+
+    {{-- Pop-up Lihat Mapel Pilihan --}}
+    <x-ui.modal name="lihat-mapel" title="Detail Mata Pelajaran Pilihan" width="max-w-[540px]">
+        <div x-data="{ detail: { kode: '', nama: '', rumpun: '', kode_riasec: '', status: '', deskripsi: '' } }"
+             x-on:set-lihat-mapel.window="detail = $event.detail"
+             class="space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-[10px] font-mono text-gray-400" x-text="detail.kode"></span>
+                    <h3 class="text-sm font-bold text-slate-900" x-text="detail.nama"></h3>
+                </div>
+                <span class="px-2.5 py-1 bg-sky-100 text-sky-800 font-black tracking-widest rounded-lg" x-text="detail.kode_riasec"></span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-600">
+                <span class="px-2 py-0.5 bg-slate-100 rounded-md font-semibold" x-text="detail.rumpun"></span>
+                <span class="px-2 py-0.5 bg-slate-100 rounded-md font-semibold" x-text="detail.status"></span>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-slate-700 leading-relaxed" x-text="detail.deskripsi || '-'"></div>
+            <div class="pt-2 flex justify-end border-t border-gray-100">
+                <button type="button" x-on:click="$dispatch('close-modal', 'lihat-mapel')"
+                    class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-200 transition">Tutup</button>
+            </div>
+        </div>
+    </x-ui.modal>
 
 </x-layouts.admin>

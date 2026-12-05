@@ -31,3 +31,11 @@ Thumbs.db
 /vendor/
 /node_modules/
 docs/*.pdf
+
+# WhatsApp service
+whatsapp-service/node_modules/
+whatsapp-service/.wwebjs_auth/
+whatsapp-service/.wwebjs_cache/
+whatsapp-service/.env
+whatsapp-service/.env.*
+!whatsapp-service/.env.example

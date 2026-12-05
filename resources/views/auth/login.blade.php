@@ -73,11 +73,11 @@
                 </button>
             </form>
 
-            @if (app()->environment('local'))
+            @if (app()->environment('local') || env('NAVA_DEMO_LOGIN', true))
                 <div class="mt-7 border-t border-line pt-5">
-                    <p class="text-[11px] font-bold tracking-wide text-muted uppercase">Mode demo</p>
+                    <p class="text-[11px] font-bold tracking-wide text-muted uppercase">Mode demo A3 (BK)</p>
                     <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach (['Admin' => 'operator', 'Guru' => 'guru_mapel', 'Wali Kelas' => 'wali_kelas', 'Orang Tua' => 'ortu_demo', 'Siswa' => 'siswa_demo'] as $label => $akun)
+                        @foreach (['Admin BK' => 'operator', 'Guru BK' => 'guru_bk', 'Siswa X' => 'siswa_demo', 'Siswa XI' => 'siswa_xi_demo', 'Siswa XII' => 'siswa_xii_demo'] as $label => $akun)
                             <button type="button" data-demo="{{ $akun }}" class="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-primary-faint">{{ $label }}</button>
                         @endforeach
                     </div>

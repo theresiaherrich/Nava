@@ -90,4 +90,44 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // Live filter tabel A3 di sisi browser tanpa reload halaman.
+  document.querySelectorAll('[data-bk-table-search]').forEach((searchEl) => {
+    const tableId = searchEl.dataset.bkTableSearch;
+    const table = document.getElementById(tableId);
+    const tbody = table?.querySelector('tbody');
+    if (!tbody) return;
+
+    const filterRows = () => {
+      const q = searchEl.value.trim().toLocaleLowerCase('id');
+      const rows = [...tbody.querySelectorAll('tr:not([data-bk-empty-row])')];
+      let visible = 0;
+
+      rows.forEach((row) => {
+        const match = !q || row.textContent.toLocaleLowerCase('id').includes(q);
+        row.hidden = !match;
+        if (match) visible++;
+      });
+
+      let emptyRow = tbody.querySelector('[data-bk-empty-row]');
+      if (visible === 0 && rows.length > 0) {
+        if (!emptyRow) {
+          emptyRow = document.createElement('tr');
+          emptyRow.dataset.bkEmptyRow = '1';
+          const td = document.createElement('td');
+          td.colSpan = table.querySelectorAll('thead th').length || 6;
+          td.className = 'px-4 py-8 text-center text-xs text-slate-400';
+          td.textContent = 'Data tidak ditemukan untuk kata kunci tersebut.';
+          emptyRow.appendChild(td);
+          tbody.appendChild(emptyRow);
+        }
+        emptyRow.hidden = false;
+      } else if (emptyRow) {
+        emptyRow.hidden = true;
+      }
+    };
+
+    searchEl.addEventListener('input', filterRows);
+    if (searchEl.value.trim()) filterRows();
+  });
 });

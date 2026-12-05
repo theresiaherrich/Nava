@@ -78,7 +78,14 @@
                     Diselesaikan pada {{ $sesiTes->waktu_mulai ? \Carbon\Carbon::parse($sesiTes->waktu_mulai)->locale('id')->isoFormat('D MMMM Y, HH:mm') : '-' }} · Kenali pola minat dominanmu sebagai panduan studi.
                 </p>
             </div>
-            <div class="flex items-center gap-3 flex-none">
+            <div class="flex items-center gap-2.5 flex-none">
+                <a href="{{ route('siswa.hasil.pdf', request()->only('sesi')) }}"
+                    class="px-4 py-2 bg-[#089bd5] hover:bg-[#0782b3] rounded-xl text-white text-xs font-bold font-['Plus_Jakarta_Sans'] transition flex items-center gap-1.5 w-fit shadow-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Unduh PDF
+                </a>
                 <a href="{{ route('siswa.riwayat-tes') }}"
                     class="px-4 py-2 bg-white rounded-xl outline outline-[0.80px] outline-slate-200 text-slate-600 text-xs font-bold font-['Plus_Jakarta_Sans'] hover:bg-gray-50 transition flex items-center gap-1.5 w-fit shadow-2xs">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -129,20 +136,81 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
         {{-- Kolom Kiri: Visualisasi Peta Minat RIASEC --}}
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        @php
+            $radarOrder = ['R', 'I', 'A', 'S', 'E', 'C'];
+            $cx = 140;
+            $cy = 122;
+            $maxR = 78;
+            $radarPoints = [];
+            $radarDots = [];
+            foreach ($radarOrder as $idx => $kode) {
+                $angle = deg2rad(-90 + ($idx * 60));
+                $val = min(100, max(12, round($skorPerKode[$kode] ?? 0)));
+                $r = $maxR * ($val / 100);
+                $px = round($cx + $r * cos($angle), 1);
+                $py = round($cy + $r * sin($angle), 1);
+                $radarPoints[] = "{$px},{$py}";
+                $lx = round($cx + ($maxR + 22) * cos($angle), 1);
+                $ly = round($cy + ($maxR + 20) * sin($angle), 1);
+                $radarDots[] = [
+                    'kode' => $kode,
+                    'x' => $px,
+                    'y' => $py,
+                    'ax' => round($cx + $maxR * cos($angle), 1),
+                    'ay' => round($cy + $maxR * sin($angle), 1),
+                    'lx' => $lx,
+                    'ly' => $ly,
+                    'persen' => min(100, max(0, round($skorPerKode[$kode] ?? 0))),
+                    'color' => $dimensiData[$kode]['color'],
+                    'top' => in_array($kode, $hurufDominan),
+                ];
+            }
+        @endphp
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between" x-data="{ chartMode: 'radar' }">
             <div>
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center justify-between mb-4 gap-2">
                     <div>
                         <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest block mb-0.5">VISUALISASI</span>
                         <h2 class="text-sm font-bold text-slate-900">Peta Minat RIASEC</h2>
                     </div>
-                    <span class="px-2.5 py-1 bg-sky-50 text-sky-700 text-[10px] font-bold rounded-lg border border-sky-100">
-                        6 Dimensi
-                    </span>
+                    <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 text-[11px] font-bold">
+                        <button type="button" x-on:click="chartMode = 'radar'"
+                            :class="chartMode === 'radar' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                            class="px-2.5 py-1 rounded-lg transition cursor-pointer">Hexagon</button>
+                        <button type="button" x-on:click="chartMode = 'bar'"
+                            :class="chartMode === 'bar' ? 'bg-white text-sky-700 shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                            class="px-2.5 py-1 rounded-lg transition cursor-pointer">Batang</button>
+                    </div>
+                </div>
+
+                {{-- Chart Hexagon / Radar RIASEC --}}
+                <div x-show="chartMode === 'radar'" class="flex items-center justify-center py-1">
+                    <svg viewBox="0 0 280 245" class="w-full max-w-[290px] h-64" role="img" aria-label="Diagram Hexagon RIASEC">
+                        @foreach([0.33, 0.66, 1] as $scale)
+                            @php
+                                $ringPts = collect($radarOrder)->values()->map(function ($k, $idx) use ($cx, $cy, $maxR, $scale) {
+                                    $ang = deg2rad(-90 + ($idx * 60));
+                                    return round($cx + $maxR * $scale * cos($ang), 1) . ',' . round($cy + $maxR * $scale * sin($ang), 1);
+                                })->implode(' ');
+                            @endphp
+                            <polygon points="{{ $ringPts }}" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        @endforeach
+                        @foreach($radarDots as $dot)
+                            <line x1="{{ $cx }}" y1="{{ $cy }}" x2="{{ $dot['ax'] }}" y2="{{ $dot['ay'] }}" stroke="#e2e8f0" stroke-width="1" />
+                        @endforeach
+                        <polygon points="{{ implode(' ', $radarPoints) }}" fill="rgba(8, 155, 213, 0.20)" stroke="#089bd5" stroke-width="2.5" stroke-linejoin="round" />
+                        @foreach($radarDots as $dot)
+                            <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}" r="{{ $dot['top'] ? 5 : 3.5 }}" fill="{{ $dot['color'] }}" stroke="#ffffff" stroke-width="1.5" />
+                            <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] }}" text-anchor="middle" dominant-baseline="middle"
+                                  fill="{{ $dot['top'] ? '#0f172a' : '#64748b' }}" font-size="11" font-weight="800">
+                                {{ $dot['kode'] }} ({{ $dot['persen'] }}%)
+                            </text>
+                        @endforeach
+                    </svg>
                 </div>
 
                 {{-- Chart Diagram Batang Modern dengan Warna Khas Tiap Dimensi --}}
-                <div class="h-64 flex items-end justify-between gap-3 sm:gap-4 pt-8 pb-3 px-2">
+                <div x-show="chartMode === 'bar'" x-cloak class="h-64 flex items-end justify-between gap-3 sm:gap-4 pt-8 pb-3 px-2">
                     @foreach(['R','I','A','S','E','C'] as $kode)
                         @php
                             $skor = $skorPerKode[$kode] ?? 0;

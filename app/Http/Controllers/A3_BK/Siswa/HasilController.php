@@ -7,6 +7,7 @@ use App\Models\DimensiRiasec;
 use App\Models\RiwayatKelas;
 use App\Models\SesiTes;
 use App\Services\RekomendasiService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,6 +19,30 @@ class HasilController extends Controller
     public function __construct(private RekomendasiService $rekomendasiService) {}
 
     public function index(Request $request)
+    {
+        $resolved = $this->resolveSesiData($request);
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
+        }
+
+        return view('bk.siswa.hasil', $resolved);
+    }
+
+    public function unduhPdf(Request $request)
+    {
+        $resolved = $this->resolveSesiData($request);
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
+        }
+
+        $namaFile = 'hasil-riasec-' . str($resolved['siswa']->nama)->slug() . '.pdf';
+
+        return Pdf::loadView('bk.pdf.hasil-riasec', $resolved)
+            ->setPaper('a4', 'portrait')
+            ->download($namaFile);
+    }
+
+    private function resolveSesiData(Request $request): array|\Illuminate\Http\RedirectResponse
     {
         $ctx = $this->getKonteksSiswa();
         $tingkat = $ctx['riwayat']->kelas->tingkat;
@@ -75,13 +100,13 @@ class HasilController extends Controller
             }
         }
 
-        return view('bk.siswa.hasil', array_merge($ctx, compact(
+        return array_merge($ctx, compact(
             'tingkat',
             'sesiTes',
             'dimensi',
             'rekomendasiMapel',
             'rekomendasiProdi',
-        )));
+        ));
     }
 
     public function mapelPilihan(Request $request)

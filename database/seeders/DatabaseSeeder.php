@@ -13,15 +13,17 @@ class DatabaseSeeder extends Seeder
 
         $sandiContoh = config('siakad.seed_default_password') ?: config('siakad.demo_password');
 
-        // Data contoh (kelas, guru, siswa, nilai): hanya local/testing dan bila sandi contoh diisi.
-        if (app()->environment(['local', 'testing']) && filled($sandiContoh)) {
+        $allowDemoSeed = app()->environment('local') || filter_var(env('NAVA_DEMO_LOGIN', true), FILTER_VALIDATE_BOOLEAN);
+
+        // Data contoh (kelas, guru, siswa, nilai): diizinkan di local/testing atau saat NAVA_DEMO_LOGIN aktif.
+        if ((app()->environment('testing') || $allowDemoSeed) && filled($sandiContoh)) {
             $this->call(DevSeeder::class);
         } elseif (app()->environment('local')) {
             $this->command?->warn('Data contoh dilewati: isi NAVA_DEMO_PASSWORD di .env untuk membuat data dan akun contoh.');
         }
 
-        // Satu akun demo per peran: HANYA APP_ENV=local.
-        if (app()->environment('local') && filled(config('siakad.demo_password'))) {
+        // Satu akun demo per peran (termasuk akun A3 untuk demo hosting).
+        if ($allowDemoSeed && filled(config('siakad.demo_password'))) {
             $this->call(DemoAccountSeeder::class);
         }
     }

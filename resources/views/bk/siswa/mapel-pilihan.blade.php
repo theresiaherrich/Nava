@@ -12,32 +12,36 @@
     </div>
 
     {{-- Banner Kelas Info --}}
-    <div class="mb-6 p-5 rounded-2xl border flex items-center justify-between flex-wrap gap-4 shadow-xs"
-         style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-color: #bae6fd;">
-        <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl text-white flex items-center justify-center font-black text-base shadow-xs"
-                 style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
-                {{ $tingkat ?? 'X' }}
+    <div class="mb-5 p-4 sm:p-5 rounded-2xl text-white shadow-sm relative overflow-hidden"
+         style="background: linear-gradient(to bottom right, #09A3DE, #089BD5, #0688BC);">
+        <span class="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-white/15" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -bottom-20 right-24 w-36 h-36 rounded-full border border-white/20" aria-hidden="true"></span>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-white text-[#089BD5] flex items-center justify-center font-black text-base shadow-sm flex-none">
+                    {{ $tingkat ?? 'X' }}
+                </div>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-white/90 block mb-0.5">
+                        INFORMASI KELAS {{ $tingkat ?? 'X' }}
+                    </span>
+                    <p class="text-sm sm:text-base font-black text-white leading-tight">Pemetaan Minat Mata Pelajaran Pilihan</p>
+                    <p class="text-xs text-sky-50 mt-0.5">
+                        @if(($tingkat ?? 'X') === 'X')
+                            Rekomendasi mata pelajaran pilihan berdasarkan hasil asesmen minat RIASEC kamu saat ini.
+                        @else
+                            Riwayat rekomendasi mata pelajaran pilihan berdasarkan hasil asesmen minat saat Kelas X.
+                        @endif
+                    </p>
+                </div>
             </div>
-            <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block" style="color: #0369a1;">
-                    INFORMASI KELAS {{ $tingkat ?? 'X' }}
+            <div class="flex-none bg-white rounded-xl px-4 py-2 shadow-md ring-2 ring-white/25 flex flex-col items-start sm:items-center justify-center">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400">KODE RIASEC</span>
+                <span class="text-lg font-black font-mono tracking-widest text-[#089BD5]">
+                    {{ $sesiTesX->kode_dominan ?? $sesiTesX->kode_holland ?? '-' }}
                 </span>
-                <p class="text-xs font-bold text-slate-800">Pemetaan Minat Mata Pelajaran Pilihan</p>
-                <p class="text-[11px] text-slate-500">
-                    @if(($tingkat ?? 'X') === 'X')
-                        Rekomendasi mata pelajaran pilihan berdasarkan hasil asesmen minat RIASEC kamu saat ini.
-                    @else
-                        Riwayat rekomendasi mata pelajaran pilihan berdasarkan hasil asesmen minat saat Kelas X.
-                    @endif
-                </p>
             </div>
-        </div>
-        <div>
-            <span class="px-3 py-1.5 text-xs font-black font-mono tracking-widest rounded-xl border shadow-xs"
-                  style="background-color: #ffffff; color: #0369a1; border-color: #bae6fd;">
-                Profil: {{ $sesiTesX->kode_dominan ?? $sesiTesX->kode_holland ?? '-' }}
-            </span>
         </div>
     </div>
 

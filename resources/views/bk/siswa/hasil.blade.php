@@ -78,14 +78,7 @@
                     Diselesaikan pada {{ $sesiTes->waktu_mulai ? \Carbon\Carbon::parse($sesiTes->waktu_mulai)->locale('id')->isoFormat('D MMMM Y, HH:mm') : '-' }} · Kenali pola minat dominanmu sebagai panduan studi.
                 </p>
             </div>
-            <div class="flex items-center gap-2.5 flex-none">
-                <a href="{{ route('siswa.hasil.pdf', request()->only('sesi')) }}"
-                    class="px-4 py-2 bg-[#089bd5] hover:bg-[#0782b3] rounded-xl text-white text-xs font-bold font-['Plus_Jakarta_Sans'] transition flex items-center gap-1.5 w-fit shadow-xs">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    Unduh PDF
-                </a>
+            <div class="flex items-center gap-3 flex-none">
                 <a href="{{ route('siswa.riwayat-tes') }}"
                     class="px-4 py-2 bg-white rounded-xl outline outline-[0.80px] outline-slate-200 text-slate-600 text-xs font-bold font-['Plus_Jakarta_Sans'] hover:bg-gray-50 transition flex items-center gap-1.5 w-fit shadow-2xs">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,37 +91,39 @@
         </div>
     </div>
 
-    {{-- Hero Banner: Sesuai Desain Figma PDF (Gradient Biru Kaya) --}}
-    <div class="mb-6 p-6 sm:p-8 rounded-2xl text-white shadow-md relative overflow-hidden"
-         style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #075985 100%);">
-        {{-- Background decorative glow --}}
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 rounded-full pointer-events-none"
-             style="background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);"></div>
+    {{-- Hero Banner: Warna Brand #089bd5 Cerah & Ringkas --}}
+    <div class="mb-5 p-4 sm:p-5 rounded-2xl text-white shadow-sm relative overflow-hidden"
+         style="background: linear-gradient(to bottom right, #09A3DE, #089BD5, #0688BC);">
+        <span class="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-white/15" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -bottom-20 right-24 w-36 h-36 rounded-full border border-white/20" aria-hidden="true"></span>
 
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 relative z-10">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase"
-                  style="background-color: #d1fae5; color: #065f46;">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-                </svg>
-                TES SELESAI
-            </span>
-            <div class="flex items-center gap-3 self-start sm:self-auto">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-sky-200">KODE RIASEC</span>
-                <span class="px-3.5 py-1 text-xl sm:text-2xl font-black font-mono tracking-widest rounded-xl text-white shadow-xs"
-                      style="background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.4); backdrop-filter: blur(4px);">
-                    {{ $kodeHolland ?: 'â€”' }}
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative z-10">
+            <div class="max-w-2xl">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">
+                    <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:9999px; font-size:10px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; background-color:#d1fae5; color:#065f46; white-space:nowrap;">
+                        <svg style="width:12px; height:12px; flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>TES SELESAI</span>
+                    </span>
+                    <span style="color:rgba(255,255,255,0.92); font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; white-space:nowrap;">
+                        HASIL PROFIL RIASEC
+                    </span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-black text-white mb-1 leading-tight">
+                    Profil dominanmu adalah {{ $namaDominanString }}
+                </h2>
+                <p class="text-xs text-sky-50 leading-relaxed font-medium">
+                    Kombinasi minat ini mencerminkan kekuatan utama dari pola jawabanmu sebagai panduan memilih peminatan studi yang paling sesuai.
+                </p>
+            </div>
+
+            <div class="flex-none bg-white rounded-xl px-5 py-2.5 shadow-md ring-2 ring-white/25 flex flex-col items-start md:items-center justify-center min-w-[140px]">
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-0.5">KODE RIASEC</span>
+                <span class="text-2xl font-black font-mono tracking-widest text-[#089BD5]">
+                    {{ $kodeHolland ?: '—' }}
                 </span>
             </div>
-        </div>
-
-        <div class="relative z-10 max-w-2xl">
-            <h2 class="text-xl sm:text-2xl font-black text-white mb-2 leading-tight">
-                Profil dominanmu adalah {{ $namaDominanString }}
-            </h2>
-            <p class="text-xs sm:text-sm text-sky-100 leading-relaxed font-medium">
-                Kamu memiliki kombinasi potensi unik yang mencerminkan cara berpikir analitis, kreativitas dalam pemecahan masalah, serta orientasi kerja sama yang kuat untuk mendukung masa depanmu.
-            </p>
         </div>
     </div>
 
@@ -138,39 +133,57 @@
         {{-- Kolom Kiri: Visualisasi Peta Minat RIASEC --}}
         @php
             $radarOrder = ['R', 'I', 'A', 'S', 'E', 'C'];
-            $cx = 140;
-            $cy = 122;
-            $maxR = 78;
+            $cx = 200;
+            $cy = 158;
+            $maxR = 104;
             $radarPoints = [];
             $radarDots = [];
+            $radarMetaJson = [];
             foreach ($radarOrder as $idx => $kode) {
                 $angle = deg2rad(-90 + ($idx * 60));
-                $val = min(100, max(12, round($skorPerKode[$kode] ?? 0)));
+                $rawPersen = min(100, max(0, round($skorPerKode[$kode] ?? 0)));
+                $val = max(10, $rawPersen);
                 $r = $maxR * ($val / 100);
                 $px = round($cx + $r * cos($angle), 1);
                 $py = round($cy + $r * sin($angle), 1);
                 $radarPoints[] = "{$px},{$py}";
-                $lx = round($cx + ($maxR + 22) * cos($angle), 1);
-                $ly = round($cy + ($maxR + 20) * sin($angle), 1);
+                $lx = round($cx + ($maxR + 30) * cos($angle), 1);
+                $ly = round($cy + ($maxR + 24) * sin($angle), 1);
+                $isTop = in_array($kode, $hurufDominan);
+                $dInfo = $dimensiData[$kode];
                 $radarDots[] = [
                     'kode' => $kode,
+                    'nama' => $dInfo['nama'],
                     'x' => $px,
                     'y' => $py,
                     'ax' => round($cx + $maxR * cos($angle), 1),
                     'ay' => round($cy + $maxR * sin($angle), 1),
                     'lx' => $lx,
                     'ly' => $ly,
-                    'persen' => min(100, max(0, round($skorPerKode[$kode] ?? 0))),
-                    'color' => $dimensiData[$kode]['color'],
-                    'top' => in_array($kode, $hurufDominan),
+                    'persen' => $rawPersen,
+                    'color' => $dInfo['color'],
+                    'top' => $isTop,
+                ];
+                $radarMetaJson[$kode] = [
+                    'kode' => $kode,
+                    'nama' => $dInfo['nama'],
+                    'label' => $dInfo['label'],
+                    'desc' => $dInfo['desc'],
+                    'persen' => $rawPersen,
+                    'color' => $dInfo['color'],
+                    'bg_soft' => $dInfo['bg_soft'],
+                    'border' => $dInfo['border'],
+                    'top' => $isTop,
                 ];
             }
+            $defaultActiveKode = $hurufDominan[0] ?? 'R';
         @endphp
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between" x-data="{ chartMode: 'radar' }">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between"
+             x-data="{ chartMode: 'radar', activeKode: @js($defaultActiveKode), meta: @js($radarMetaJson) }">
             <div>
-                <div class="flex items-center justify-between mb-4 gap-2">
+                <div class="flex items-center justify-between mb-3 gap-2">
                     <div>
-                        <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest block mb-0.5">VISUALISASI</span>
+                        <span class="text-[10px] font-bold text-sky-600 uppercase tracking-widest block mb-0.5">VISUALISASI INTERAKTIF</span>
                         <h2 class="text-sm font-bold text-slate-900">Peta Minat RIASEC</h2>
                     </div>
                     <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 text-[11px] font-bold">
@@ -183,30 +196,89 @@
                     </div>
                 </div>
 
-                {{-- Chart Hexagon / Radar RIASEC --}}
-                <div x-show="chartMode === 'radar'" class="flex items-center justify-center py-1">
-                    <svg viewBox="0 0 280 245" class="w-full max-w-[290px] h-64" role="img" aria-label="Diagram Hexagon RIASEC">
-                        @foreach([0.33, 0.66, 1] as $scale)
+                {{-- Chart Hexagon / Radar RIASEC Interaktif --}}
+                <div x-show="chartMode === 'radar'" class="flex flex-col items-center">
+                    <svg viewBox="0 0 400 318" style="width: 300px; height: 238px;" class="select-none" role="img" aria-label="Diagram Hexagon RIASEC">
+                        <defs>
+                            <linearGradient id="riasecRadarFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#089bd5" stop-opacity="0.32" />
+                                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.14" />
+                            </linearGradient>
+                        </defs>
+
+                        {{-- 4 Ring Skala (25%, 50%, 75%, 100%) --}}
+                        @foreach([0.25, 0.5, 0.75, 1] as $scale)
                             @php
                                 $ringPts = collect($radarOrder)->values()->map(function ($k, $idx) use ($cx, $cy, $maxR, $scale) {
                                     $ang = deg2rad(-90 + ($idx * 60));
                                     return round($cx + $maxR * $scale * cos($ang), 1) . ',' . round($cy + $maxR * $scale * sin($ang), 1);
                                 })->implode(' ');
                             @endphp
-                            <polygon points="{{ $ringPts }}" fill="none" stroke="#e2e8f0" stroke-width="1" />
-                        @endforeach
-                        @foreach($radarDots as $dot)
-                            <line x1="{{ $cx }}" y1="{{ $cy }}" x2="{{ $dot['ax'] }}" y2="{{ $dot['ay'] }}" stroke="#e2e8f0" stroke-width="1" />
-                        @endforeach
-                        <polygon points="{{ implode(' ', $radarPoints) }}" fill="rgba(8, 155, 213, 0.20)" stroke="#089bd5" stroke-width="2.5" stroke-linejoin="round" />
-                        @foreach($radarDots as $dot)
-                            <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}" r="{{ $dot['top'] ? 5 : 3.5 }}" fill="{{ $dot['color'] }}" stroke="#ffffff" stroke-width="1.5" />
-                            <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] }}" text-anchor="middle" dominant-baseline="middle"
-                                  fill="{{ $dot['top'] ? '#0f172a' : '#64748b' }}" font-size="11" font-weight="800">
-                                {{ $dot['kode'] }} ({{ $dot['persen'] }}%)
+                            <polygon points="{{ $ringPts }}" fill="{{ $scale === 1 ? 'rgba(248, 250, 252, 0.65)' : 'none' }}" stroke="#cbd5e1" stroke-width="{{ $scale === 1 ? '1.3' : '0.9' }}" stroke-dasharray="{{ $scale < 1 ? '3 3' : '' }}" />
+                            <text x="{{ $cx + 4 }}" y="{{ round($cy - ($maxR * $scale) + 3, 1) }}" fill="#94a3b8" font-size="9" font-weight="700">
+                                {{ (int) ($scale * 100) }}%
                             </text>
                         @endforeach
+
+                        {{-- Garis Sumbu --}}
+                        @foreach($radarDots as $dot)
+                            <line x1="{{ $cx }}" y1="{{ $cy }}" x2="{{ $dot['ax'] }}" y2="{{ $dot['ay'] }}"
+                                  :stroke="activeKode === '{{ $dot['kode'] }}' ? '{{ $dot['color'] }}' : '#e2e8f0'"
+                                  :stroke-width="activeKode === '{{ $dot['kode'] }}' ? '1.8' : '1'" />
+                        @endforeach
+
+                        {{-- Area Poligon Skor Siswa --}}
+                        <polygon points="{{ implode(' ', $radarPoints) }}" fill="url(#riasecRadarFill)" stroke="#089bd5" stroke-width="2.5" stroke-linejoin="round" />
+
+                        {{-- Titik & Label Interaktif per Dimensi --}}
+                        @foreach($radarDots as $dot)
+                            <g class="cursor-pointer"
+                               x-on:mouseenter="activeKode = '{{ $dot['kode'] }}'"
+                               x-on:click="activeKode = '{{ $dot['kode'] }}'">
+                                {{-- Halo aktif --}}
+                                <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}"
+                                        :r="activeKode === '{{ $dot['kode'] }}' ? 11 : 0"
+                                        fill="{{ $dot['color'] }}" fill-opacity="0.18" />
+                                {{-- Titik nilai --}}
+                                <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}"
+                                        :r="activeKode === '{{ $dot['kode'] }}' ? 6.5 : {{ $dot['top'] ? 5 : 4 }}"
+                                        fill="{{ $dot['color'] }}" stroke="#ffffff" stroke-width="2" />
+                                {{-- Area klik/hover lebih luas di label --}}
+                                <rect x="{{ $dot['lx'] - 44 }}" y="{{ $dot['ly'] - 15 }}" width="88" height="30" rx="8"
+                                      :fill="activeKode === '{{ $dot['kode'] }}' ? '#f0f9ff' : 'transparent'"
+                                      :stroke="activeKode === '{{ $dot['kode'] }}' ? '#bae6fd' : 'transparent'" stroke-width="1" />
+                                <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] - 4 }}" text-anchor="middle" dominant-baseline="middle"
+                                      :fill="activeKode === '{{ $dot['kode'] }}' ? '#0369a1' : '{{ $dot['top'] ? '#0f172a' : '#475569' }}'"
+                                      font-size="11" font-weight="800">
+                                    {{ $dot['nama'] }} ({{ $dot['kode'] }})
+                                </text>
+                                <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] + 9 }}" text-anchor="middle" dominant-baseline="middle"
+                                      fill="{{ $dot['color'] }}" font-size="10" font-weight="800">
+                                    {{ $dot['persen'] }}%{{ $dot['top'] ? ' ★' : '' }}
+                                </text>
+                            </g>
+                        @endforeach
                     </svg>
+
+                    {{-- Panel Info Detail Dimensi Terpilih --}}
+                    <div class="w-full mt-1.5 p-2.5 rounded-xl border transition-all"
+                         :style="`background-color: ${meta[activeKode].bg_soft}; border-color: ${meta[activeKode].border};`">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs font-black text-white shadow-2xs"
+                                      :style="`background-color: ${meta[activeKode].color};`"
+                                      x-text="meta[activeKode].kode"></span>
+                                <span class="text-xs font-extrabold text-slate-900" x-text="meta[activeKode].nama + ' · ' + meta[activeKode].label"></span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <template x-if="meta[activeKode].top">
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Top 3</span>
+                                </template>
+                                <span class="text-xs font-black text-slate-900" x-text="meta[activeKode].persen + '%'"></span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed" x-text="meta[activeKode].desc"></p>
+                    </div>
                 </div>
 
                 {{-- Chart Diagram Batang Modern dengan Warna Khas Tiap Dimensi --}}
@@ -362,8 +434,7 @@
         </div>
         @if(in_array($tingkat, ['X', 'XI']))
             <a href="{{ route('siswa.mapel-pilihan', ['sesi' => $sesiTes->id_sesi_tes]) }}"
-               class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2 flex-none"
-               style="background-color: #0284c7;">
+               class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#089bd5] hover:bg-[#0782b3] shadow-sm transition flex items-center justify-center gap-2 flex-none">
                 <span>Lihat Rekomendasi Mapel</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <polyline points="9 18 15 12 9 6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
@@ -371,8 +442,7 @@
             </a>
         @else
             <a href="{{ route('siswa.rekomendasi-prodi', ['sesi' => $sesiTes->id_sesi_tes]) }}"
-               class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2 flex-none"
-               style="background-color: #0284c7;">
+               class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#089bd5] hover:bg-[#0782b3] shadow-sm transition flex items-center justify-center gap-2 flex-none">
                 <span>Lihat Rekomendasi Prodi</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <polyline points="9 18 15 12 9 6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>

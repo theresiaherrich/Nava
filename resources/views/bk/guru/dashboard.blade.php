@@ -59,38 +59,44 @@
             </div>
         </div>
 
-        {{-- Banner Card: Periode Layanan Aktif (Sesuai PDF A3-BK) --}}
-        <div class="min-h-20 px-5 py-4 bg-sky-50 rounded-xl outline outline-[0.80px] outline-offset-[-0.80px] outline-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-            <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 bg-white rounded-xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] flex items-center justify-center flex-none">
-                    <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
-                        <path d="M7.4987 4.16663H4.9987C4.55667 4.16663 4.13275 4.34222 3.82019 4.65478C3.50763 4.96734 3.33203 5.39127 3.33203 5.83329V17.5H16.6654V5.83329C16.6654 5.39127 16.4898 4.96734 16.1772 4.65478C15.8646 4.34222 15.4407 4.16663 14.9987 4.16663H12.4987" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M7.5013 2.5H12.5013C12.9615 2.5 13.3346 2.8731 13.3346 3.33333V5C13.3346 5.46024 12.9615 5.83333 12.5013 5.83333H7.5013C7.04106 5.83333 6.66797 5.46024 6.66797 5V3.33333C6.66797 2.8731 7.04106 2.5 7.5013 2.5Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M6.66797 10.8334L8.33464 12.5L12.5013 8.33337M6.66797 15.8334H13.3346" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+        {{-- Banner Card: Periode Layanan Aktif (Selaras dengan Card Hasil & Rekomendasi #089bd5) --}}
+        <div class="mb-5 p-4 sm:p-5 rounded-2xl text-white shadow-sm relative overflow-hidden"
+             style="background: linear-gradient(to bottom right, #09A3DE, #089BD5, #0688BC);">
+            <span class="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full bg-white/15" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute -bottom-20 right-24 w-36 h-36 rounded-full border border-white/20" aria-hidden="true"></span>
+
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 bg-white rounded-xl shadow-sm flex items-center justify-center flex-none">
+                        <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
+                            <path d="M7.4987 4.16663H4.9987C4.55667 4.16663 4.13275 4.34222 3.82019 4.65478C3.50763 4.96734 3.33203 5.39127 3.33203 5.83329V17.5H16.6654V5.83329C16.6654 5.39127 16.4898 4.96734 16.1772 4.65478C15.8646 4.34222 15.4407 4.16663 14.9987 4.16663H12.4987" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M7.5013 2.5H12.5013C12.9615 2.5 13.3346 2.8731 13.3346 3.33333V5C13.3346 5.46024 12.9615 5.83333 12.5013 5.83333H7.5013C7.04106 5.83333 6.66797 5.46024 6.66797 5V3.33333C6.66797 2.8731 7.04106 2.5 7.5013 2.5Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M6.66797 10.8334L8.33464 12.5L12.5013 8.33337M6.66797 15.8334H13.3346" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-white/90 text-[10px] font-extrabold font-['Plus_Jakarta_Sans'] uppercase tracking-widest">
+                            PERIODE LAYANAN AKTIF
+                        </div>
+                        <div class="text-white text-sm sm:text-base font-black font-['Plus_Jakarta_Sans'] mt-0.5 leading-tight">
+                            Semester {{ $semesterNama }} · Tahun Ajaran {{ $tahunAjaran }}
+                        </div>
+                        <div class="text-sky-50 text-xs font-medium font-['Plus_Jakarta_Sans'] mt-0.5">
+                            Tes RIASEC dan layanan pengajuan BK sedang berlangsung.
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <div class="text-[#089BD5] text-[9px] font-extrabold font-['Plus_Jakarta_Sans'] uppercase tracking-wider">
-                        PERIODE LAYANAN AKTIF
-                    </div>
-                    <div class="text-slate-800 text-[12px] font-bold font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Semester {{ $semesterNama }} · Tahun Ajaran {{ $tahunAjaran }}
-                    </div>
-                    <div class="text-slate-500 text-[9.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Tes RIASEC dan layanan pengajuan BK sedang berlangsung.
-                    </div>
+                <div class="flex items-center gap-3 flex-none">
+                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-extrabold font-['Plus_Jakarta_Sans'] whitespace-nowrap shadow-2xs">
+                        Aktif
+                    </span>
+                    <a href="{{ route('bk.rekap-tes') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-[#089BD5] rounded-xl text-xs font-extrabold font-['Plus_Jakarta_Sans'] hover:bg-sky-50 transition shadow-sm whitespace-nowrap">
+                        <span>Lihat riwayat</span>
+                        <svg style="width:14px; height:14px; flex-shrink:0;" viewBox="0 0 15 15" fill="none">
+                            <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#089BD5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
                 </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 bg-emerald-100 text-[#157A46] rounded-full text-[9px] font-extrabold font-['Plus_Jakarta_Sans']">
-                    Aktif
-                </span>
-                <a href="{{ route('bk.rekap-tes') }}" class="inline-flex items-center gap-1 text-[#089BD5] text-[11px] font-bold font-['Plus_Jakarta_Sans'] hover:underline">
-                    <span>Lihat riwayat</span>
-                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-                        <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#089BD5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
             </div>
         </div>
 
@@ -233,7 +239,7 @@
                             Aktivitas Terbaru
                         </div>
                         <div class="text-gray-400 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                            Pembaruan modul A3
+                            Pembaruan layanan BK
                         </div>
                     </div>
                 </div>

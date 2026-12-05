@@ -13,14 +13,45 @@
         </div>
     </div>
 
-    {{-- Info Siswa --}}
-    <div class="mb-6 p-4 bg-sky-50/60 border border-sky-100 rounded-2xl flex items-center gap-4">
-        <div class="w-11 h-11 rounded-full bg-[#089BD5] text-white flex items-center justify-center text-sm font-bold flex-none">
-            {{ strtoupper(substr($siswa->nama ?? 'S', 0, 1)) }}
-        </div>
-        <div>
-            <p class="text-xs font-bold text-slate-800">{{ $siswa->nama ?? '-' }}</p>
-            <p class="text-[11px] text-gray-500">{{ $siswa->kelas->nama_kelas ?? '-' }} &middot; NIS {{ $siswa->nis ?? '-' }}</p>
+    {{-- 1. Mengenal Tes RIASEC & 6 Dimensi (Paling Atas) --}}
+    <div class="mb-6 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#089BD5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            Mengenal Tes RIASEC &amp; 6 Dimensi
+        </h2>
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+            Tes <strong>RIASEC</strong> membantumu mengenali tipe minat yang paling cocok dengan kepribadianmu. Ada <strong>6 tipe utama</strong> di bawah ini. Setelah selesai, 3 tipe terkuatmu akan dipakai untuk merekomendasikan mata pelajaran pilihan atau program studi yang paling sesuai.
+        </p>
+        @php
+            $dimensiColors = [
+                'R' => ['color' => '#089BD5', 'bg' => '#e0f2fe', 'border' => '#bae6fd', 'ringkas' => 'Suka praktik langsung, merakit alat atau mesin, teknologi, olahraga, atau aktivitas di luar ruangan.'],
+                'I' => ['color' => '#6366F1', 'bg' => '#eef2ff', 'border' => '#c7d2fe', 'ringkas' => 'Suka menganalisis, memecahkan masalah, eksperimen sains, logika, dan mencari tahu cara kerja sesuatu.'],
+                'A' => ['color' => '#F43F5E', 'bg' => '#fff1f2', 'border' => '#fecdd3', 'ringkas' => 'Suka berkreasi lewat desain, gambar, musik, menulis, atau menuangkan ide unik secara bebas.'],
+                'S' => ['color' => '#10B981', 'bg' => '#ecfdf5', 'border' => '#a7f3d0', 'ringkas' => 'Suka membantu teman, mengajar, berdiskusi, kerja tim, dan kegiatan bersama banyak orang.'],
+                'E' => ['color' => '#F59E0B', 'bg' => '#fffbeb', 'border' => '#fde68a', 'ringkas' => 'Suka memimpin kelompok, berorganisasi, meyakinkan orang lain, berwirausaha, dan mengambil keputusan.'],
+                'C' => ['color' => '#8B5CF6', 'bg' => '#f5f3ff', 'border' => '#ddd6fe', 'ringkas' => 'Suka bekerja rapi dengan angka, data, catatan, jadwal, dan menyukai alur kerja yang teratur.'],
+            ];
+        @endphp
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @foreach($dimensiList ?? [] as $dim)
+                @php
+                    $kode = strtoupper($dim->kode ?? '');
+                    $c = $dimensiColors[$kode] ?? ['color' => '#089BD5', 'bg' => '#e0f2fe', 'border' => '#bae6fd', 'ringkas' => $dim->deskripsi];
+                @endphp
+                <div class="p-3 rounded-xl flex items-start gap-2.5 border"
+                     style="background-color: {{ $c['bg'] }}4d; border-color: {{ $c['border'] }};">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black text-white flex-none shadow-2xs"
+                          style="background-color: {{ $c['color'] }};">
+                        {{ $dim->kode }}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800">{{ $dim->nama }}</p>
+                        <p class="text-[11px] text-slate-600 leading-snug mt-0.5">{{ $c['ringkas'] }}</p>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 
@@ -37,45 +68,22 @@
                     </svg>
                     Informasi Tes
                 </h2>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    <div class="p-4 bg-sky-50 rounded-xl text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-xl text-center border"
+                         style="background-color: #e0f2fe4d; border-color: #bae6fd;">
                         <p class="text-2xl font-black text-[#089BD5]">{{ $jumlahSoal }}</p>
-                        <p class="text-[11px] text-gray-500 mt-1">Jumlah Soal</p>
+                        <p class="text-[11px] font-medium text-slate-600 mt-1">Jumlah Soal</p>
                     </div>
-                    <div class="p-4 bg-amber-50 rounded-xl text-center">
+                    <div class="p-4 rounded-xl text-center border"
+                         style="background-color: #fffbeb4d; border-color: #fde68a;">
                         <p class="text-2xl font-black text-amber-500">30</p>
-                        <p class="text-[11px] text-gray-500 mt-1">Menit Pengerjaan</p>
+                        <p class="text-[11px] font-medium text-slate-600 mt-1">Menit Pengerjaan</p>
                     </div>
-                    <div class="p-4 bg-emerald-50 rounded-xl text-center">
+                    <div class="p-4 rounded-xl text-center border"
+                         style="background-color: #ecfdf54d; border-color: #a7f3d0;">
                         <p class="text-2xl font-black text-emerald-500">Hasil</p>
-                        <p class="text-[11px] text-gray-500 mt-1">Langsung Keluar</p>
+                        <p class="text-[11px] font-medium text-slate-600 mt-1">Langsung Keluar</p>
                     </div>
-                </div>
-            </div>
-
-            {{-- Mengenal Tes RIASEC & 6 Dimensi --}}
-            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-900 mb-2 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-[#089BD5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                    </svg>
-                    Mengenal Tes RIASEC &amp; 6 Dimensi
-                </h2>
-                <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                    <strong>RIASEC</strong> (model kepribadian Holland) memetakan minat belajarmu dan kecenderungan karir ke dalam enam dimensi utama. Hasil tes akan membentuk kode dominan 3 huruf untuk merekomendasikan mata pelajaran pilihan maupun program studi yang paling sesuai.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    @foreach($dimensiList ?? [] as $dim)
-                        <div class="p-3 bg-slate-50/80 border border-slate-100 rounded-xl flex items-start gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-sky-100 text-[#089BD5] flex items-center justify-center text-xs font-black flex-none">
-                                {{ $dim->kode }}
-                            </span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-800">{{ $dim->nama }}</p>
-                                <p class="text-[11px] text-slate-500 leading-snug mt-0.5">{{ $dim->deskripsi }}</p>
-                            </div>
-                        </div>
-                    @endforeach
                 </div>
             </div>
 
@@ -167,24 +175,25 @@
 
             {{-- Tombol Aksi --}}
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                <p class="text-xs text-gray-500 mb-4">Dengan menekan tombol di bawah, kamu menyatakan telah membaca dan memahami semua petunjuk.</p>
                 @if($sesiTerakhir)
-                    <div class="space-y-2 mb-3">
+                    <p class="text-xs text-gray-500 mb-4">Kamu sudah menyelesaikan tes pada periode ini. Kamu bisa melihat hasil terakhirmu atau mengambil tes ulang.</p>
+                    <div class="space-y-2">
                         <a href="{{ route('siswa.hasil') }}"
-                            class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 text-white text-xs font-bold rounded-xl hover:bg-emerald-600 transition">
+                            class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                             </svg>
                             Lihat Hasil Terakhir
                         </a>
                         <a href="{{ route('siswa.tes.soal') }}"
-                            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-600 text-xs font-bold rounded-xl hover:bg-blue-100 transition border border-blue-200">
+                            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-50 text-slate-700 text-xs font-bold rounded-xl hover:bg-gray-100 transition border border-gray-200">
                             Ambil Tes Ulang
                         </a>
                     </div>
                 @else
+                    <p class="text-xs text-gray-500 mb-4">Dengan menekan tombol di bawah, kamu menyatakan telah membaca dan memahami semua petunjuk.</p>
                     <a href="{{ route('siswa.tes.soal') }}"
-                        class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition">
+                        class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#089BD5] text-white text-xs font-bold rounded-xl hover:bg-[#078ec4] transition shadow-xs">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>

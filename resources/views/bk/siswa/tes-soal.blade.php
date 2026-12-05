@@ -44,7 +44,7 @@
     </div>
 
     {{-- Form Soal --}}
-    <form method="POST" action="{{ route('siswa.tes.submit') }}" id="form-tes">
+    <form method="POST" action="{{ route('siswa.tes.submit') }}" id="form-tes" data-user-id="{{ auth()->id() }}">
         @csrf
 
         <div class="space-y-4">
@@ -129,8 +129,8 @@
                 </svg>
             </div>
             <div class="text-xs text-slate-600 leading-relaxed">
-                <p>Jawaban tes kamu belum disimpan. Jika meninggalkan halaman sekarang, seluruh progres pengisian tes akan hilang.</p>
-                <p class="mt-1.5 font-semibold text-slate-800">Apakah kamu yakin ingin keluar dari halaman tes?</p>
+                <p>Tes belum dikirim ke server. Pilihan yang sudah kamu isi tersimpan sementara di browser ini dan bisa dilanjutkan lagi saat kembali ke halaman tes.</p>
+                <p class="mt-1.5 font-semibold text-slate-800">Apakah kamu yakin ingin keluar dari halaman tes sekarang?</p>
             </div>
         </div>
         <div class="mt-5 pt-3 flex items-center justify-end gap-2 border-t border-gray-100">

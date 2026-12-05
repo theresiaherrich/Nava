@@ -206,7 +206,6 @@ Route::middleware(['auth', 'role.a1:SISWA'])->prefix('siswa')->name('siswa.')->g
 
     // Hasil & Rekomendasi
     Route::get('/hasil', [HasilController::class, 'index'])->name('hasil');
-    Route::get('/hasil/pdf', [HasilController::class, 'unduhPdf'])->name('hasil.pdf');
 
     // Rekomendasi Mapel Pilihan (Kelas X & XI)
     Route::get('/mapel-pilihan', [HasilController::class, 'mapelPilihan'])->name('mapel-pilihan');

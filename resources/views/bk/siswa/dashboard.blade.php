@@ -53,7 +53,7 @@
     <div class="max-w-6xl mx-auto py-3">
         {{-- Breadcrumb Eyebrow --}}
         <div class="text-[#0b78bd] text-[10px] font-bold font-['Plus_Jakarta_Sans'] tracking-wider uppercase mb-1">
-            SMA NEGERI 1 KOTA MALANG · KELAS {{ $tingkatClean }}
+            SMA NEGERI 1 KOTA MALANG · {{ $kelasNama }} · NIS {{ $nisSiswa }}
         </div>
 
         {{-- Header Greeting (LEBIH BOLD SESUAI PERMINTAAN USER) & Tanggal --}}
@@ -74,63 +74,9 @@
             </div>
         </div>
 
-        {{-- Banner Card: Periode Peminatan Aktif (Persis Screenshot) --}}
-        <div class="min-h-20 px-5 py-4 bg-sky-50/70 rounded-2xl outline outline-[0.80px] outline-offset-[-0.80px] outline-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 bg-white rounded-xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] flex items-center justify-center flex-none">
-                    <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
-                        <path d="M7.4987 4.16663H4.9987C4.55667 4.16663 4.13275 4.34222 3.82019 4.65478C3.50763 4.96734 3.33203 5.39127 3.33203 5.83329V17.5H16.6654V5.83329C16.6654 5.39127 16.4898 4.96734 16.1772 4.65478C15.8646 4.34222 15.4407 4.16663 14.9987 4.16663H12.4987" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M7.5013 2.5H12.5013C12.9615 2.5 13.3346 2.8731 13.3346 3.33333V5C13.3346 5.46024 12.9615 5.83333 12.5013 5.83333H7.5013C7.04106 5.83333 6.66797 5.46024 6.66797 5V3.33333C6.66797 2.8731 7.04106 2.5 7.5013 2.5Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M6.66797 10.8334L8.33464 12.5L12.5013 8.33337M6.66797 15.8334H13.3346" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-[#089BD5] text-[9.5px] font-extrabold font-['Plus_Jakarta_Sans'] uppercase tracking-wider">
-                        {{ $tingkatClean === 'XII' ? 'PERIODE PEMILIHAN PRODI AKTIF' : 'PERIODE PEMINATAN AKTIF' }}
-                    </div>
-                    <div class="text-slate-800 text-xs font-bold font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Semester {{ $semesterNama }} · Tahun Ajaran {{ $tahunAjaran }}
-                    </div>
-                    <div class="text-slate-400 text-[10px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        {{ $tingkatClean === 'XI' 
-                            ? 'Melihat hasil tes RIASEC yang telah diselesaikan pada kelas X.'
-                            : ($tingkatClean === 'XII' 
-                                ? 'Tes RIASEC dan rekomendasi program studi lanjutan sedang berlangsung.' 
-                                : 'Tes RIASEC dan layanan rekomendasi mata pelajaran sedang berlangsung.') }}
-                    </div>
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 bg-emerald-100 text-[#157A46] rounded-full text-[9px] font-extrabold font-['Plus_Jakarta_Sans']">
-                    Aktif
-                </span>
-                <a href="{{ route('siswa.riwayat-tes') }}" class="inline-flex items-center gap-1 text-[#089BD5] text-xs font-bold font-['Plus_Jakarta_Sans'] hover:underline">
-                    <span>Lihat riwayat</span>
-                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-                        <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#089BD5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-
-        {{-- 4 Stat Cards Sesuai Screenshot --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            {{-- Card 1: Identitas Siswa --}}
-            <div class="min-h-28 p-5 bg-white rounded-2xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex items-center gap-4">
-                <div class="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center flex-none">
-                    <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
-                        <path d="M13.3346 6.66671C13.3346 8.50766 11.8423 10 10.0013 10C8.16035 10 6.66797 8.50766 6.66797 6.66671C6.66797 4.82576 8.16035 3.33337 10.0013 3.33337C11.8423 3.33337 13.3346 4.82576 13.3346 6.66671Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M3.33203 17.5C3.33203 15.7319 4.03441 14.0362 5.28465 12.786C6.5349 11.5358 8.23059 10.8334 9.9987 10.8334C11.7668 10.8334 13.4625 11.5358 14.7127 12.786C15.963 14.0362 16.6654 15.7319 16.6654 17.5" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-gray-400 text-[10px] font-normal font-['Plus_Jakarta_Sans']">Identitas Siswa</div>
-                    <div class="text-slate-900 text-2xl font-bold font-['Plus_Jakarta_Sans'] leading-tight mt-0.5">{{ $kelasNama }}</div>
-                    <div class="text-gray-400 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">NIS {{ $nisSiswa }}</div>
-                </div>
-            </div>
-
-            {{-- Card 2: Status Tes --}}
+        {{-- 3 Stat Cards --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            {{-- Card 1: Status Tes --}}
             <div class="min-h-28 p-5 bg-white rounded-2xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex items-center gap-4">
                 <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center flex-none">
                     <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
@@ -191,10 +137,48 @@
 
         {{-- Profil Minat RIASEC & Aktivitas Terbaru --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {{-- Kolom Kiri: Profil Minat RIASEC (Persis Screenshot) --}}
-            <div class="lg:col-span-2 bg-white rounded-2xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex flex-col justify-between overflow-hidden">
+            {{-- Kolom Kiri: Profil Minat RIASEC (Hexagon Interaktif & Batang) --}}
+            @php
+                $dashRadarOrder = ['R', 'I', 'A', 'S', 'E', 'C'];
+                $dcx = 200;
+                $dcy = 158;
+                $dMaxR = 104;
+                $dashRadarPts = [];
+                $dashRadarDots = [];
+                $dashMetaJson = [];
+                $topDashKode = collect($dashRadarOrder)->sortByDesc(fn ($k) => $scores[$k]['val'] ?? 0)->first() ?? 'R';
+                foreach ($dashRadarOrder as $idx => $kode) {
+                    $ang = deg2rad(-90 + ($idx * 60));
+                    $raw = min(100, max(0, round($scores[$kode]['val'] ?? 0)));
+                    $valR = max(10, $raw);
+                    $r = $dMaxR * ($valR / 100);
+                    $px = round($dcx + $r * cos($ang), 1);
+                    $py = round($dcy + $r * sin($ang), 1);
+                    $dashRadarPts[] = "{$px},{$py}";
+                    $dashRadarDots[] = [
+                        'kode' => $kode,
+                        'nama' => $scores[$kode]['name'],
+                        'x' => $px,
+                        'y' => $py,
+                        'ax' => round($dcx + $dMaxR * cos($ang), 1),
+                        'ay' => round($dcy + $dMaxR * sin($ang), 1),
+                        'lx' => round($dcx + ($dMaxR + 30) * cos($ang), 1),
+                        'ly' => round($dcy + ($dMaxR + 24) * sin($ang), 1),
+                        'persen' => $raw,
+                        'color' => $scores[$kode]['color'],
+                    ];
+                    $dashMetaJson[$kode] = [
+                        'kode' => $kode,
+                        'nama' => $scores[$kode]['name'],
+                        'persen' => $raw,
+                        'color' => $scores[$kode]['color'],
+                    ];
+                }
+            @endphp
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex flex-col justify-between overflow-hidden"
+                 x-data="{ chartMode: 'radar', activeKode: @js($topDashKode), meta: @js($dashMetaJson) }">
                 {{-- Header Card --}}
-                <div class="h-16 px-6 py-4 border-b-[0.80px] border-slate-200 flex justify-between items-center">
+                <div class="min-h-16 px-6 py-3.5 border-b-[0.80px] border-slate-200 flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <div class="text-slate-800 text-sm font-semibold font-['Plus_Jakarta_Sans'] leading-tight">
                             Profil Minat RIASEC
@@ -203,16 +187,85 @@
                             Skor enam dimensi dari tes terakhirmu
                         </div>
                     </div>
-                    <a href="{{ route('siswa.hasil') }}" class="px-3.5 py-1.5 bg-white rounded-xl outline outline-[0.80px] outline-slate-200 flex items-center gap-1.5 hover:bg-gray-50 transition shadow-2xs">
-                        <span class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans']">Lihat hasil</span>
-                        <svg width="14" height="14" viewBox="0 0 15 15" fill="none">
-                            <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#14243D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </a>
+                    <div class="flex items-center gap-2">
+                        <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 text-[11px] font-bold">
+                            <button type="button" x-on:click="chartMode = 'radar'"
+                                :class="chartMode === 'radar' ? 'bg-white text-[#089BD5] shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                                class="px-2.5 py-1 rounded-lg transition cursor-pointer">Hexagon</button>
+                            <button type="button" x-on:click="chartMode = 'bar'"
+                                :class="chartMode === 'bar' ? 'bg-white text-[#089BD5] shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                                class="px-2.5 py-1 rounded-lg transition cursor-pointer">Batang</button>
+                        </div>
+                        <a href="{{ route('siswa.hasil') }}" class="px-3.5 py-1.5 bg-white rounded-xl outline outline-[0.80px] outline-slate-200 flex items-center gap-1.5 hover:bg-gray-50 transition shadow-2xs">
+                            <span class="text-slate-800 text-[11px] font-bold font-['Plus_Jakarta_Sans']">Lihat hasil</span>
+                            <svg width="14" height="14" viewBox="0 0 15 15" fill="none">
+                                <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#14243D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
 
-                {{-- Chart 6 Dimensi (Persis Screenshot) --}}
-                <div class="h-64 px-3 sm:px-8 pt-6 pb-5 flex justify-between items-end gap-2 sm:gap-5">
+                {{-- Chart Hexagon RIASEC Interaktif --}}
+                <div x-show="chartMode === 'radar'" class="px-4 py-3 flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 400 318" style="width: 300px; height: 238px;" class="select-none" role="img" aria-label="Diagram Hexagon RIASEC">
+                        <defs>
+                            <linearGradient id="dashRiasecFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#089bd5" stop-opacity="0.32" />
+                                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.14" />
+                            </linearGradient>
+                        </defs>
+                        @foreach([0.25, 0.5, 0.75, 1] as $scale)
+                            @php
+                                $ringPts = collect($dashRadarOrder)->values()->map(function ($k, $idx) use ($dcx, $dcy, $dMaxR, $scale) {
+                                    $ang = deg2rad(-90 + ($idx * 60));
+                                    return round($dcx + $dMaxR * $scale * cos($ang), 1) . ',' . round($dcy + $dMaxR * $scale * sin($ang), 1);
+                                })->implode(' ');
+                            @endphp
+                            <polygon points="{{ $ringPts }}" fill="{{ $scale === 1 ? 'rgba(248, 250, 252, 0.65)' : 'none' }}" stroke="#cbd5e1" stroke-width="{{ $scale === 1 ? '1.3' : '0.9' }}" stroke-dasharray="{{ $scale < 1 ? '3 3' : '' }}" />
+                            <text x="{{ $dcx + 4 }}" y="{{ round($dcy - ($dMaxR * $scale) + 3, 1) }}" fill="#94a3b8" font-size="9" font-weight="700">
+                                {{ (int) ($scale * 100) }}%
+                            </text>
+                        @endforeach
+                        @foreach($dashRadarDots as $dot)
+                            <line x1="{{ $dcx }}" y1="{{ $dcy }}" x2="{{ $dot['ax'] }}" y2="{{ $dot['ay'] }}"
+                                  :stroke="activeKode === '{{ $dot['kode'] }}' ? '{{ $dot['color'] }}' : '#e2e8f0'"
+                                  :stroke-width="activeKode === '{{ $dot['kode'] }}' ? '1.8' : '1'" />
+                        @endforeach
+                        <polygon points="{{ implode(' ', $dashRadarPts) }}" fill="url(#dashRiasecFill)" stroke="#089bd5" stroke-width="2.5" stroke-linejoin="round" />
+                        @foreach($dashRadarDots as $dot)
+                            <g class="cursor-pointer"
+                               x-on:mouseenter="activeKode = '{{ $dot['kode'] }}'"
+                               x-on:click="activeKode = '{{ $dot['kode'] }}'">
+                                <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}"
+                                        :r="activeKode === '{{ $dot['kode'] }}' ? 11 : 0"
+                                        fill="{{ $dot['color'] }}" fill-opacity="0.18" />
+                                <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}"
+                                        :r="activeKode === '{{ $dot['kode'] }}' ? 6.5 : 4.5"
+                                        fill="{{ $dot['color'] }}" stroke="#ffffff" stroke-width="2" />
+                                <rect x="{{ $dot['lx'] - 44 }}" y="{{ $dot['ly'] - 15 }}" width="88" height="30" rx="8"
+                                      :fill="activeKode === '{{ $dot['kode'] }}' ? '#f0f9ff' : 'transparent'"
+                                      :stroke="activeKode === '{{ $dot['kode'] }}' ? '#bae6fd' : 'transparent'" stroke-width="1" />
+                                <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] - 4 }}" text-anchor="middle" dominant-baseline="middle"
+                                      :fill="activeKode === '{{ $dot['kode'] }}' ? '#0369a1' : '#334155'"
+                                      font-size="11" font-weight="800">
+                                    {{ $dot['nama'] }} ({{ $dot['kode'] }})
+                                </text>
+                                <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] + 9 }}" text-anchor="middle" dominant-baseline="middle"
+                                      fill="{{ $dot['color'] }}" font-size="10" font-weight="800">
+                                    {{ $dot['persen'] }}%
+                                </text>
+                            </g>
+                        @endforeach
+                    </svg>
+                    <div class="mt-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px]">
+                        <span class="w-2.5 h-2.5 rounded-full" :style="`background-color: ${meta[activeKode].color};`"></span>
+                        <span class="font-bold text-slate-800" x-text="meta[activeKode].nama + ' (' + meta[activeKode].kode + ')'"></span>
+                        <span class="font-extrabold text-[#089BD5]" x-text="meta[activeKode].persen + '%'"></span>
+                    </div>
+                </div>
+
+                {{-- Chart 6 Dimensi (Batang) --}}
+                <div x-show="chartMode === 'bar'" x-cloak class="h-64 px-3 sm:px-8 pt-6 pb-5 flex justify-between items-end gap-2 sm:gap-5">
                     @foreach (['R', 'I', 'A', 'S', 'E', 'C'] as $dim)
                         @php
                             $dInfo = $scores[$dim];
@@ -282,7 +335,7 @@
                             Aktivitas Terbaru
                         </div>
                         <div class="text-gray-400 text-[10px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                            Pembaruan modul A3
+                            Pembaruan layanan BK
                         </div>
                     </div>
                 </div>

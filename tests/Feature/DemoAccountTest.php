@@ -19,7 +19,7 @@ class DemoAccountTest extends TestCase
 
     /** username => [halaman pertama, menu sidebar yang wajib ada, endpoint API dashboard/beranda]. */
     private const HARAPAN = [
-        'operator' => ['/operator/dashboard', ['Akun &amp; Peran', 'Data Siswa', 'Data Guru', 'Data Kelas', 'Relasi Orang Tua–Anak'], ['/api/master/dashboard']],
+        'operator' => ['/operator/dashboard', ['Akun &amp; Peran', 'Data Siswa', 'Data Guru', 'Data Kelas', 'Relasi Orang Tua dan Siswa'], ['/api/master/dashboard']],
         'kurikulum' => ['/kurikulum/dashboard', ['Tahun Ajaran', 'Mata Pelajaran', 'Rombel &amp; Pengampu', 'Periode &amp; Penguncian', 'KKTP &amp; Deskripsi', 'Rekap Nilai (DKN)', 'Terbitkan Rapor', 'Arsip Rapor'], ['/api/kurikulum/dashboard', '/api/kurikulum/periode']],
         'kesiswaan' => ['/kesiswaan/dashboard', ['Dashboard Kesiswaan', 'Predikat Ekstrakurikuler'], ['/api/kesiswaan/dashboard']],
         'guru_mapel' => ['/guru/dashboard', ['Dashboard Guru', 'Kelola TP', 'Input Nilai'], ['/api/guru/dashboard']],
@@ -29,7 +29,7 @@ class DemoAccountTest extends TestCase
         'siswa_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
         'siswa_xi_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
         'siswa_xii_demo' => ['/siswa/beranda', ['Beranda', 'Nilai per Mapel', 'Rapor Saya'], ['/api/portal/beranda', '/api/portal/nilai']],
-        'ortu_demo' => ['/orang-tua/beranda', ['Nilai Anak', 'Rapor Anak'], ['/api/portal/anak']],
+        'ortu_demo' => ['/portal-orang-tua', ['Dashboard', 'Profil Siswa', 'Rekap Presensi', 'Akademik dan Nilai', 'Minat-Bakat & Karier'], ['/api/portal/anak']],
     ];
 
     protected function setUp(): void

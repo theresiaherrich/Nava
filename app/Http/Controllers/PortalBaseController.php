@@ -162,7 +162,14 @@ protected function dataOrtu(): object
         return DB::table('orang_tua')
             ->where('id_siswa', $idSiswa)
             ->where('status_verifikasi', 'verified')
-            ->orderByRaw("FIELD(hubungan, 'Ibu', 'Ayah', 'Wali')")
+            ->orderByRaw("
+                CASE hubungan
+                    WHEN 'Ibu' THEN 1
+                    WHEN 'Ayah' THEN 2
+                    WHEN 'Wali' THEN 3
+                    ELSE 4
+                END
+            ")
             ->get()
             ->map(fn ($o) => (object) [
                 'nama' => $o->nama,

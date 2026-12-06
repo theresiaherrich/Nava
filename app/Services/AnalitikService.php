@@ -171,16 +171,17 @@ class AnalitikService
         if ($n === 0) {
             return ['n' => 0, 'rerata' => null, 'simpangan_baku' => null, 'min' => null, 'maks' => null, 'median' => null];
         }
-        $rerata = $v->avg();
+        $rerataAsli = $v->avg();
+    $rerata = round($rerataAsli + 0.000000001, 2);
 
-        return [
-            'n' => $n,
-            'rerata' => round($rerata, 2),
-            'simpangan_baku' => round(sqrt($v->map(fn ($x) => ($x - $rerata) ** 2)->sum() / $n), 2),
-            'min' => round($v->min(), 2),
-            'maks' => round($v->max(), 2),
-            'median' => round((float) $v->median(), 2),
-        ];
+    return [
+        'n' => $n,
+        'rerata' => $rerata,
+        'simpangan_baku' => round(sqrt($v->map(fn ($x) => ($x - $rerataAsli) ** 2)->sum() / $n), 2),
+        'min' => round($v->min(), 2),
+        'maks' => round($v->max(), 2),
+        'median' => round((float) $v->median(), 2),
+    ];
     }
 
     private static function rata(Collection $v): ?float

@@ -45,8 +45,15 @@ document.addEventListener('submit', async (event) => {
     status.textContent = '';
     if (submit) submit.disabled = true;
     try {
-        await api('/auth/' + form.dataset.auth, 'POST', Object.fromEntries(new FormData(form)));
-        window.location.assign(form.dataset.next ?? '/dashboard');
+        const result = await api(
+            '/auth/' + form.dataset.auth,
+            'POST',
+            Object.fromEntries(new FormData(form))
+        );
+
+        window.location.assign(
+            result.data?.redirect ?? result.redirect ?? form.dataset.next ?? '/dashboard'
+        );
     } catch (error) {
         status.textContent = error.message;
     } finally {

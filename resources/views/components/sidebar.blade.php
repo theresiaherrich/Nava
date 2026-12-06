@@ -84,7 +84,7 @@
     // ==============================================================
     // A3 - PEMINATAN & BIMBINGAN KONSELING MENU ITEMS
     // ==============================================================
-    $a3Label = 'BK';
+    $a3Label = 'Bimbingan Konseling';
     $a3SubTitle = 'Bimbingan Konseling';
     $a3Items = [];
 
@@ -93,7 +93,7 @@
 
     if ($role === 'admin') {
         $a3Label = 'Pemetaan Minat & Konseling';
-        $a3SubTitle = 'Administrator';
+        $a3SubTitle = 'Admin';
         $a3Items = [
             ['label' => 'Dashboard', 'icon' => 'home', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard*'],
             ['label' => 'Dimensi RIASEC', 'icon' => 'sliders', 'route' => 'admin.dimensi', 'pattern' => 'admin.dimensi*'],
@@ -148,7 +148,7 @@
             ];
         }
     } elseif (in_array($role, ['budaya_positif', 'kurikulum', 'kesiswaan', 'guru', 'wali_kelas'], true)) {
-        $a3Label = 'BK';
+        $a3Label = 'Bimbingan Konseling';
         $a3Items = [];
     } else {
         // Fallback jika role lain
@@ -168,7 +168,8 @@
         'Tahun Ajaran' => 'calendar', 'Mata Pelajaran' => 'book', 'Rombel & Pengampu' => 'layers', 'Wali Kelas' => 'user-check',
         'Periode & Penguncian' => 'lock', 'KKTP & Deskripsi' => 'sliders', 'Rekap Nilai (DKN)' => 'table', 'Format Rapor' => 'file',
         'Cetak Rapor' => 'printer', 'Terbitkan Rapor' => 'megaphone', 'Arsip Rapor' => 'archive',
-        'Akun & Peran' => 'key', 'Data Siswa' => 'user', 'Data Guru' => 'users', 'Data Kelas' => 'building', 'Relasi Orang Tua–Anak' => 'link',
+        'Akun & Peran' => 'key', 'Data Siswa' => 'user', 'Data Guru' => 'users', 'Data Kelas' => 'building',
+        // 'Relasi Orang Tua–Anak' => 'link',
     ];
     $peranAdmin = in_array($peranAktif, ['ADMIN', 'KURIKULUM'], true);
     $ikonAkademik = fn (string $label) => match (true) {
@@ -194,37 +195,124 @@
             ->mapWithKeys(fn ($k) => [$k => config('siakad.roles')[$k]])->all()
         : [];
 
-    // Menu default (Wali Kelas). Backend bisa mengirim $menu sendiri lewat <x-sidebar :menu="$menu" />
-    $defaultMenu = [
-
-        [
-            'label' => 'Presensi', 'icon' => 'calendar', 'sub_title' => 'Presensi', 'items' => $presensiItems,
+// Menu default (Wali Kelas). Backend bisa mengirim $menu sendiri.
+$defaultMenu = [
+    [
+        'label' => 'Presensi',
+        'icon' => 'calendar',
+        'sub_title' => 'Presensi',
+        'items' => $presensiItems,
+    ],
+    [
+        'label' => 'Akademik',
+        'icon' => 'file',
+        'sub_title' => $akademikItems
+            ? ($peranAktif === 'KURIKULUM'
+                ? 'Kurikulum'
+                : (config('siakad.roles')[$peranAktif] ?? 'Akademik'))
+            : 'Wali Kelas',
+        'items' => $role === 'budaya_positif' ? [] : ($akademikItems ?: [
+            ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
+            ['label' => 'Verifikasi Nilai', 'icon' => 'check', 'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
+            ['label' => 'Pelengkap Rapor', 'icon' => 'pencil', 'route' => null],
+            ['label' => 'Rekap Nilai (DKN)', 'icon' => 'table', 'route' => 'rekap-nilai.index', 'pattern' => 'rekap-nilai.*'],
+            ['label' => 'Cetak Rapor', 'icon' => 'printer', 'route' => null],
+        ]),
+        ...($role === 'budaya_positif' ? ['href' => '#'] : []),
+    ],
+    ...($role === 'kesiswaan' ? [] : [[
+        'label' => $a3Label,
+        'icon' => 'shield',
+        'sub_title' => $a3SubTitle,
+        'items' => $a3Items,
+        ...($a3Items ? [] : ['href' => '#']),
+    ]]),
+    ...($role === 'admin' ? [[
+        'label' => 'Portal Orang Tua',
+        'icon' => 'home',
+        'sub_title' => 'Admin',
+        'items' => [
+            [
+                'label' => 'Dashboard',
+                'icon' => 'grid',
+                'route' => 'admin.portal-orang-tua.dashboard',
+                'pattern' => 'admin.portal-orang-tua.dashboard',
+            ],
+            [
+                'label' => 'Manajemen Pengguna',
+                'icon' => 'users',
+                'route' => 'admin.users.index',
+                'pattern' => 'admin.users.*',
+            ],
+            [
+                'label' => 'Relasi Orang Tua dan Siswa',
+                'icon' => 'link',
+                'route' => 'admin.relations.index',
+                'pattern' => 'admin.relations.*',
+            ],
+                        [
+                'label' => 'Notifikasi WhatsApp',
+                'icon' => 'message',
+                'route' => 'admin.notifications.index',
+                'pattern' => 'admin.notifications.*',
+            ],
+            [
+                'label' => 'Pengaturan',
+                'icon' => 'sliders',
+                'route' => 'admin.settings.index',
+                'pattern' => 'admin.settings.*',
+            ],
         ],
-        [
-            'label' => 'Akademik', 'icon' => 'file',
-            'sub_title' => $akademikItems ? ($peranAktif === 'KURIKULUM' ? 'Kurikulum' : (config('siakad.roles')[$peranAktif] ?? 'Akademik')) : 'Wali Kelas',
-            'items' => $role === 'budaya_positif' ? [] : ($akademikItems ?: [
-                ['label' => 'Dashboard Kelas', 'icon' => 'grid', 'route' => 'dashboard-kelas.index', 'pattern' => 'dashboard-kelas.*'],
-                ['label' => 'Verifikasi Nilai',  'icon' => 'check',   'route' => 'verifikasi-nilai.index', 'pattern' => 'verifikasi-nilai.*'],
-                ['label' => 'Pelengkap Rapor',   'icon' => 'pencil',  'route' => null],
-                ['label' => 'Rekap Nilai (DKN)', 'icon' => 'table',   'route' => 'rekap-nilai.index',      'pattern' => 'rekap-nilai.*'],
-                ['label' => 'Cetak Rapor',       'icon' => 'printer', 'route' => null],
-            ]),
-            ...($role === 'budaya_positif' ? ['href' => '#'] : []),
-        ],
-        ...($role === 'kesiswaan' ? [] : [[
-            'label' => $a3Label, 'icon' => 'shield', 'sub_title' => $a3SubTitle, 'items' => $a3Items,
-            ...($a3Items ? [] : ['href' => '#']),
-        ]]),
-        [
-            'label' => 'Portal Orang Tua', 'icon' => 'home', 'href' => '#',
-        ],
-    ];
+    ]] : []),
+];
 
     $menu = $menu ?? (
-        $role === 'budaya_positif'
-            ? $presensiItems
-            : array_merge($presensiItems, array_slice($defaultMenu, 1))
+        $role === 'orang_tua'
+            ? [[
+                'label' => 'Portal Orang Tua',
+                'icon' => 'home',
+                'sub_title' => 'LAYANAN ORANG TUA',
+                'items' => [
+                    [
+                        'label' => 'Dashboard',
+                        'icon' => 'grid',
+                        'href' => route('portal.dashboard'),
+                        'pattern' => 'portal.dashboard',
+                    ],
+                    [
+                        'label' => 'Profil Siswa',
+                        'icon' => 'user',
+                        'href' => route('portal.profil'),
+                        'pattern' => 'portal.profil',
+                    ],
+                    [
+                        'label' => 'Rekap Presensi',
+                        'icon' => 'calendar',
+                        'href' => route('portal.presensi'),
+                        'pattern' => 'portal.presensi',
+                    ],
+                    [
+                        'label' => 'Akademik dan Nilai',
+                        'icon' => 'file',
+                        'href' => route('portal.akademik'),
+                        'pattern' => 'portal.akademik',
+                    ],
+                    [
+                        'label' => 'Minat-Bakat & Karir',
+                        'icon' => 'target',
+                        'href' => route('portal.minat-bakat'),
+                        'pattern' => 'portal.minat-bakat',
+                    ],
+                ],
+            ]]
+            : (
+                $role === 'budaya_positif'
+                    ? $presensiItems
+                    : array_merge(
+                        $presensiItems,
+                        array_slice($defaultMenu, 1)
+                    )
+            )
     );
 
     $resolve  = fn (?string $route) => ($route && \Illuminate\Support\Facades\Route::has($route)) ? route($route) : '#';
@@ -300,7 +388,7 @@
                         <button type="button"
                                 class="sb-item sb-toggle"
                                 aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
-                            {!! $svg($m['icon']) !!}
+                            {!! $svg($m['icon'] ?? 'grid') !!}
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                             {!! $svg('chev', 'sb-chevron') !!}
                         </button>
@@ -345,7 +433,7 @@
                         <a href="{{ $m['href'] ?? '#' }}"
                         class="sb-item {{ $active ? 'is-active' : '' }}"
                         @if ($active) aria-current="page" @endif>
-                            {!! $svg($m['icon']) !!}
+                            {!! $svg($m['icon'] ?? 'grid') !!}
                             <span class="sb-item__text">{{ $m['label'] }}</span>
                         </a>
                     @endif
@@ -387,30 +475,28 @@
         var sb = document.getElementById('app-sidebar');
         if (!sb) return;
 
-        // Buka/tutup submenu. Hanya satu grup yang terbuka: grup lain otomatis tertutup.
+        // Setiap dropdown dapat dibuka atau ditutup secara independen.
         sb.addEventListener('click', function (e) {
             var btn = e.target.closest('.sb-toggle');
             if (!btn) return;
-            var group = btn.parentNode;
+
+            var group = btn.closest('.sb-group');
+            if (!group) return;
+
             var open = !group.classList.contains('is-open');
 
-            sb.querySelectorAll('.sb-group.is-open').forEach(function (other) {
-                if (other === group) return;
-                other.classList.remove('is-open');
-                var otherBtn = other.querySelector('.sb-toggle');
-                if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-            });
-
-            sb.querySelectorAll('.sb-item.is-active:not(.sb-toggle)').forEach(function (el) { el.classList.remove('is-active'); });
             group.classList.toggle('is-open', open);
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
 
-        // Drawer di layar kecil. Tombol pembuka cukup diberi atribut data-sidebar-toggle.
+        // Drawer di layar kecil.
         var overlay = document.querySelector('.sb-overlay');
+
         document.addEventListener('click', function (e) {
             if (!e.target.closest('[data-sidebar-toggle]')) return;
+
             var open = sb.classList.toggle('is-open');
+
             if (overlay) overlay.hidden = !open;
         });
     })();

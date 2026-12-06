@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -8,28 +9,46 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // 1. Selaraskan pengajuan_bk sesuai model PengajuanBk terbaru
-        Schema::dropIfExists('pengajuan_bk');
-        Schema::create('pengajuan_bk', function (Blueprint $table) {
-            $table->increments('id_pengajuan');
-            $table->unsignedInteger('id_siswa');
-            $table->unsignedInteger('id_semester');
-            $table->string('topik', 100);
-            $table->text('deskripsi');
-            $table->enum('status', ['menunggu', 'diproses', 'dijadwalkan', 'selesai', 'ditolak'])
-                ->default('menunggu');
-            $table->unsignedInteger('id_guru')->nullable();
-            $table->text('balasan')->nullable();
-            $table->date('tanggal_bimbingan')->nullable();
-            $table->time('jam_bimbingan')->nullable();
-            $table->timestamps();
+        // 1. Buat pengajuan_bk hanya jika tabel belum tersedia.
+        // Tidak menghapus tabel atau data yang sudah ada.
+        if (! Schema::hasTable('pengajuan_bk')) {
+            Schema::create('pengajuan_bk', function (Blueprint $table) {
+                $table->increments('id_pengajuan');
+                $table->unsignedInteger('id_siswa');
+                $table->unsignedInteger('id_semester');
+                $table->string('topik', 100);
+                $table->text('deskripsi');
+                $table->enum('status', [
+                    'menunggu',
+                    'diproses',
+                    'dijadwalkan',
+                    'selesai',
+                    'ditolak'
+                ])->default('menunggu');
+                $table->unsignedInteger('id_guru')->nullable();
+                $table->text('balasan')->nullable();
+                $table->date('tanggal_bimbingan')->nullable();
+                $table->time('jam_bimbingan')->nullable();
+                $table->timestamps();
 
-            $table->foreign('id_siswa')->references('id_siswa')->on('siswa')->onDelete('cascade');
-            $table->foreign('id_semester')->references('id_semester')->on('semester')->onDelete('cascade');
-            $table->foreign('id_guru')->references('id_guru')->on('guru')->nullOnDelete();
-        });
+                $table->foreign('id_siswa')
+                    ->references('id_siswa')
+                    ->on('siswa')
+                    ->onDelete('cascade');
 
-        // 2. Buat tabel penugasan_bk
+                $table->foreign('id_semester')
+                    ->references('id_semester')
+                    ->on('semester')
+                    ->onDelete('cascade');
+
+                $table->foreign('id_guru')
+                    ->references('id_guru')
+                    ->on('guru')
+                    ->nullOnDelete();
+            });
+        }
+
+        // 2. Buat tabel penugasan_bk jika belum tersedia.
         if (! Schema::hasTable('penugasan_bk')) {
             Schema::create('penugasan_bk', function (Blueprint $table) {
                 $table->increments('id_penugasan_bk');
@@ -38,12 +57,19 @@ return new class extends Migration
                 $table->enum('tingkat', ['X', 'XI', 'XII']);
                 $table->string('jadwal_layanan', 150)->nullable();
 
-                $table->foreign('id_guru')->references('id_guru')->on('guru')->onDelete('cascade');
-                $table->foreign('id_semester')->references('id_semester')->on('semester')->onDelete('cascade');
+                $table->foreign('id_guru')
+                    ->references('id_guru')
+                    ->on('guru')
+                    ->onDelete('cascade');
+
+                $table->foreign('id_semester')
+                    ->references('id_semester')
+                    ->on('semester')
+                    ->onDelete('cascade');
             });
         }
 
-        // 3. Buat tabel rekomendasi_sepuluh (nama baru pengganti hasil_rekomendasi_kelas_10)
+        // 3. Buat tabel rekomendasi_sepuluh jika belum tersedia.
         if (! Schema::hasTable('rekomendasi_sepuluh')) {
             Schema::create('rekomendasi_sepuluh', function (Blueprint $table) {
                 $table->unsignedInteger('id_sesi_tes');
@@ -53,12 +79,20 @@ return new class extends Migration
                 $table->text('alasan')->nullable();
 
                 $table->primary(['id_sesi_tes', 'id_mapel']);
-                $table->foreign('id_sesi_tes')->references('id_sesi_tes')->on('sesi_tes')->onDelete('cascade');
-                $table->foreign('id_mapel')->references('id_mapel')->on('mapel')->onDelete('cascade');
+
+                $table->foreign('id_sesi_tes')
+                    ->references('id_sesi_tes')
+                    ->on('sesi_tes')
+                    ->onDelete('cascade');
+
+                $table->foreign('id_mapel')
+                    ->references('id_mapel')
+                    ->on('mapel')
+                    ->onDelete('cascade');
             });
         }
 
-        // 4. Buat tabel rekomendasi_dua_belas (nama baru pengganti hasil_rekomendasi_kelas_12)
+        // 4. Buat tabel rekomendasi_dua_belas jika belum tersedia.
         if (! Schema::hasTable('rekomendasi_dua_belas')) {
             Schema::create('rekomendasi_dua_belas', function (Blueprint $table) {
                 $table->unsignedInteger('id_sesi_tes');
@@ -68,8 +102,16 @@ return new class extends Migration
                 $table->text('alasan')->nullable();
 
                 $table->primary(['id_sesi_tes', 'id_prodi']);
-                $table->foreign('id_sesi_tes')->references('id_sesi_tes')->on('sesi_tes')->onDelete('cascade');
-                $table->foreign('id_prodi')->references('id_prodi')->on('program_studi')->onDelete('cascade');
+
+                $table->foreign('id_sesi_tes')
+                    ->references('id_sesi_tes')
+                    ->on('sesi_tes')
+                    ->onDelete('cascade');
+
+                $table->foreign('id_prodi')
+                    ->references('id_prodi')
+                    ->on('program_studi')
+                    ->onDelete('cascade');
             });
         }
     }

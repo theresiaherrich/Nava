@@ -126,9 +126,26 @@ class DemoAccountSeeder extends Seeder
         }
 
         // Orang tua demo = ibu dari siswa demo.
-        $ortu = OrangTua::firstOrNew(['id_user' => $akun['ortu_demo']->id_user]);
-        $ortu->fill(['nama' => 'Orang Tua Demo', 'jenis_kelamin' => 'P'])->forceFill(['id_user' => $akun['ortu_demo']->id_user])->save();
-        $ortu->anak()->syncWithoutDetaching([$siswa->id_siswa => ['hubungan' => 'Ibu']]);
+        $ortu = OrangTua::firstOrNew([
+            'id_user' => $akun['ortu_demo']->id_user,
+        ]);
+
+        $ortu->fill([
+            'nama' => 'Orang Tua Demo',
+            'jenis_kelamin' => 'P',
+            'id_siswa' => $siswa->id_siswa,
+            'hubungan' => 'Ibu',
+            'status_verifikasi' => 'verified',
+            'diverifikasi_oleh' => null,
+            'waktu_verifikasi' => now(),
+        ])->forceFill([
+            'id_user' => $akun['ortu_demo']->id_user,
+        ])->save();
+
+        // Pertahankan relasi pivot untuk kebutuhan A2.
+        $ortu->anak()->syncWithoutDetaching([
+            $siswa->id_siswa => ['hubungan' => 'Ibu'],
+        ]);
 
         $this->command?->info('Akun demo siap ('.implode(', ', array_keys(self::AKUN)).'). Sandi = NAVA_DEMO_PASSWORD. Lihat docs/TESTING_LOKAL.md.');
     }

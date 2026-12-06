@@ -91,12 +91,14 @@ class AuthController extends Controller
             'ADMIN' => '/presensi/admin/riwayat',
             'BUDAYA_POSITIF' => '/presensi/budaya-positif',
             'KURIKULUM' => '/presensi/kurikulum',
-            'ORANG_TUA' => '/',
+            'ORANG_TUA' => '/portal-orang-tua',
         ];
+
+        $redirect = $halamanRole[$user->role] ?? '/';
 
         return response()->json([
             'message' => 'Login berhasil.',
-            'redirect' => $halamanRole[$user->role] ?? '/',
+            'redirect' => $redirect,
         ]);
     }
 

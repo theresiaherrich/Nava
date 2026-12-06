@@ -7,6 +7,9 @@ class WebNavigation
 {
     public static function dashboard(): string
     {
+        if (AcademicAccess::peranAktif() === 'ORANG_TUA') {
+            return '/portal-orang-tua';
+        }
         if (AcademicAccess::peranAktif() === 'BUDAYA_POSITIF') {
             return '/presensi/budaya-positif';
         }
@@ -41,12 +44,20 @@ class WebNavigation
             ],
             'ADMIN' => [
                 '/operator/dashboard' => 'Dashboard', '/operator/akun-peran' => 'Akun & Peran', '/operator/data-siswa' => 'Data Siswa',
-                '/operator/data-guru' => 'Data Guru', '/operator/data-kelas' => 'Data Kelas', '/operator/relasi-orang-tua' => 'Relasi Orang Tua–Anak',
+                '/operator/data-guru' => 'Data Guru',
+                '/operator/data-kelas' => 'Data Kelas',
+                // '/operator/relasi-orang-tua' => 'Relasi Orang Tua–Anak',
             ],
             'KESISWAAN' => ['/kesiswaan/dashboard' => 'Dashboard Kesiswaan', '/kesiswaan/ekskul' => 'Predikat Ekstrakurikuler'],
             'BUDAYA_POSITIF' => ['/jadwal-mengajar' => 'Jadwal Mengajar'],
             'SISWA' => ['/siswa/beranda' => 'Beranda', '/siswa/nilai' => 'Nilai per Mapel', '/siswa/rapor' => 'Rapor Saya', '/siswa/riwayat-rapor' => 'Riwayat Rapor'],
-            'ORANG_TUA' => ['/orang-tua/beranda' => 'Beranda', '/orang-tua/nilai' => 'Nilai Anak', '/orang-tua/rapor' => 'Rapor Anak'],
+            'ORANG_TUA' => [
+                '/portal-orang-tua' => 'Beranda',
+                '/portal-orang-tua/profil-siswa' => 'Profil Siswa',
+                '/portal-orang-tua/rekap-presensi' => 'Rekap Presensi',
+                '/portal-orang-tua/akademik-nilai' => 'Akademik dan Nilai',
+                '/portal-orang-tua/minat-bakat-karir' => 'Minat, Bakat, dan Karir',
+            ],
             default => [],
         };
     }

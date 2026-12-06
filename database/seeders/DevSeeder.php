@@ -100,14 +100,34 @@ class DevSeeder extends Seeder
             $profilSiswa[$username] = $s;
         }
 
-        $ortu = OrangTua::firstOrCreate(['nama' => 'Hendra Pratama'], ['jenis_kelamin' => 'L', 'no_telepon' => '081200000001']);
-        $ortu->anak()->syncWithoutDetaching([$profilSiswa['andi']->id_siswa => ['hubungan' => 'Ayah']]);
-        $this->tautkan($ortu, $this->akun('hendra', 'Hendra Pratama', ['ORANG_TUA']));
+    $userOrtu = $this->akun('hendra', 'Hendra Pratama', ['ORANG_TUA']);
 
-        $this->call(DevPenilaianSeeder::class);
+    $ortu = OrangTua::firstOrNew([
+        'id_user' => $userOrtu->id_user,
+    ]);
 
-        $this->command?->info('Daftar akun contoh tersedia di docs/integration/03_AKUN_DUMMY.md. Sandi awal ditentukan oleh SEED_DEFAULT_PASSWORD.');
-    }
+    $ortu->fill([
+        'nama' => 'Hendra Pratama',
+        'jenis_kelamin' => 'L',
+        'no_telepon' => '081200000001',
+        'id_siswa' => $profilSiswa['andi']->id_siswa,
+        'hubungan' => 'Ayah',
+        'status_verifikasi' => 'verified',
+        'diverifikasi_oleh' => null,
+        'waktu_verifikasi' => now(),
+    ])->forceFill([
+        'id_user' => $userOrtu->id_user,
+    ])->save();
+
+    // Pertahankan relasi pivot A2.
+    $ortu->anak()->syncWithoutDetaching([
+        $profilSiswa['andi']->id_siswa => ['hubungan' => 'Ayah'],
+    ]);
+
+            $this->call(DevPenilaianSeeder::class);
+
+            $this->command?->info('Daftar akun contoh tersedia di docs/integration/03_AKUN_DUMMY.md. Sandi awal ditentukan oleh SEED_DEFAULT_PASSWORD.');
+        }
 
     private function akun(string $username, string $nama, array $roles, bool $ubahSandi = false): User
     {

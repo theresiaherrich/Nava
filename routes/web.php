@@ -17,6 +17,18 @@ use App\Http\Controllers\A3_BK\Siswa\TesController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PresensiController;
 use App\Http\Controllers\QrSiswaController;
+use App\Http\Controllers\Admin\AdminDashboardController as PortalOrangTuaAdminDashboardController;
+use App\Http\Controllers\Admin\ManajemenPenggunaController;
+use App\Http\Controllers\Admin\RelasiOrangTuaController;
+use App\Http\Controllers\Admin\PengaturanAdminController;
+use App\Http\Controllers\Admin\NotifikasiController as AdminWaNotifikasiController;
+use App\Http\Controllers\PortalDashboardController;
+use App\Http\Controllers\ProfilSiswaController;
+use App\Http\Controllers\RekapPresensiController;
+use App\Http\Controllers\AkademikNilaiController;
+use App\Http\Controllers\MinatBakatController;
+use App\Http\Middleware\EnsureOrangTua;
+use App\Http\Middleware\EnsureOrangTuaVerified;
 use Illuminate\Support\Facades\Route;
 
 // ==========================================
@@ -261,6 +273,63 @@ Route::middleware(['auth', 'role.a1:ADMIN'])->prefix('admin')->name('admin.')->g
     // Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+    // ==========================================
+    // A4 - PORTAL ORANG TUA (ADMIN)
+    // ==========================================
+
+    // Dashboard Portal Orang Tua
+    Route::get('/portal-orang-tua', [PortalOrangTuaAdminDashboardController::class, 'index'])
+        ->name('portal-orang-tua.dashboard');
+
+    // Manajemen Pengguna
+    Route::get('/pengguna', [ManajemenPenggunaController::class, 'index'])
+        ->name('users.index');
+
+    Route::get('/pengguna/export', [ManajemenPenggunaController::class, 'export'])
+        ->name('users.export');
+
+    Route::post('/pengguna', [ManajemenPenggunaController::class, 'store'])
+        ->name('users.store');
+
+    Route::put('/pengguna/{id}/username', [ManajemenPenggunaController::class, 'updateUsername'])
+        ->name('users.username');
+
+    Route::put('/pengguna/{id}/password', [ManajemenPenggunaController::class, 'resetPassword'])
+        ->name('users.password');
+
+    // Relasi Orang Tua
+    Route::get('/relasi', [RelasiOrangTuaController::class, 'index'])
+        ->name('relations.index');
+
+    Route::post('/relasi', [RelasiOrangTuaController::class, 'store'])
+        ->name('relations.store');
+
+    Route::put('/relasi/{idSiswa}/{hubungan}/verifikasi', [RelasiOrangTuaController::class, 'verify'])
+        ->name('relations.verify');
+
+    Route::delete('/relasi/{idSiswa}/{hubungan}', [RelasiOrangTuaController::class, 'destroy'])
+        ->name('relations.destroy');
+
+    // Monitoring Notifikasi WhatsApp
+    Route::get('/notifikasi', [AdminWaNotifikasiController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifikasi/kirim-sekarang', [AdminWaNotifikasiController::class, 'kirimSekarang'])
+        ->name('notifications.send');
+
+    Route::post('/notifikasi/rekap', [AdminWaNotifikasiController::class, 'kirimRekap'])
+        ->name('notifications.rekap');
+
+    Route::post('/notifikasi/{id}/ulang', [AdminWaNotifikasiController::class, 'ulang'])
+        ->name('notifications.retry');
+
+    // Pengaturan Admin
+    Route::get('/pengaturan', [PengaturanAdminController::class, 'index'])
+        ->name('settings.index');
+
+    Route::put('/pengaturan/password', [PengaturanAdminController::class, 'updatePassword'])
+        ->name('settings.password');
+
     // Dimensi RIASEC
     Route::get('/dimensi', [DimensiController::class, 'index'])->name('dimensi');
     Route::get('/dimensi/create', [DimensiController::class, 'create'])->name('dimensi.create');
@@ -306,3 +375,56 @@ Route::middleware(['auth', 'role.a1:ADMIN'])->prefix('admin')->name('admin.')->g
     Route::put('/profil', [A3ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [A3ProfilController::class, 'updatePassword'])->name('profil.password');
 });
+
+// ==========================================
+// PORTAL ORANG TUA
+// ==========================================
+
+// Halaman status verifikasi untuk orang tua
+Route::prefix('portal-orang-tua')
+    ->name('ortu.')
+    ->middleware([
+        'auth',
+        'account.active',
+        'password.changed',
+        EnsureOrangTua::class,
+    ])
+    ->group(function () {
+        Route::view(
+            '/status-verifikasi',
+            'portal-orang-tua.auth.status'
+        )->name('status');
+    });
+
+// Halaman utama portal orang tua
+Route::prefix('portal-orang-tua')
+    ->name('portal.')
+    ->middleware([
+        'auth',
+        'account.active',
+        'password.changed',
+        EnsureOrangTua::class,
+        EnsureOrangTuaVerified::class,
+    ])
+    ->group(function () {
+        Route::get('/', [PortalDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/profil-siswa', [ProfilSiswaController::class, 'index'])
+            ->name('profil');
+
+        Route::get('/rekap-presensi', [RekapPresensiController::class, 'index'])
+            ->name('presensi');
+
+        Route::get('/akademik-nilai', [AkademikNilaiController::class, 'index'])
+            ->name('akademik');
+
+        Route::get('/rekap-presensi/unduh', [RekapPresensiController::class, 'unduh'])
+            ->name('presensi.unduh');
+
+        Route::get('/akademik-nilai/unduh', [AkademikNilaiController::class, 'unduh'])
+            ->name('akademik.unduh');
+
+        Route::get('/minat-bakat-karir', [MinatBakatController::class, 'index'])
+            ->name('minat-bakat');
+    });

@@ -202,10 +202,11 @@
 
                 <div class="flex flex-wrap items-center gap-3">
 
-                    <x-portal.avatar
-                        :initials="$siswa->wali_kelas->inisial"
-                        class="pt-avatar--md pt-avatar--blue"
-                    />
+                <x-portal.avatar
+                    :src="$siswa->wali_kelas->foto"
+                    :initials="$siswa->wali_kelas->inisial"
+                    class="pt-avatar--md pt-avatar--blue"
+                />
 
                     <div class="min-w-0 flex-1">
                         <strong class="block text-sm text-main">
@@ -379,10 +380,11 @@
 
                     <div class="flex items-center gap-3 rounded-lg border border-gray-100 p-3">
 
-                        <x-portal.avatar
-                            :initials="$w->inisial"
-                            class="pt-avatar--md {{ $w->utama ? 'pt-avatar--blue' : 'pt-avatar--slate' }}"
-                        />
+                    <x-portal.avatar
+                        :src="$w->foto"
+                        :initials="$w->inisial"
+                        class="pt-avatar--md {{ $w->utama ? 'pt-avatar--blue' : 'pt-avatar--slate' }}"
+                    />
 
                         <div class="min-w-0 flex-1">
 

@@ -27,6 +27,7 @@ use App\Http\Controllers\ProfilSiswaController;
 use App\Http\Controllers\RekapPresensiController;
 use App\Http\Controllers\AkademikNilaiController;
 use App\Http\Controllers\MinatBakatController;
+use App\Http\Controllers\PengaturanController;
 use App\Http\Middleware\EnsureOrangTua;
 use App\Http\Middleware\EnsureOrangTuaVerified;
 use Illuminate\Support\Facades\Route;
@@ -446,3 +447,16 @@ Route::prefix('portal-orang-tua')
         Route::get('/minat-bakat-karir', [MinatBakatController::class, 'index'])
             ->name('minat-bakat');
     });
+
+    Route::middleware('auth')->prefix('pengaturan')->name('pengaturan.')
+        ->controller(PengaturanController::class)->group(function () {
+            Route::get('profil', 'profil')->name('profil');
+            Route::put('profil', 'updateProfil')->name('profil.update');
+            Route::post('profil/foto', 'updateFoto')->middleware('throttle:10,1')->name('profil.foto');
+            Route::delete('profil/foto', 'hapusFoto')->name('profil.foto.hapus');
+
+            Route::get('keamanan', 'keamanan')->name('keamanan');
+            Route::put('keamanan/password', 'updatePassword')->middleware('throttle:6,1')->name('password');
+            Route::delete('keamanan/sesi', 'keluarSemua')->name('sesi.semua');
+            Route::delete('keamanan/sesi/{kunci}', 'keluarSesi')->name('sesi.keluar');
+        });

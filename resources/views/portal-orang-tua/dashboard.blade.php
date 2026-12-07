@@ -67,62 +67,74 @@
             </div>
         </x-ui.card>
 
-        {{-- IDENTITAS SISWA --}}
-        <x-ui.card class="flex flex-col gap-4">
 
-            <div class="flex items-center gap-3">
-                <x-portal.avatar
-                    :src="$siswa->foto"
-                    :initials="$siswa->inisial"
-                    class="pt-avatar--md"
-                />
+{{-- IDENTITAS SISWA --}}
+<x-ui.card class="flex flex-col gap-4">
 
-                <div class="min-w-0">
-                    <strong class="block text-sm font-semibold text-main">
-                        {{ $siswa->nama }}
-                    </strong>
+    
+<div class="flex items-start gap-4">
 
-                    <span class="text-xs text-muted">
-                        NIS: {{ $siswa->nis }}
-                    </span>
+    <x-portal.avatar
+        :src="$siswa->foto"
+        :initials="$siswa->inisial"
+        class="pt-avatar--xl shrink-0"
+    />
 
-                    <span class="block text-xs text-muted">
-                        NISN: {{ $siswa->nisn }}
-                    </span>
-                </div>
-            </div>
+    <div class="min-w-0 flex-1">
+        <strong class="block text-base font-semibold text-main">
+            {{ $siswa->nama }}
+        </strong>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div class="rounded-lg bg-gray-50 p-3">
-                    <p class="text-xs text-muted">Kelas</p>
-                    <strong class="mt-1 block text-sm text-main">
-                        {{ $siswa->kelas }}
-                    </strong>
-                </div>
+        <p class="mt-2 text-xs text-muted">
+            NIS: {{ $siswa->nis }}
+        </p>
 
-                <div class="rounded-lg bg-gray-50 p-3">
-                    <p class="text-xs text-muted">Semester Aktif</p>
-                    <strong class="mt-1 block text-sm text-main">
-                        {{ $siswa->semester }}
-                        ({{ substr($siswa->tahun_ajaran, 2, 2) }}/{{ substr($siswa->tahun_ajaran, 7, 2) }})
-                    </strong>
-                </div>
-            </div>
+        <p class="mt-1 text-xs text-muted">
+            NISN: {{ $siswa->nisn }}
+        </p>
+    </div>
 
-            <div class="flex items-center gap-3 border-t border-gray-100 pt-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                    <x-portal.icon name="user" :size="16" />
-                </span>
+</div>
 
-                <div>
-                    <p class="text-xs text-muted">Wali Kelas</p>
-                    <strong class="text-sm text-main">
-                        {{ $siswa->wali_kelas->nama }}
-                    </strong>
-                </div>
-            </div>
 
-        </x-ui.card>
+    {{-- KELAS DAN SEMESTER --}}
+    <div class="grid grid-cols-2 gap-3">
+
+        <div class="rounded-lg bg-gray-50 p-3">
+            <p class="text-xs text-muted">Kelas</p>
+            <strong class="mt-1 block text-sm text-main">
+                {{ $siswa->kelas }}
+            </strong>
+        </div>
+
+        <div class="rounded-lg bg-gray-50 p-3">
+            <p class="text-xs text-muted">Semester Aktif</p>
+            <strong class="mt-1 block text-sm text-main">
+                {{ $siswa->semester }}
+                ({{ substr($siswa->tahun_ajaran, 2, 2) }}/{{ substr($siswa->tahun_ajaran, 7, 2) }})
+            </strong>
+        </div>
+
+    </div>
+
+    {{-- WALI KELAS --}}
+    <div class="flex items-center gap-3 border-t border-gray-100 pt-3">
+
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <x-portal.icon name="user" :size="16" />
+        </span>
+
+        <div class="min-w-0">
+            <p class="text-xs text-muted">Wali Kelas</p>
+            <strong class="text-sm text-main">
+                {{ $siswa->wali_kelas->nama }}
+            </strong>
+        </div>
+
+    </div>
+
+</x-ui.card>
+
     </section>
 
     {{-- STATISTIK --}}

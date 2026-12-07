@@ -100,22 +100,47 @@ abstract class PortalBaseController extends Controller
         $rk = $this->riwayatAktif();
         $wali = null;
         if ($rk) {
-            $wali = DB::table('wali_kelas as wk')->join('guru as g', 'g.id_guru', '=', 'wk.id_guru')
-                ->where('wk.id_kelas', $rk->id_kelas)->where('wk.id_semester', $rk->id_semester)
-                ->select('g.nama', 'g.nip')->first();
+            $wali = DB::table('wali_kelas as wk')
+                ->join('guru as g', 'g.id_guru', '=', 'wk.id_guru')
+                ->leftJoin('user as u', 'u.id_user', '=', 'g.id_user')
+                ->where('wk.id_kelas', $rk->id_kelas)
+                ->where('wk.id_semester', $rk->id_semester)
+                ->select(
+                    'g.nama',
+                    'g.nip',
+                    'u.foto'
+                )
+                ->first();
         }
         $nama = $s->nama ?? 'Data siswa belum tersedia';
+        $foto = null;
+
+        if (
+            $s &&
+            !empty($s->id_user) &&
+            \Illuminate\Support\Facades\Schema::hasColumn('user', 'foto')
+        ) {
+            $foto = DB::table('user')
+                ->where('id_user', $s->id_user)
+                ->value('foto');
+        }
         return (object) [
             'tersedia' => (bool) $s, 'id_siswa' => $s->id_siswa ?? null, 'nama' => $nama,
             'nama_pendek' => $nama, 'inisial' => $this->inisial($nama), 'nis' => $s->nis ?? null, 'nisn' => $s->nisn ?? null,
             'no_presensi' => $s->urutan_masuk ?? null, 'kelas' => $rk->kelas_nama ?? '—', 'kelas_singkat' => $rk->kelas_nama ?? '—',
             'peminatan' => null, 'fase' => isset($rk->fase) ? 'Fase '.$rk->fase : '—', 'tahun_ajaran' => $rk->tahun_ajaran ?? null,
             'semester' => isset($rk->semester_nama) ? ucfirst(strtolower($rk->semester_nama)) : '—', 'angkatan' => $s->tahun_masuk ?? null,
-            'jalur' => null, 'status' => '—', 'foto' => null, 'tempat_lahir' => null, 'tanggal_lahir' => null, 'umur' => null,
+            'jalur' => null, 'status' => '—', 'foto' => $foto, 'tempat_lahir' => null, 'tanggal_lahir' => null, 'umur' => null,
             'jenis_kelamin' => ($s->jenis_kelamin ?? null) === 'L' ? 'Laki-laki' : ((($s->jenis_kelamin ?? null) === 'P') ? 'Perempuan' : '—'),
             'agama' => $s->agama ?? null, 'alamat' => $s->alamat ?? null, 'jarak_sekolah' => null, 'kurikulum' => null, 'ruang' => null,
             'rombel_label' => $rk->kelas_nama ?? '—',
-            'wali_kelas' => (object) ['nama' => $wali->nama ?? '—', 'nip' => $wali->nip ?? '—', 'inisial' => $this->inisial($wali->nama ?? ''), 'tersedia' => (bool) $wali],
+            'wali_kelas' => (object) [
+            'nama' => $wali->nama ?? '—',
+            'nip' => $wali->nip ?? '—',
+            'foto' => $wali->foto ?? null,
+            'inisial' => $this->inisial($wali->nama ?? ''),
+            'tersedia' => (bool) $wali,
+        ],
         ];
     }
 
@@ -151,36 +176,44 @@ protected function dataOrtu(): object
 }
 
 
-    protected function dataWaliMurid(): array
-    {
-        $idSiswa = $this->siswaId();
+protected function dataWaliMurid(): array
+{
+    $idSiswa = $this->siswaId();
 
-        if (!$idSiswa) {
-            return [];
-        }
-
-        return DB::table('orang_tua')
-            ->where('id_siswa', $idSiswa)
-            ->where('status_verifikasi', 'verified')
-            ->orderByRaw("
-                CASE hubungan
-                    WHEN 'Ibu' THEN 1
-                    WHEN 'Ayah' THEN 2
-                    WHEN 'Wali' THEN 3
-                    ELSE 4
-                END
-            ")
-            ->get()
-            ->map(fn ($o) => (object) [
-                'nama' => $o->nama,
-                'hubungan' => $o->hubungan,
-                'inisial' => $this->inisial($o->nama),
-                'keterangan' => 'Terverifikasi',
-                'utama' => false,
-                'wa' => $o->no_telepon,
-            ])
-            ->all();
+    if (!$idSiswa) {
+        return [];
     }
+
+    return DB::table('orang_tua as o')
+        ->leftJoin('user as u', 'u.id_user', '=', 'o.id_user')
+        ->where('o.id_siswa', $idSiswa)
+        ->where('o.status_verifikasi', 'verified')
+        ->orderByRaw("
+            CASE o.hubungan
+                WHEN 'Ibu' THEN 1
+                WHEN 'Ayah' THEN 2
+                WHEN 'Wali' THEN 3
+                ELSE 4
+            END
+        ")
+        ->select(
+            'o.nama',
+            'o.hubungan',
+            'o.no_telepon',
+            'u.foto'
+        )
+        ->get()
+        ->map(fn ($o) => (object) [
+            'nama' => $o->nama,
+            'hubungan' => $o->hubungan,
+            'foto' => $o->foto,
+            'inisial' => $this->inisial($o->nama),
+            'keterangan' => 'Terverifikasi',
+            'utama' => false,
+            'wa' => $o->no_telepon,
+        ])
+        ->all();
+}
 
 protected function dataKegiatan(): array
 {

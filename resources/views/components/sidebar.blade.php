@@ -315,6 +315,18 @@ $defaultMenu = [
             )
     );
 
+    // Halaman pengaturan (semua role): sidebar hanya berisi menu Pengaturan.
+    if (request()->routeIs('pengaturan.*')) {
+        $menu = [[
+            'label' => 'Pengaturan',
+            'icon'  => 'settings',
+            'items' => [
+                ['label' => 'Profil', 'icon' => 'user', 'route' => 'pengaturan.profil', 'pattern' => 'pengaturan.profil*'],
+                ['label' => 'Keamanan', 'icon' => 'lock', 'route' => 'pengaturan.keamanan', 'pattern' => 'pengaturan.keamanan*'],
+            ],
+        ]];
+    }
+
     $resolve  = fn (?string $route) => ($route && \Illuminate\Support\Facades\Route::has($route)) ? route($route) : '#';
     $isActive = fn (?string $pattern) => $pattern && request()->routeIs($pattern);
     // Item boleh memakai 'route' (nama route) atau 'href' + 'path' (URL, mis. menu A2).
@@ -358,6 +370,7 @@ $defaultMenu = [
         'file-text' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
         'clipboard' => '<rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
         'chart'     => '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+        'settings'  => '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
         'message'   => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     ];
 

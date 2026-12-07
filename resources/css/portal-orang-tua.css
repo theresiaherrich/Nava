@@ -134,22 +134,113 @@
 .pt-btn--soft:hover { background: #d3e8f8; }
 .pt-btn--ghost { background: #fff; color: var(--pt-ink); box-shadow: 0 2px 10px rgba(15, 60, 120, .08); }
 
-/* ---------- Ikon box & avatar ---------- */
-.pt-iconbox { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--pt-blue-soft); color: var(--pt-blue-strong); flex: none; }
-.pt-iconbox--sm { width: 34px; height: 34px; border-radius: 10px; }
-.pt-iconbox--lg { width: 46px; height: 46px; border-radius: 14px; }
-.pt-iconbox--round { border-radius: 50%; width: 36px; height: 36px; }
-.pt-iconbox--white { background: #fff; }
-.pt-iconbox--dark { background: var(--pt-blue-strong); color: #fff; }
 
-.pt-avatar { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #cfe3f6; color: var(--pt-blue-strong); font-weight: 700; font-size: 13px; flex: none; }
-.pt-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.pt-avatar--sm { width: 36px; height: 36px; font-size: 11px; }
-.pt-avatar--md { width: 48px; height: 48px; }
-.pt-avatar--xl { width: 100%; height: 100%; border-radius: 16px; font-size: 40px; background: linear-gradient(160deg, #cfe3f6, #9fc8ec); }
-.pt-avatar--blue { background: #1b83c9; color: #fff; }
-.pt-avatar--slate { background: #475569; color: #fff; }
-.pt-avatar--soft { background: var(--pt-blue-soft); }
+/* ---------- Ikon box & avatar ---------- */
+.pt-iconbox {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--pt-blue-soft);
+    color: var(--pt-blue-strong);
+    flex: none;
+}
+
+.pt-iconbox--sm {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+}
+
+.pt-iconbox--lg {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+}
+
+.pt-iconbox--round {
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+}
+
+.pt-iconbox--white {
+    background: #fff;
+}
+
+.pt-iconbox--dark {
+    background: var(--pt-blue-strong);
+    color: #fff;
+}
+
+/* Avatar dasar */
+.pt-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #cfe3f6;
+    color: var(--pt-blue-strong);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+/* Gambar avatar */
+.pt-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Avatar kecil */
+.pt-avatar--sm {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 11px;
+}
+
+/* Avatar sedang - Dashboard */
+.pt-avatar--md {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    font-size: 13px;
+}
+
+/* Avatar besar - Profil Siswa */
+.pt-avatar--xl {
+    display: inline-grid;
+    width: 100%;
+    height: 100%;
+    flex: none;
+    border-radius: 16px;
+    font-size: 40px;
+    background: linear-gradient(160deg, #cfe3f6, #9fc8ec);
+}
+
+.pt-avatar--blue {
+    background: #1b83c9;
+    color: #fff;
+}
+
+.pt-avatar--slate {
+    background: #475569;
+    color: #fff;
+}
+
+.pt-avatar--soft {
+    background: var(--pt-blue-soft);
+}
+
 
 /* ---------- Mini / tile / panel / strip ---------- */
 .pt-mini { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--pt-line); min-width: 0; }
@@ -269,7 +360,13 @@
 
 /* ---------- Profil ---------- */
 .pt-identity { display: flex; gap: 28px; padding: 28px; background: radial-gradient(700px 260px at 90% 0, #eaf4ff, #fff 70%); }
-.pt-identity__photo { position: relative; width: 150px; height: 190px; flex: none; }
+.pt-identity__photo {
+    position: relative;
+    width: 150px;
+    height: 190px;
+    flex: 0 0 150px;
+    overflow: hidden;
+}
 .pt-status { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: #fff; box-shadow: var(--pt-shadow); font-size: 10.5px; font-weight: 600; color: var(--pt-ink); }
 .pt-identity__body { flex: 1; min-width: 0; }
 .pt-identity__class { margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--pt-blue); }
@@ -418,10 +515,23 @@
     .pt-hero { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
-    .pt-grid--2, .pt-grid--3 { grid-template-columns: 1fr; }
-    .pt-identity { flex-direction: column; }
-    .pt-identity__photo { width: 130px; height: 164px; }
-    .pt-cta { flex-wrap: wrap; }
+    .pt-grid--2, .pt-grid--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-identity {
+        flex-direction: column;
+    }
+
+    .pt-identity__photo {
+        width: 130px;
+        height: 164px;
+        flex-basis: 130px;
+    }
+
+    .pt-cta {
+        flex-wrap: wrap;
+    }
 }
 @media (max-width: 768px) {
     .pt-burger { display: grid; }
@@ -814,3 +924,280 @@
     color: #9aa8ba;
     opacity: 1;
 }
+
+/* Ukuran foto siswa pada Dashboard */
+.pt-avatar.pt-avatar--md {
+    display: inline-grid;
+    place-items: center;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px;
+    min-height: 48px;
+    flex: 0 0 48px;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.pt-avatar.pt-avatar--md img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* =========================================
+   FIX FOTO PROFIL SISWA PORTAL ORANG TUA
+========================================= */
+
+/* Batasi ukuran foto di kartu identitas */
+.pt-student__top .pt-avatar {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    flex: 0 0 64px !important;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Pastikan gambar mengikuti ukuran avatar */
+.pt-student__top .pt-avatar img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+}
+
+/* Jangan biarkan informasi siswa menyempit */
+.pt-student__top > div {
+    min-width: 0;
+    flex: 1;
+}
+
+/* Informasi siswa */
+.pt-student__top strong {
+    overflow-wrap: break-word;
+    font-size: 14px;
+}
+
+/* Layout kartu siswa */
+.pt-student {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* =========================================
+   FIX LAYOUT HERO DASHBOARD
+========================================= */
+
+.pt-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.pt-hero > * {
+    min-width: 0;
+}
+
+@media (max-width: 1100px) {
+    .pt-hero {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* =========================================
+   AVATAR PORTAL ORANG TUA - FINAL FIX
+========================================= */
+
+/* Avatar default */
+.pt-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex: 0 0 44px;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+/* Avatar kecil */
+.pt-avatar--sm {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex-basis: 36px;
+}
+
+/* Avatar dashboard */
+.pt-avatar--md {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    flex-basis: 48px;
+}
+
+/* Foto pada kartu siswa dashboard */
+.pt-student__top .pt-avatar {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    flex: 0 0 64px !important;
+    border-radius: 12px;
+}
+
+/* Foto profil halaman identitas siswa */
+.pt-identity__photo .pt-avatar--xl {
+    display: inline-grid;
+    width: 150px;
+    height: 190px;
+    min-width: 150px;
+    flex: 0 0 150px;
+    border-radius: 16px;
+}
+
+/* Gambar mengikuti ukuran avatar */
+.pt-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Inisial ketika foto tidak tersedia */
+.pt-avatar__initials {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #64748b;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .pt-identity__photo {
+        width: 130px;
+        height: 164px;
+        flex-basis: 130px;
+    }
+
+    .pt-identity__photo .pt-avatar--xl {
+        width: 130px;
+        height: 164px;
+        min-width: 130px;
+        flex-basis: 130px;
+    }
+}
+
+
+/* =========================================
+   FINAL FIX AVATAR PORTAL ORANG TUA
+   Ukuran konsisten desktop dan mobile
+========================================= */
+
+/* Avatar default */
+.pt .pt-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    max-width: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+/* Avatar kecil */
+.pt .pt-avatar--sm {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+}
+
+/* Avatar dashboard */
+.pt .pt-avatar--md {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    flex: 0 0 48px !important;
+}
+
+/* Foto siswa pada kartu dashboard */
+.pt .pt-student__top .pt-avatar {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    max-width: 64px !important;
+    max-height: 64px !important;
+    flex: 0 0 64px !important;
+    border-radius: 12px !important;
+}
+
+/* Foto profil identitas siswa */
+.pt .pt-identity__photo {
+    width: 150px;
+    height: 190px;
+    flex: 0 0 150px;
+    overflow: hidden;
+}
+
+.pt .pt-identity__photo .pt-avatar--xl {
+    width: 150px !important;
+    height: 190px !important;
+    min-width: 150px !important;
+    min-height: 190px !important;
+    max-width: 150px !important;
+    max-height: 190px !important;
+    flex: 0 0 150px !important;
+    border-radius: 16px !important;
+}
+
+/* Semua gambar mengikuti ukuran wadah */
+.pt .pt-avatar img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+}
+
+/* Tampilan mobile */
+@media (max-width: 640px) {
+    .pt .pt-identity__photo {
+        width: 130px;
+        height: 164px;
+        flex: 0 0 130px;
+    }
+
+    .pt .pt-identity__photo .pt-avatar--xl {
+        width: 130px !important;
+        height: 164px !important;
+        min-width: 130px !important;
+        min-height: 164px !important;
+        max-width: 130px !important;
+        max-height: 164px !important;
+        flex: 0 0 130px !important;
+    }
+}
+

@@ -32,8 +32,17 @@
 
         {{-- Table Card --}}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-3 bg-white">
+                <div class="relative w-full max-w-xs">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" stroke-width="2"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-width="2"/>
+                    </svg>
+                    <input type="search" data-bk-table-search="bk-profesi-table" placeholder="Cari profesi atau prodi terkait..."
+                        class="w-full pl-9 pr-3 py-1.5 border border-gray-200 rounded-xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
+                </div>
+            </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full">
+                <table id="bk-profesi-table" class="min-w-full">
                     <thead class="bg-gray-50/80 border-b border-gray-100">
                         <tr>
                             <th class="px-4 py-3 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-10">No</th>
@@ -62,6 +71,19 @@
                                 </td>
                                 <td class="px-4 py-3 align-middle">
                                     <div class="flex items-center gap-1.5">
+                                        <button type="button" x-data
+                                            x-on:click="$dispatch('set-lihat-profesi', @js([
+                                                'nama' => $item->nama,
+                                                'deskripsi' => $item->deskripsi ?? '-',
+                                                'prodi' => $item->programStudi->pluck('nama')->values()->all(),
+                                            ])); $dispatch('open-modal', 'lihat-profesi')"
+                                            title="Lihat Detail" aria-label="Lihat Detail"
+                                            class="inline-flex items-center justify-center p-1.5 bg-gray-50 text-gray-500 hover:text-slate-700 hover:bg-gray-100 border border-gray-200 rounded-lg transition cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                        </button>
                                         <button type="button" x-data
                                             x-on:click="$dispatch('set-edit-profesi', @js([
                                                 'action' => route('admin.profesi.update', $item->id_profesi),
@@ -236,5 +258,27 @@
             <div x-data x-init="$nextTick(() => $dispatch('open-modal', 'tambah-profesi'))"></div>
         @endif
     @endif
+
+    {{-- Pop-up Lihat Profesi --}}
+    <x-ui.modal name="lihat-profesi" title="Detail Profesi" width="max-w-[540px]">
+        <div x-data="{ detail: { nama: '', deskripsi: '', prodi: [] } }"
+             x-on:set-lihat-profesi.window="detail = $event.detail"
+             class="space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-slate-900" x-text="detail.nama"></h3>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-slate-700 leading-relaxed" x-text="detail.deskripsi || '-'"></div>
+            <div x-show="detail.prodi && detail.prodi.length">
+                <p class="text-[11px] font-bold text-slate-700 mb-1.5">Program Studi Terkait</p>
+                <div class="flex flex-wrap gap-1.5">
+                    <template x-for="p in detail.prodi" :key="p">
+                        <span class="px-2 py-0.5 bg-sky-100/80 text-sky-800 border border-sky-200 font-semibold text-[10px] rounded-md" x-text="p"></span>
+                    </template>
+                </div>
+            </div>
+            <div class="pt-2 flex justify-end border-t border-gray-100">
+                <button type="button" x-on:click="$dispatch('close-modal', 'lihat-profesi')"
+                    class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-200 transition">Tutup</button>
+            </div>
+        </div>
+    </x-ui.modal>
 
 </x-layouts.admin>

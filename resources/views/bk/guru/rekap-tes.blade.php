@@ -36,7 +36,7 @@
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="8" stroke-width="2"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-width="2"/>
                 </svg>
-                <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari nama / NIS..."
+                <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari nama / NIS..." data-bk-table-search="bk-rekap-table"
                     class="w-full pl-9 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
             </div>
 
@@ -69,7 +69,7 @@
     {{-- Kolom v_rekap_tes_bk: id_riwayat_kelas, nama, nis, kelas, tingkat, tanggal_tes, kode_holland, status --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full">
+            <table id="bk-rekap-table" class="min-w-full">
                 <thead class="bg-gray-50/80 border-b border-gray-100">
                     <tr>
                         <th class="px-4 py-3 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-10">No</th>

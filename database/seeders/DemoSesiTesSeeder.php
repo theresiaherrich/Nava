@@ -139,6 +139,13 @@ class DemoSesiTesSeeder extends Seeder
             ],
             [
                 'kode_holland' => $kodeHolland,
+                'kode_dominan' => $kodeHolland,
+                'skor_r' => $skorDimensi['R']['normal'] ?? 0,
+                'skor_i' => $skorDimensi['I']['normal'] ?? 0,
+                'skor_a' => $skorDimensi['A']['normal'] ?? 0,
+                'skor_s' => $skorDimensi['S']['normal'] ?? 0,
+                'skor_e' => $skorDimensi['E']['normal'] ?? 0,
+                'skor_c' => $skorDimensi['C']['normal'] ?? 0,
                 'waktu_mulai' => (clone $waktuSelesai)->subMinutes(15),
                 'waktu_selesai' => $waktuSelesai,
                 'status' => 'selesai',

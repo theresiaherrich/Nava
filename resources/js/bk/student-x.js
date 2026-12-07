@@ -10,6 +10,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const answeredCount = document.getElementById('answered-count');
     const progressBar = document.getElementById('progress-bar');
     const timerDisplay = document.getElementById('timer-display');
+    const draftKey = `bk_riasec_draft_${form.dataset.userId || 'guest'}`;
+
+    const saveDraft = () => {
+        try {
+            const draft = {};
+            radios.forEach((radio) => {
+                if (radio.checked && radio.dataset.soalId) {
+                    draft[radio.dataset.soalId] = radio.value;
+                }
+            });
+            localStorage.setItem(draftKey, JSON.stringify(draft));
+        } catch {
+            // Abaikan jika storage penuh/diblokir
+        }
+    };
+
+    const restoreDraft = () => {
+        try {
+            const raw = localStorage.getItem(draftKey);
+            if (!raw) return;
+            const draft = JSON.parse(raw);
+            if (!draft || typeof draft !== 'object') return;
+            radios.forEach((radio) => {
+                const sid = radio.dataset.soalId;
+                if (sid && draft[sid] !== undefined && String(draft[sid]) === String(radio.value)) {
+                    radio.checked = true;
+                }
+            });
+        } catch {
+            // Abaikan jika JSON corrupt
+        }
+    };
+
+    const clearDraft = () => {
+        try {
+            localStorage.removeItem(draftKey);
+        } catch {
+            // Abaikan
+        }
+    };
 
     const updateProgress = () => {
         const answeredIds = new Set(
@@ -33,10 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('change', (event) => {
         if (event.target.matches('.soal-radio')) {
+            saveDraft();
             updateProgress();
         }
     });
 
+    restoreDraft();
     updateProgress();
 
     let isSubmitting = false;
@@ -46,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', () => {
         isSubmitting = true;
+        clearDraft();
     });
 
     // Intersep klik tautan navigasi (sidebar/topbar) agar muncul pop-up peringatan

@@ -59,41 +59,6 @@
             </div>
         </div>
 
-        {{-- Banner Card: Periode Layanan Aktif (Sesuai PDF A3-BK) --}}
-        <div class="min-h-20 px-5 py-4 bg-sky-50 rounded-xl outline outline-[0.80px] outline-offset-[-0.80px] outline-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-            <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 bg-white rounded-xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] flex items-center justify-center flex-none">
-                    <svg width="22" height="22" viewBox="0 0 20 20" fill="none">
-                        <path d="M7.4987 4.16663H4.9987C4.55667 4.16663 4.13275 4.34222 3.82019 4.65478C3.50763 4.96734 3.33203 5.39127 3.33203 5.83329V17.5H16.6654V5.83329C16.6654 5.39127 16.4898 4.96734 16.1772 4.65478C15.8646 4.34222 15.4407 4.16663 14.9987 4.16663H12.4987" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M7.5013 2.5H12.5013C12.9615 2.5 13.3346 2.8731 13.3346 3.33333V5C13.3346 5.46024 12.9615 5.83333 12.5013 5.83333H7.5013C7.04106 5.83333 6.66797 5.46024 6.66797 5V3.33333C6.66797 2.8731 7.04106 2.5 7.5013 2.5Z" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M6.66797 10.8334L8.33464 12.5L12.5013 8.33337M6.66797 15.8334H13.3346" stroke="#089BD5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-[#089BD5] text-[9px] font-extrabold font-['Plus_Jakarta_Sans'] uppercase tracking-wider">
-                        PERIODE LAYANAN AKTIF
-                    </div>
-                    <div class="text-slate-800 text-[12px] font-bold font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Semester {{ $semesterNama }} · Tahun Ajaran {{ $tahunAjaran }}
-                    </div>
-                    <div class="text-slate-500 text-[9.5px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                        Tes RIASEC dan layanan pengajuan BK sedang berlangsung.
-                    </div>
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 bg-emerald-100 text-[#157A46] rounded-full text-[9px] font-extrabold font-['Plus_Jakarta_Sans']">
-                    Aktif
-                </span>
-                <a href="{{ route('bk.rekap-tes') }}" class="inline-flex items-center gap-1 text-[#089BD5] text-[11px] font-bold font-['Plus_Jakarta_Sans'] hover:underline">
-                    <span>Lihat riwayat</span>
-                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-                        <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#089BD5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-
         {{-- 4 Stat Cards Sesuai Desain Figma A3-BK --}}
         @php
             $tingkatTesList = array_values(array_intersect($tingkatDitugaskan ?? [], ['X', 'XII']));
@@ -179,8 +144,46 @@
         {{-- Dua Kolom: Distribusi Minat RIASEC & Aktivitas Terbaru --}}
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
             {{-- Kolom Kiri: Distribusi Minat RIASEC --}}
-            <div class="lg:col-span-2 bg-white rounded-xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex flex-col justify-between overflow-hidden">
-                <div class="h-16 px-5 py-4 border-b-[0.80px] border-slate-200 flex justify-between items-center">
+            @php
+                $guruRadarOrder = ['R', 'I', 'A', 'S', 'E', 'C'];
+                $gcx = 200;
+                $gcy = 158;
+                $gMaxR = 104;
+                $guruRadarPts = [];
+                $guruRadarDots = [];
+                $guruMetaJson = [];
+                $topGuruKode = collect($guruRadarOrder)->sortByDesc(fn ($k) => $chartData[$k]['val'] ?? 0)->first() ?? 'R';
+                foreach ($guruRadarOrder as $idx => $kode) {
+                    $ang = deg2rad(-90 + ($idx * 60));
+                    $raw = min(100, max(0, round($chartData[$kode]['val'] ?? 0)));
+                    $valR = max(10, $raw);
+                    $r = $gMaxR * ($valR / 100);
+                    $px = round($gcx + $r * cos($ang), 1);
+                    $py = round($gcy + $r * sin($ang), 1);
+                    $guruRadarPts[] = "{$px},{$py}";
+                    $guruRadarDots[] = [
+                        'kode' => $kode,
+                        'nama' => $chartData[$kode]['nama'],
+                        'x' => $px,
+                        'y' => $py,
+                        'ax' => round($gcx + $gMaxR * cos($ang), 1),
+                        'ay' => round($gcy + $gMaxR * sin($ang), 1),
+                        'lx' => round($gcx + ($gMaxR + 30) * cos($ang), 1),
+                        'ly' => round($gcy + ($gMaxR + 24) * sin($ang), 1),
+                        'persen' => $raw,
+                        'color' => $chartData[$kode]['color'],
+                    ];
+                    $guruMetaJson[$kode] = [
+                        'kode' => $kode,
+                        'nama' => $chartData[$kode]['nama'],
+                        'persen' => $raw,
+                        'color' => $chartData[$kode]['color'],
+                    ];
+                }
+            @endphp
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex flex-col justify-between overflow-hidden"
+                 x-data="{ chartMode: 'radar', activeKode: @js($topGuruKode), meta: @js($guruMetaJson) }">
+                <div class="min-h-16 px-5 py-3.5 border-b-[0.80px] border-slate-200 flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <div class="text-slate-800 text-xs font-semibold font-['Plus_Jakarta_Sans'] leading-tight">
                             Distribusi Minat RIASEC
@@ -189,16 +192,85 @@
                             Persentase skor dominan siswa yang telah tes
                         </div>
                     </div>
-                    <a href="{{ route('bk.rekap-tes') }}" class="px-3 py-1.5 bg-white rounded-[10px] outline outline-[0.80px] outline-slate-200 flex items-center gap-1.5 hover:bg-gray-50 transition shadow-2xs">
-                        <span class="text-slate-800 text-[10px] font-bold font-['Plus_Jakarta_Sans']">Lihat Rekap</span>
-                        <svg width="14" height="14" viewBox="0 0 15 15" fill="none">
-                            <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#14243D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </a>
+                    <div class="flex items-center gap-2">
+                        <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 text-[11px] font-bold">
+                            <button type="button" x-on:click="chartMode = 'radar'"
+                                :class="chartMode === 'radar' ? 'bg-white text-[#089BD5] shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                                class="px-2.5 py-1 rounded-lg transition cursor-pointer">Hexagon</button>
+                            <button type="button" x-on:click="chartMode = 'bar'"
+                                :class="chartMode === 'bar' ? 'bg-white text-[#089BD5] shadow-2xs' : 'text-slate-500 hover:text-slate-700'"
+                                class="px-2.5 py-1 rounded-lg transition cursor-pointer">Batang</button>
+                        </div>
+                        <a href="{{ route('bk.rekap-tes') }}" class="px-3 py-1.5 bg-white rounded-[10px] outline outline-[0.80px] outline-slate-200 flex items-center gap-1.5 hover:bg-gray-50 transition shadow-2xs">
+                            <span class="text-slate-800 text-[10px] font-bold font-['Plus_Jakarta_Sans']">Lihat Rekap</span>
+                            <svg width="14" height="14" viewBox="0 0 15 15" fill="none">
+                                <path d="M5.625 11.25L9.375 7.5L5.625 3.75" stroke="#14243D" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
 
-                {{-- Chart 6 Dimensi Sesuai A3-BK --}}
-                <div class="h-64 px-7 pt-6 pb-6 flex justify-between items-end gap-3 sm:gap-4">
+                {{-- Chart Hexagon RIASEC Interaktif --}}
+                <div x-show="chartMode === 'radar'" class="px-4 py-3 flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 400 318" style="width: 300px; height: 238px;" class="select-none" role="img" aria-label="Diagram Hexagon RIASEC">
+                        <defs>
+                            <linearGradient id="guruRiasecFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#089bd5" stop-opacity="0.32" />
+                                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.14" />
+                            </linearGradient>
+                        </defs>
+                        @foreach([0.25, 0.5, 0.75, 1] as $scale)
+                            @php
+                                $ringPts = collect($guruRadarOrder)->values()->map(function ($k, $idx) use ($gcx, $gcy, $gMaxR, $scale) {
+                                    $ang = deg2rad(-90 + ($idx * 60));
+                                    return round($gcx + $gMaxR * $scale * cos($ang), 1) . ',' . round($gcy + $gMaxR * $scale * sin($ang), 1);
+                                })->implode(' ');
+                            @endphp
+                            <polygon points="{{ $ringPts }}" fill="{{ $scale === 1 ? 'rgba(248, 250, 252, 0.65)' : 'none' }}" stroke="#cbd5e1" stroke-width="{{ $scale === 1 ? '1.3' : '0.9' }}" stroke-dasharray="{{ $scale < 1 ? '3 3' : '' }}" />
+                            <text x="{{ $gcx + 4 }}" y="{{ round($gcy - ($gMaxR * $scale) + 3, 1) }}" fill="#94a3b8" font-size="9" font-weight="700">
+                                {{ (int) ($scale * 100) }}%
+                            </text>
+                        @endforeach
+                        @foreach($guruRadarDots as $dot)
+                            <line x1="{{ $gcx }}" y1="{{ $gcy }}" x2="{{ $dot['ax'] }}" y2="{{ $dot['ay'] }}"
+                                  :stroke="activeKode === '{{ $dot['kode'] }}' ? '{{ $dot['color'] }}' : '#e2e8f0'"
+                                  :stroke-width="activeKode === '{{ $dot['kode'] }}' ? '1.8' : '1'" />
+                        @endforeach
+                        <polygon points="{{ implode(' ', $guruRadarPts) }}" fill="url(#guruRiasecFill)" stroke="#089bd5" stroke-width="2.5" stroke-linejoin="round" />
+                        @foreach($guruRadarDots as $dot)
+                            <g class="cursor-pointer"
+                               x-on:mouseenter="activeKode = '{{ $dot['kode'] }}'"
+                               x-on:click="activeKode = '{{ $dot['kode'] }}'">
+                                <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}"
+                                        :r="activeKode === '{{ $dot['kode'] }}' ? 11 : 0"
+                                        fill="{{ $dot['color'] }}" fill-opacity="0.18" />
+                                <circle cx="{{ $dot['x'] }}" cy="{{ $dot['y'] }}"
+                                        :r="activeKode === '{{ $dot['kode'] }}' ? 6.5 : 4.5"
+                                        fill="{{ $dot['color'] }}" stroke="#ffffff" stroke-width="2" />
+                                <rect x="{{ $dot['lx'] - 44 }}" y="{{ $dot['ly'] - 15 }}" width="88" height="30" rx="8"
+                                      :fill="activeKode === '{{ $dot['kode'] }}' ? '#f0f9ff' : 'transparent'"
+                                      :stroke="activeKode === '{{ $dot['kode'] }}' ? '#bae6fd' : 'transparent'" stroke-width="1" />
+                                <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] - 4 }}" text-anchor="middle" dominant-baseline="middle"
+                                      :fill="activeKode === '{{ $dot['kode'] }}' ? '#0369a1' : '#334155'"
+                                      font-size="11" font-weight="800">
+                                    {{ $dot['nama'] }} ({{ $dot['kode'] }})
+                                </text>
+                                <text x="{{ $dot['lx'] }}" y="{{ $dot['ly'] + 9 }}" text-anchor="middle" dominant-baseline="middle"
+                                      fill="{{ $dot['color'] }}" font-size="10" font-weight="800">
+                                    {{ $dot['persen'] }}%
+                                </text>
+                            </g>
+                        @endforeach
+                    </svg>
+                    <div class="mt-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px]">
+                        <span class="w-2.5 h-2.5 rounded-full" :style="`background-color: ${meta[activeKode].color};`"></span>
+                        <span class="font-bold text-slate-800" x-text="meta[activeKode].nama + ' (' + meta[activeKode].kode + ')'"></span>
+                        <span class="font-extrabold text-[#089BD5]" x-text="meta[activeKode].persen + '%'"></span>
+                    </div>
+                </div>
+
+                {{-- Chart 6 Dimensi (Batang) --}}
+                <div x-show="chartMode === 'bar'" x-cloak class="h-64 px-7 pt-6 pb-6 flex justify-between items-end gap-3 sm:gap-4">
                     @foreach (['R', 'I', 'A', 'S', 'E', 'C'] as $dim)
                         @php
                             $dInfo = $chartData[$dim];
@@ -233,7 +305,7 @@
                             Aktivitas Terbaru
                         </div>
                         <div class="text-gray-400 text-[9px] font-normal font-['Plus_Jakarta_Sans'] mt-0.5">
-                            Pembaruan modul A3
+                            Pembaruan layanan BK
                         </div>
                     </div>
                 </div>

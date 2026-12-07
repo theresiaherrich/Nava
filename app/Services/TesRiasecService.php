@@ -113,10 +113,18 @@ class TesRiasecService
         return DB::transaction(function () use ($riwayat, $jawaban, $skor, $tingkat) {
 
             // 1. Buat sesi tes
+            $kodeHolland = $this->kodeDominan($skor);
             $sesi = SesiTes::create([
                 'id_riwayat_kelas' => $riwayat->id_riwayat_kelas,
                 'tingkat'          => $tingkat,
-                'kode_holland'     => $this->kodeDominan($skor),
+                'kode_holland'     => $kodeHolland,
+                'kode_dominan'     => $kodeHolland,
+                'skor_r'           => $skor['R']['normal'] ?? 0,
+                'skor_i'           => $skor['I']['normal'] ?? 0,
+                'skor_a'           => $skor['A']['normal'] ?? 0,
+                'skor_s'           => $skor['S']['normal'] ?? 0,
+                'skor_e'           => $skor['E']['normal'] ?? 0,
+                'skor_c'           => $skor['C']['normal'] ?? 0,
                 'waktu_mulai'      => now(),
                 'waktu_selesai'    => now(),
                 'status'           => 'selesai',

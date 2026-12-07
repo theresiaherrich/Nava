@@ -19,6 +19,16 @@ class HasilController extends Controller
 
     public function index(Request $request)
     {
+        $resolved = $this->resolveSesiData($request);
+        if ($resolved instanceof \Illuminate\Http\RedirectResponse) {
+            return $resolved;
+        }
+
+        return view('bk.siswa.hasil', $resolved);
+    }
+
+    private function resolveSesiData(Request $request): array|\Illuminate\Http\RedirectResponse
+    {
         $ctx = $this->getKonteksSiswa();
         $tingkat = $ctx['riwayat']->kelas->tingkat;
 
@@ -75,13 +85,13 @@ class HasilController extends Controller
             }
         }
 
-        return view('bk.siswa.hasil', array_merge($ctx, compact(
+        return array_merge($ctx, compact(
             'tingkat',
             'sesiTes',
             'dimensi',
             'rekomendasiMapel',
             'rekomendasiProdi',
-        )));
+        ));
     }
 
     public function mapelPilihan(Request $request)

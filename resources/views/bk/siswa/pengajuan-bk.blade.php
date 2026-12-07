@@ -31,12 +31,35 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    {{-- 1. Kartu Guru BK Pendamping (Paling Atas) --}}
+    <div class="mb-6 p-5 rounded-2xl text-white shadow-sm relative overflow-hidden"
+         style="background: linear-gradient(to bottom right, #09A3DE, #089BD5, #0688BC);">
+        <span class="pointer-events-none absolute -top-14 -right-10 w-44 h-44 rounded-full bg-white/15" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -bottom-16 right-20 w-32 h-32 rounded-full border border-white/20" aria-hidden="true"></span>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-100 mb-1 relative z-10">Guru BK Penanggung Jawab</p>
+        <h3 class="text-lg font-bold mb-3 relative z-10">Layanan Konseling</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 relative z-10">
+            @forelse($guruBkList as $guruBk)
+                <div class="p-3 rounded-xl border border-white/20 flex items-center gap-3"
+                     style="background: rgba(255,255,255,0.15); backdrop-filter: blur(12px);">
+                    <div class="w-9 h-9 rounded-lg bg-white text-[#089BD5] flex items-center justify-center font-black text-xs flex-none shadow-sm">
+                        BK
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-white">{{ $guruBk->nama }}</p>
+                        <p class="text-[10px] text-sky-100">{{ $guruBk->email ?? 'Guru Bimbingan Konseling' }} · Guru BK yang ditugaskan untuk jenjangmu.</p>
+                    </div>
+                </div>
+            @empty
+                <p class="text-xs text-sky-100">Belum ada Guru BK yang ditugaskan untuk jenjang ini pada semester aktif.</p>
+            @endforelse
+        </div>
+    </div>
 
-        {{-- Form Pengajuan BK --}}
-        <div class="lg:col-span-2 bg-white p-6 rounded-2xl outline outline-[0.80px] outline-slate-200 shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)]">
-            <h2 class="text-sm font-bold text-slate-900 font-['Plus_Jakarta_Sans'] mb-1">Form Pengajuan Bimbingan Baru</h2>
-            <p class="text-xs text-gray-400 font-['Plus_Jakarta_Sans'] mb-5">Pilih topik dan sampaikan hal yang ingin kamu diskusikan.</p>
+    {{-- 2. Form Pengajuan BK --}}
+    <div class="mb-6 bg-white p-6 rounded-2xl outline outline-[0.80px] outline-slate-200 shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)]">
+        <h2 class="text-sm font-bold text-slate-900 font-['Plus_Jakarta_Sans'] mb-1">Form Pengajuan Bimbingan Baru</h2>
+        <p class="text-xs text-gray-400 font-['Plus_Jakarta_Sans'] mb-5">Pilih topik dan sampaikan hal yang ingin kamu diskusikan.</p>
             @if($guruBkList->isEmpty())
                 <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
                     Pengajuan belum dapat dikirim karena belum ada Guru BK yang ditugaskan untuk jenjangmu pada semester aktif.
@@ -73,47 +96,21 @@
                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#089BD5]/20 focus:border-[#089BD5] resize-none">{{ old('deskripsi', request('prodi') ? 'Saya ingin berkonsultasi dengan Guru BK mengenai pemilihan program studi ' . request('prodi') . ' dan perencanaan studi lanjut/SNBP/SNBT berdasarkan hasil rekomendasi tes minat RIASEC saya.' : '') }}</textarea>
                 </div>
 
-                <button type="submit"
-                    @disabled($guruBkList->isEmpty())
-                    class="px-6 py-2.5 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                    style="background-color: #089BD5;"
-                    onmouseover="if(!this.disabled) this.style.backgroundColor='#078ec4'"
-                    onmouseout="this.style.backgroundColor='#089BD5'">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-                    </svg>
-                    Kirim Pengajuan
-                </button>
-            </form>
-        </div>
-
-        {{-- Kartu Guru BK Pendamping --}}
-        <div class="lg:col-span-1 space-y-4">
-            <div class="p-5 rounded-2xl text-white shadow-sm"
-                 style="background: linear-gradient(to bottom right, #09A3DE, #089BD5, #0688BC);">
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-100 mb-1">Guru BK Penanggung Jawab</p>
-                <h3 class="text-lg font-bold mb-3">Layanan Konseling</h3>
-                <div class="space-y-3">
-                    @forelse($guruBkList as $guruBk)
-                        <div class="p-3 rounded-xl border border-white/20 flex items-start gap-3"
-                             style="background: rgba(255,255,255,0.15); backdrop-filter: blur(12px);">
-                            <div class="w-8 h-8 rounded-lg bg-white text-[#089BD5] flex items-center justify-center font-black text-xs flex-none shadow-sm">
-                                BK
-                            </div>
-                            <div>
-                                <p class="text-xs font-bold text-white">{{ $guruBk->nama }}</p>
-                                <p class="text-[10px] text-sky-100">{{ $guruBk->email ?? 'Guru Bimbingan Konseling' }}</p>
-                                <p class="text-[10px] mt-1" style="color: rgba(224,242,254,0.9);">Guru BK yang ditugaskan untuk jenjangmu.</p>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="text-xs text-sky-100">Belum ada Guru BK yang ditugaskan untuk jenjang ini pada semester aktif.</p>
-                    @endforelse
+                <div class="flex justify-end">
+                    <button type="submit"
+                        @disabled($guruBkList->isEmpty())
+                        class="px-6 py-2.5 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        style="background-color: #089BD5;"
+                        onmouseover="if(!this.disabled) this.style.backgroundColor='#078ec4'"
+                        onmouseout="this.style.backgroundColor='#089BD5'">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                        Kirim Pengajuan
+                    </button>
                 </div>
-            </div>
-        </div>
-
-    </div>{{-- /grid --}}
+            </form>
+    </div>
 
     {{-- Daftar Riwayat Pengajuan Siswa --}}
     <div class="w-full bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">

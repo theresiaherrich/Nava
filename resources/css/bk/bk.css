@@ -304,3 +304,9 @@
     background-color: #eef1f5 !important;
     color: #4f5b6d !important;
 }
+
+.bk-main button:not(:disabled),
+.bk-main [type="submit"]:not(:disabled),
+.bk-main select:not(:disabled) {
+    cursor: pointer;
+}

@@ -133,6 +133,7 @@ class DemoAccountSeeder extends Seeder
         $ortu->fill([
             'nama' => 'Orang Tua Demo',
             'jenis_kelamin' => 'P',
+	    'no_telepon' => '081515038315',
             'id_siswa' => $siswa->id_siswa,
             'hubungan' => 'Ibu',
             'status_verifikasi' => 'verified',

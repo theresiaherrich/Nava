@@ -30,6 +30,7 @@ use App\Http\Controllers\MinatBakatController;
 use App\Http\Middleware\EnsureOrangTua;
 use App\Http\Middleware\EnsureOrangTuaVerified;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 
 // ==========================================
 // PEMBAGIAN MODUL PROYEK NAVA
@@ -390,10 +391,27 @@ Route::prefix('portal-orang-tua')
         EnsureOrangTua::class,
     ])
     ->group(function () {
-        Route::view(
-            '/status-verifikasi',
-            'portal-orang-tua.auth.status'
-        )->name('status');
+        Route::get('/status-verifikasi', function () {
+            $relations = DB::table('orang_tua')
+                ->join(
+                    'siswa',
+                    'orang_tua.id_siswa',
+                    '=',
+                    'siswa.id_siswa'
+                )
+                ->where('orang_tua.id_user', auth()->user()->id_user)
+                ->select(
+                    'siswa.nama as nama_siswa',
+                    'siswa.nis',
+                    'orang_tua.nama',
+                    'orang_tua.hubungan',
+                    'orang_tua.status_verifikasi'
+                )
+                ->orderBy('siswa.nama')
+                ->get();
+
+            return view('portal-orang-tua.auth.status', compact('relations'));
+        })->name('status');
     });
 
 // Halaman utama portal orang tua

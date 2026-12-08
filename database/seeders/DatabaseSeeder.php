@@ -2,24 +2,27 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Data referensi: aman untuk semua lingkungan.
+        $this->call([RoleSeeder::class, AgamaSeeder::class]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $sandiContoh = config('siakad.seed_default_password') ?: config('siakad.demo_password');
+
+        // Data contoh (kelas, guru, siswa, nilai): hanya local/testing dan bila sandi contoh diisi.
+        if (app()->environment(['local', 'testing']) && filled($sandiContoh)) {
+            $this->call(DevSeeder::class);
+        } elseif (app()->environment('local')) {
+            $this->command?->warn('Data contoh dilewati: isi NAVA_DEMO_PASSWORD di .env untuk membuat data dan akun contoh.');
+        }
+
+        // Satu akun demo per peran: HANYA APP_ENV=local.
+        if (app()->environment('local') && filled(config('siakad.demo_password'))) {
+            $this->call(DemoAccountSeeder::class);
+        }
     }
 }

@@ -256,12 +256,12 @@ $defaultMenu = [
                 'route' => 'admin.notifications.index',
                 'pattern' => 'admin.notifications.*',
             ],
-            [
-                'label' => 'Pengaturan',
-                'icon' => 'sliders',
-                'route' => 'admin.settings.index',
-                'pattern' => 'admin.settings.*',
-            ],
+            // [
+            //     'label' => 'Pengaturan',
+            //     'icon' => 'sliders',
+            //     'route' => 'admin.settings.index',
+            //     'pattern' => 'admin.settings.*',
+            // ],
         ],
     ]] : []),
 ];

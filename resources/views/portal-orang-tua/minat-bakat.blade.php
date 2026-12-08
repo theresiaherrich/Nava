@@ -1,15 +1,10 @@
-
-{{-- 
+{{--
     resources/views/portal-orang-tua/minat-bakat.blade.php
-    Frontend disesuaikan dengan desain Dashboard.
+    Gaya disamakan dengan dashboard admin (<x-layouts.admin>).
     Data kosong ditampilkan sebagai keterangan kosong.
 --}}
 
-@extends('layouts.app')
-
-@section('title', 'Minat-Bakat & Karir - Portal Orang Tua')
-
-@section('content')
+<x-layouts.admin title="Minat-Bakat & Karir - Portal Orang Tua">
 
 @php
     // Pengamanan data agar tidak error ketika database kosong.
@@ -31,35 +26,46 @@
     $tanggalBk = data_get($bk, 'tanggal');
     $statusBk = data_get($bk, 'status');
     $catatanBk = data_get($bk, 'catatan');
+
+    // Token gaya (samakan dengan dashboard admin; ubah di sini bila perlu)
+    $card       = 'bg-white rounded-xl p-5 shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200';
+    $eyebrow    = 'text-[11px] font-semibold uppercase tracking-wider text-slate-500';
+    $label      = 'text-sm font-medium text-slate-500';
+    $box        = 'rounded-xl bg-slate-50 p-4 outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200';
+    $item       = 'flex items-start gap-3 rounded-lg border border-slate-200 p-4';
+    $cardHead   = 'flex items-center justify-between gap-3 border-b border-slate-100 pb-4';
+    $btnPrimary = 'inline-flex items-center justify-center gap-2 rounded-lg bg-[#089BD5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0b78bd]';
 @endphp
 
-<div class="space-y-5 p-7">
+<div class="max-w-6xl mx-auto py-3 space-y-5 font-['Plus_Jakarta_Sans']">
 
     {{-- Header --}}
-    <x-ui.page-header
-        title="Minat-Bakat & Karir"
-        :subtitle="'Hasil asesmen minat, rekomendasi rumpun program studi, dan pendampingan karier untuk '.($siswa->nama ?? '—').'.'"
-    />
+    <div>
+        <div class="text-[#0b78bd] text-[10px] font-bold tracking-wider uppercase mb-1">
+            SMA NEGERI 1 KOTA MALANG · PORTAL ORANG TUA
+        </div>
+        <h1 class="text-slate-900 text-3xl sm:text-4xl font-black leading-tight tracking-tight">
+            Minat-Bakat &amp; Karir
+        </h1>
+        <p class="text-slate-500 text-xs mt-1.5">
+            {{ 'Hasil asesmen minat, rekomendasi rumpun program studi, dan pendampingan karier untuk '.($siswa->nama ?? '—').'.' }}
+        </p>
+    </div>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">
+            <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#0b78bd]">
                 {{ $siswa->fase ?? '—' }} (Kelas XI)
             </span>
 
-            <span class="text-xs text-muted">
+            <span class="text-xs text-slate-500">
                 Terakhir diperbarui
                 {{ $tanggalRiasec?->locale('id')->translatedFormat('d F Y') ?? '—' }}
                 oleh {{ data_get($riasec, 'oleh') ?? '—' }}
             </span>
         </div>
 
-        <a href="#"
-           class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition"
-           style="background-color: #0EA5E9;"
-           onmouseover="this.style.backgroundColor='#0284C7'"
-           onmouseout="this.style.backgroundColor='#0EA5E9'"
-           data-pt-soon>
+        <a href="#" class="{{ $btnPrimary }}" data-pt-soon>
             <x-portal.icon name="calendar" :size="14" />
             Jadwalkan Konseling
         </a>
@@ -69,28 +75,28 @@
     <section class="grid gap-5 lg:grid-cols-2">
 
         {{-- Profil RIASEC --}}
-        <x-ui.card>
-            <div class="flex items-center justify-between gap-3 border-b border-gray-100 pb-4">
-                <h2 class="flex items-center gap-2 text-base font-semibold text-main">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <div class="{{ $card }}">
+            <div class="{{ $cardHead }}">
+                <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-[#0b78bd]">
                         <x-portal.icon name="bulb" :size="18" />
                     </span>
                     Profil Minat (RIASEC)
                 </h2>
 
-                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">
+                <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#0b78bd]">
                     Kode {{ $kodeRiasec }}
                 </span>
             </div>
 
             @if ($riasec && !empty($skorRiasec))
 
-                <div class="mt-4 rounded-xl bg-blue-50/70 p-4">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-blue-600">
+                <div class="mt-4 rounded-lg border border-indigo-100 bg-indigo-50 p-4">
+                    <span class="{{ $eyebrow }} text-[#0b78bd]">
                         Tipe dominan
                     </span>
 
-                    <strong class="mt-2 block text-lg font-bold text-main">
+                    <strong class="mt-2 block text-lg font-bold text-slate-900">
                         {{ data_get($riasec, 'judul') ?? '—' }}
                         ({{ $kodeRiasec }})
                     </strong>
@@ -101,23 +107,23 @@
                         <li class="space-y-2">
                             <div class="flex items-center gap-3">
                                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg
-                                    {{ str_contains((string) $kodeRiasec, (string) $kode) ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-muted' }}
+                                    {{ str_contains((string) $kodeRiasec, (string) $kode) ? 'bg-indigo-100 text-[#0b78bd]' : 'bg-slate-100 text-slate-500' }}
                                     text-xs font-bold">
                                     {{ $kode }}
                                 </span>
 
-                                <span class="flex-1 text-sm font-medium text-main">
+                                <span class="flex-1 text-sm font-medium text-slate-900">
                                     {{ $namaRiasec[$kode] ?? $kode }}
                                 </span>
 
-                                <b class="text-sm font-semibold text-main">
+                                <b class="text-sm font-semibold text-slate-900">
                                     {{ $skor }}
                                 </b>
                             </div>
 
-                            <div class="h-2 overflow-hidden rounded-full bg-gray-100">
+                            <div class="h-2 overflow-hidden rounded-full bg-slate-100">
                                 <div class="h-full rounded-full transition-all
-                                    {{ str_contains((string) $kodeRiasec, (string) $kode) ? 'bg-sky-500' : 'bg-gray-300' }}"
+                                    {{ str_contains((string) $kodeRiasec, (string) $kode) ? 'bg-[#089BD5]' : 'bg-slate-300' }}"
                                      style="width: {{ min(100, max(0, (float) $skor)) }}%">
                                 </div>
                             </div>
@@ -125,52 +131,52 @@
                     @endforeach
                 </ul>
 
-                <p class="mt-5 flex items-start gap-2 border-t border-gray-100 pt-4 text-xs leading-relaxed text-muted">
+                <p class="mt-5 flex items-start gap-2 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
                     <x-portal.icon name="info" :size="13" />
                     Skor 0–100. Dua skor tertinggi membentuk kode minat siswa.
                 </p>
 
             @else
 
-                <div class="mt-4 rounded-xl bg-gray-50 p-5">
-                    <span class="text-xs font-semibold uppercase tracking-wide text-muted">
+                <div class="{{ $box }} mt-4">
+                    <span class="{{ $eyebrow }}">
                         Hasil asesmen
                     </span>
 
-                    <strong class="mt-2 block text-base text-main">
+                    <strong class="mt-2 block text-base text-slate-900">
                         Belum ada hasil tes RIASEC.
                     </strong>
                 </div>
 
             @endif
-        </x-ui.card>
+        </div>
 
         {{-- Status Asesmen --}}
-        <x-ui.card>
-            <div class="flex items-center gap-2 border-b border-gray-100 pb-4">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <div class="{{ $card }}">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-[#0b78bd]">
                     <x-portal.icon name="headset" :size="18" />
                 </span>
 
-                <h2 class="text-base font-semibold text-main">
-                    Asesmen & Bimbingan
+                <h2 class="text-sm font-semibold text-slate-800">
+                    Asesmen &amp; Bimbingan
                 </h2>
             </div>
 
             <div class="mt-4 space-y-3">
 
                 {{-- Tes Psikologi --}}
-                <div class="flex items-start gap-3 rounded-xl border border-gray-100 p-4">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <div class="{{ $item }}">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-[#0b78bd]">
                         <x-portal.icon name="bulb" :size="18" />
                     </span>
 
                     <div class="min-w-0 flex-1">
-                        <strong class="block text-sm font-semibold text-main">
+                        <strong class="block text-sm font-semibold text-slate-900">
                             Tes Psikologi
                         </strong>
 
-                        <small class="mt-1 block text-xs leading-relaxed text-muted">
+                        <small class="mt-1 block text-xs leading-relaxed text-slate-500">
                             @if ($tes)
                                 {{ $penyelenggaraTes ?? '—' }}
                                 ·
@@ -187,17 +193,17 @@
                 </div>
 
                 {{-- Konseling BK --}}
-                <div class="flex items-start gap-3 rounded-xl border border-gray-100 p-4">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <div class="{{ $item }}">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-[#0b78bd]">
                         <x-portal.icon name="headset" :size="18" />
                     </span>
 
                     <div class="min-w-0 flex-1">
-                        <strong class="block text-sm font-semibold text-main">
+                        <strong class="block text-sm font-semibold text-slate-900">
                             Konseling BK
                         </strong>
 
-                        <small class="mt-1 block text-xs leading-relaxed text-muted">
+                        <small class="mt-1 block text-xs leading-relaxed text-slate-500">
                             @if ($bk)
                                 {{ $namaBk ?? '—' }}
                                 ·
@@ -208,19 +214,19 @@
                         </small>
                     </div>
 
-                    <span class="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-semibold text-muted">
+                    <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">
                         {{ $statusBk ?? 'Belum tersedia' }}
                     </span>
                 </div>
 
             </div>
 
-            <div class="mt-4 rounded-xl bg-gray-50 p-4">
-                <span class="text-xs font-semibold uppercase tracking-wide text-muted">
+            <div class="{{ $box }} mt-4">
+                <span class="{{ $eyebrow }}">
                     Catatan Guru BK
                 </span>
 
-                <blockquote class="mt-2 text-sm leading-relaxed text-main">
+                <blockquote class="mt-2 text-sm leading-relaxed text-slate-700">
                     @if ($bk && $catatanBk)
                         “{{ $catatanBk }}”
                     @else
@@ -228,18 +234,18 @@
                     @endif
                 </blockquote>
             </div>
-        </x-ui.card>
+        </div>
 
     </section>
 
     {{-- Rekomendasi Prodi --}}
     <section class="space-y-4">
         <div>
-            <span class="text-xs font-semibold uppercase tracking-wide text-muted">
+            <span class="{{ $eyebrow }}">
                 Rekomendasi
             </span>
 
-            <h2 class="mt-1 text-lg font-bold text-main">
+            <h2 class="mt-1 text-lg font-bold text-slate-900">
                 Rumpun Program Studi
             </h2>
         </div>
@@ -248,47 +254,47 @@
 
             @forelse ($daftarProdi as $p)
 
-                <x-ui.card>
+                <div class="{{ $card }}">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold uppercase tracking-wide
-                            {{ $loop->first ? 'text-blue-600' : 'text-muted' }}">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider
+                            {{ $loop->first ? 'text-[#0b78bd]' : 'text-slate-500' }}">
                             {{ $loop->first ? 'Paling sesuai' : 'Alternatif' }}
                         </span>
 
-                        <b class="text-lg font-bold text-blue-600">
+                        <b class="text-lg font-bold text-[#0b78bd]">
                             {{ $p->cocok ?? '—' }}%
                         </b>
                     </div>
 
-                    <strong class="mt-3 block text-base font-bold text-main">
+                    <strong class="mt-3 block text-base font-bold text-slate-900">
                         {{ $p->rumpun ?? '—' }}
                     </strong>
 
-                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-gray-100">
-                        <div class="h-full rounded-full bg-sky-500"
+                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-[#089BD5]"
                              style="width: {{ min(100, max(0, (float) ($p->cocok ?? 0))) }}%">
                         </div>
                     </div>
 
                     <div class="mt-4 flex flex-wrap gap-2">
                         @foreach (($p->prodi ?? []) as $x)
-                            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-muted">
+                            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                                 {{ $x }}
                             </span>
                         @endforeach
                     </div>
 
                     @if (!empty($p->alasan))
-                        <p class="mt-4 border-t border-gray-100 pt-3 text-xs leading-relaxed text-muted">
+                        <p class="mt-4 border-t border-slate-100 pt-3 text-xs leading-relaxed text-slate-500">
                             {{ $p->alasan }}
                         </p>
                     @endif
-                </x-ui.card>
+                </div>
 
             @empty
 
-                <div class="rounded-xl border border-gray-100 bg-white p-5 lg:col-span-3">
-                    <p class="text-sm text-muted">
+                <div class="{{ $card }} lg:col-span-3">
+                    <p class="text-sm text-slate-500">
                         Belum ada rekomendasi program studi.
                     </p>
                 </div>
@@ -302,14 +308,14 @@
     <section class="grid gap-5 lg:grid-cols-2">
 
         {{-- Minat, Bakat dan Prestasi --}}
-        <x-ui.card>
-            <div class="flex items-center gap-2 border-b border-gray-100 pb-4">
+        <div class="{{ $card }}">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                     <x-portal.icon name="trophy" :size="18" />
                 </span>
 
-                <h2 class="text-base font-semibold text-main">
-                    Minat, Bakat & Prestasi
+                <h2 class="text-sm font-semibold text-slate-800">
+                    Minat, Bakat &amp; Prestasi
                 </h2>
             </div>
 
@@ -327,20 +333,20 @@
                             : ($tipe === 'hijau' ? 'green' : 'soft');
                     @endphp
 
-                    <div class="flex items-start gap-3 rounded-xl border border-gray-100 p-4">
+                    <div class="{{ $item }}">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg
                             {{ $tipe === 'emas' ? 'bg-amber-50 text-amber-600' : '' }}
                             {{ $tipe === 'hijau' ? 'bg-green-50 text-green-600' : '' }}
-                            {{ $tipe === 'soft' ? 'bg-blue-50 text-blue-600' : '' }}">
+                            {{ $tipe === 'soft' ? 'bg-indigo-50 text-[#0b78bd]' : '' }}">
                             <x-portal.icon :name="$k->ikon ?? 'trophy'" :size="18" />
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <strong class="block text-sm font-semibold text-main">
+                            <strong class="block text-sm font-semibold text-slate-900">
                                 {{ $k->judul ?? '—' }}
                             </strong>
 
-                            <small class="mt-1 block text-xs leading-relaxed text-muted">
+                            <small class="mt-1 block text-xs leading-relaxed text-slate-500">
                                 {{ $k->detail ?? '—' }}
                             </small>
                         </div>
@@ -348,15 +354,15 @@
                         <span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold
                             {{ $warnaChip === 'gold' ? 'bg-amber-50 text-amber-700' : '' }}
                             {{ $warnaChip === 'green' ? 'bg-green-50 text-green-600' : '' }}
-                            {{ $warnaChip === 'soft' ? 'bg-blue-50 text-blue-600' : '' }}">
+                            {{ $warnaChip === 'soft' ? 'bg-indigo-50 text-[#0b78bd]' : '' }}">
                             {{ $k->badge ?? '—' }}
                         </span>
                     </div>
 
                 @empty
 
-                    <div class="rounded-xl bg-gray-50 p-5">
-                        <p class="text-sm text-muted">
+                    <div class="{{ $box }}">
+                        <p class="text-sm text-slate-500">
                             Belum ada data kegiatan atau prestasi siswa.
                         </p>
                     </div>
@@ -364,16 +370,16 @@
                 @endforelse
 
             </div>
-        </x-ui.card>
+        </div>
 
         {{-- Peta Langkah Karier --}}
-        <x-ui.card>
-            <div class="flex items-center gap-2 border-b border-gray-100 pb-4">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <div class="{{ $card }}">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-[#0b78bd]">
                     <x-portal.icon name="compass" :size="18" />
                 </span>
 
-                <h2 class="text-base font-semibold text-main">
+                <h2 class="text-sm font-semibold text-slate-800">
                     Peta Langkah Karier
                 </h2>
             </div>
@@ -384,24 +390,24 @@
 
                     <li class="relative flex items-start gap-3">
                         <span class="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full
-                            {{ ($l->status ?? '') === 'berjalan' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-muted' }}">
+                            {{ ($l->status ?? '') === 'berjalan' ? 'bg-indigo-100 text-[#0b78bd]' : 'bg-slate-100 text-slate-500' }}">
                             <span class="h-2 w-2 rounded-full
-                                {{ ($l->status ?? '') === 'berjalan' ? 'bg-blue-500' : 'bg-gray-400' }}">
+                                {{ ($l->status ?? '') === 'berjalan' ? 'bg-[#089BD5]' : 'bg-slate-400' }}">
                             </span>
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <strong class="block text-sm font-semibold text-main">
+                            <strong class="block text-sm font-semibold text-slate-900">
                                 {{ $l->judul ?? '—' }}
                             </strong>
 
-                            <small class="mt-1 block text-xs text-muted">
+                            <small class="mt-1 block text-xs text-slate-500">
                                 {{ $l->waktu ?? '—' }}
                             </small>
                         </div>
 
                         @if (($l->status ?? '') === 'berjalan')
-                            <span class="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-600">
+                            <span class="shrink-0 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-semibold text-[#0b78bd]">
                                 Sedang berjalan
                             </span>
                         @endif
@@ -409,12 +415,12 @@
 
                 @empty
 
-                    <li class="rounded-xl bg-gray-50 p-4">
-                        <strong class="block text-sm font-semibold text-main">
+                    <li class="{{ $box }}">
+                        <strong class="block text-sm font-semibold text-slate-900">
                             Belum ada data langkah karier.
                         </strong>
 
-                        <small class="mt-1 block text-xs text-muted">
+                        <small class="mt-1 block text-xs text-slate-500">
                             Informasi belum tersedia.
                         </small>
                     </li>
@@ -422,10 +428,10 @@
                 @endforelse
 
             </ol>
-        </x-ui.card>
+        </div>
 
     </section>
 
 </div>
 
-@endsection
+</x-layouts.admin>

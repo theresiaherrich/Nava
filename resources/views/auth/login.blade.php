@@ -9,9 +9,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/siakad-api.js'])
 </head>
 <body class="min-h-screen bg-surface font-sans text-ink antialiased">
-<div class="grid min-h-screen md:grid-cols-[42%_1fr] lg:grid-cols-[45%_1fr]">
+<div class="grid min-h-screen lg:grid-cols-[45%_1fr]">
     {{-- Panel merek (dekoratif) --}}
-    <aside class="relative hidden overflow-hidden bg-[#089bd5] px-10 py-10 text-white md:flex md:flex-col lg:px-16 lg:py-14">
+    <aside class="relative hidden overflow-hidden bg-[#089bd5] px-16 py-14 text-white lg:flex lg:flex-col">
         <span class="pointer-events-none absolute -top-24 right-[-120px] size-[480px] rounded-full bg-white/10" aria-hidden="true"></span>
         <span class="pointer-events-none absolute -top-40 right-[-40px] size-[520px] rounded-full border border-white/15" aria-hidden="true"></span>
         <span class="pointer-events-none absolute -bottom-40 left-[-120px] size-[480px] rounded-full border border-white/15" aria-hidden="true"></span>
@@ -23,20 +23,16 @@
         </div>
         <div class="relative my-auto max-w-[470px]">
             <p class="text-xs font-bold tracking-wide uppercase">Sistem Akademik Terpadu</p>
-            <p class="mt-5 text-3xl leading-[1.12] font-extrabold lg:text-[42px] xl:text-[46px]">Akademik, presensi, dan konseling dalam satu pintu.</p>
-            <p class="mt-5 text-base leading-relaxed text-white/90">Satu ruang kerja untuk siswa, guru, wali kelas, guru BK, dan orang tua. Lebih rapi, transparan, dan mudah dipantau.</p>
-        </div>
-        <div class="relative flex items-center gap-3">
-            <span class="flex size-9 items-center justify-center rounded-control bg-white/20 text-sm font-bold" aria-hidden="true">1</span>
-            <div class="leading-tight"><p class="text-[13px] font-bold">SMA Negeri 1 Kota Malang</p><p class="text-xs text-white/85">Jl. Tugu Utara No. 1, Kota Malang</p></div>
+            <p class="mt-5 text-[46px] leading-[1.1] font-extrabold">Akademik, presensi, dan koseling dalam satu pintu</p>
+            <p class="mt-5 text-base leading-relaxed text-white/90">Satu ruang kerja untuk guru, wali kelas, dan orang tua. Lebih rapi, transparan, dan mudah dipantau.</p>
         </div>
     </aside>
 
     {{-- Form masuk --}}
-    <main class="flex flex-col px-6 py-6 sm:px-10 lg:py-8" x-data="{ lihat: false, bantuan: false }">
+    <main class="flex flex-col px-6 py-10 sm:px-10" x-data="{ lihat: false, bantuan: false }">
 
         <div class="mx-auto my-auto w-full max-w-[420px]">
-            <div class="mb-6 flex items-center gap-2.5 md:hidden">
+            <div class="mb-8 flex items-center gap-2.5 lg:hidden">
                 <img src="{{ asset('images/logo-siakad.png') }}" alt="" class="h-10 w-auto rounded-control bg-[#089bd5] p-1">
                 <p class="text-lg leading-tight font-bold text-ink">SIAKAD <span class="block text-xs font-normal text-muted">SMA Negeri 1 Malang</span></p>
             </div>
@@ -59,9 +55,11 @@
                     <x-ui.icon name="lock" :size="16" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
                     <input id="password" name="password" :type="lihat ? 'text' : 'password'" type="password" required autocomplete="current-password"
                            class="h-12 w-full rounded-control border border-line bg-surface pr-28 pl-11 text-sm text-ink focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none">
-                    <button type="button" x-on:click="lihat = !lihat" :aria-pressed="lihat" aria-controls="password" aria-label="Tampilkan kata sandi"
-                            class="absolute top-1/2 right-3 -translate-y-1/2 rounded-md px-1.5 py-1 text-xs font-semibold text-link hover:bg-primary-faint"
-                            x-text="lihat ? 'Sembunyikan' : 'Lihat'">Lihat</button>
+                    <button type="button" x-on:click="lihat = !lihat" :aria-pressed="lihat" aria-controls="password" :aria-label="lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                            class="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1.5 text-muted hover:bg-primary-faint hover:text-link focus-visible:ring-2 focus-visible:ring-primary-soft focus-visible:outline-none"
+                            :class="lihat ? 'text-link' : ''">
+                        <x-ui.icon name="eye" :size="18" />
+                    </button>
                 </div>
                 {{-- Akun & sandi dikelola Admin; reset mandiri belum tersedia. --}}
                 <p class="mt-2 text-[13px] text-muted">Lupa kata sandi? Hubungi Admin sekolah.</p>
@@ -73,33 +71,14 @@
                 </button>
             </form>
 
-            @if (app()->environment('local'))
-                <div class="mt-7 border-t border-line pt-5">
-                    <p class="text-[11px] font-bold tracking-wide text-muted uppercase">Mode demo</p>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach (['Admin' => 'operator', 'Guru' => 'guru_mapel', 'Wali Kelas' => 'wali_kelas', 'Orang Tua' => 'ortu_demo', 'Siswa' => 'siswa_demo'] as $label => $akun)
-                            <button type="button" data-demo="{{ $akun }}" class="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-2 hover:bg-primary-faint">{{ $label }}</button>
-                        @endforeach
-                    </div>
-                    <p class="mt-2 text-xs text-muted">Pilih peran untuk mengisi nama pengguna. Kata sandi demo ada di NAVA_DEMO_PASSWORD.</p>
-                </div>
-            @endif
         </div>
 
-        <footer class="mt-6 text-center text-xs text-muted">
+        <footer class="mt-10 text-center text-xs text-muted">
             © 2026 SMA Negeri 1 Kota Malang ·
             <button type="button" x-on:click="bantuan = !bantuan" :aria-expanded="bantuan" aria-controls="info-bantuan" class="font-semibold text-link hover:underline">Pusat Bantuan</button>
             <p id="info-bantuan" x-show="bantuan" x-cloak class="mt-2">Kendala akun? Hubungi admin sekolah di ruang Tata Usaha.</p>
         </footer>
     </main>
 </div>
-<script>
-    document.querySelectorAll('[data-demo]').forEach(function (tombol) {
-        tombol.addEventListener('click', function () {
-            document.getElementById('username').value = tombol.dataset.demo;
-            document.getElementById('password').focus();
-        });
-    });
-</script>
 </body>
 </html>

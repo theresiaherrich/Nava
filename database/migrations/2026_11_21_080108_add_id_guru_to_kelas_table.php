@@ -1,4 +1,4 @@
-php -l database/migrations/2026_11_21_080108_add_id_guru_to_kelas_table.php<?php
+<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

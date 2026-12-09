@@ -1,4 +1,23 @@
 
+# ===================================
+# STAGE 1: BUILD FRONTEND
+# ===================================
+FROM node:22-bookworm-slim AS frontend
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+RUN npm run build
+
+
+# ===================================
+# STAGE 2: BUILD LARAVEL BACKEND
+# ===================================
 FROM dunglas/frankenphp:php8.3
 
 RUN install-php-extensions \
@@ -17,10 +36,13 @@ WORKDIR /app
 
 COPY . .
 
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader
+RUN composer install \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
 
-RUN npm install
-RUN npm run build
+# Copy hasil build frontend
+COPY --from=frontend /app/public/build ./public/build
 
 RUN mkdir -p storage/framework/sessions \
     storage/framework/views \

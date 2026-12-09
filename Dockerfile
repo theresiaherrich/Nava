@@ -14,7 +14,7 @@ RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --opti
 COPY . .
 RUN composer dump-autoload --no-dev --optimize
 
-# Tahap 3: image final yang dijalankan di Render
+# Tahap 3: image final yang dijalankan di Railway
 FROM php:8.3-cli
 RUN apt-get update && apt-get install -y --no-install-recommends \
       libzip-dev libpng-dev libonig-dev libxml2-dev libjpeg-dev libfreetype6-dev unzip \
@@ -32,5 +32,5 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 
 EXPOSE 8080
 
-# Jalankan migrasi database, lalu server PHP di port yang diberikan Render
+# Jalankan migrasi database, lalu server PHP di port yang diberikan Railway
 CMD sh -c "php artisan migrate --force && php -S 0.0.0.0:${PORT:-8080} -t public public/router.php"

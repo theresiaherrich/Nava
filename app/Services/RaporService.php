@@ -245,7 +245,16 @@ class RaporService
     public function isiFile(Rapor $rapor): string
     {
         if (! $this->disk()->exists($rapor->file_pdf)) {
-            throw new AturanBisnisException('Berkas rapor tidak ditemukan. Cetak ulang rapor.', 'FILE_MISSING', 404);
+            // Disk server bisa ter-reset (mis. redeploy di Railway tanpa Volume). Snapshot data_final
+            // ada di database, jadi PDF dibuat ulang dengan isi yang sama persis.
+            $template = $rapor->template;
+            if (! $template || empty($rapor->data_final)) {
+                throw new AturanBisnisException('Berkas rapor tidak ditemukan. Cetak ulang rapor.', 'FILE_MISSING', 404);
+            }
+            $isi = $this->render([$rapor->data_final + ['versi' => $rapor->versi]], $template);
+            $this->disk()->put($rapor->file_pdf, $isi);
+
+            return $isi;
         }
 
         return $this->disk()->get($rapor->file_pdf);

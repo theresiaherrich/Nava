@@ -42,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->preventRequestForgery();
 
+        $middleware->trustProxies(at: '*');
+
         // Sanctum SPA untuk API modul A1 (routes/api.php, auth:sanctum).
         $middleware->statefulApi();
 

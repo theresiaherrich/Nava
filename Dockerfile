@@ -52,4 +52,7 @@ RUN mkdir -p storage/framework/sessions \
 
 RUN chmod -R 775 storage bootstrap/cache
 
-EXPOSE 8080
+# Gunakan Caddyfile khusus Railway
+COPY Caddyfile /etc/caddy/Caddyfile
+
+EXPOSE 80

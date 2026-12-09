@@ -136,7 +136,6 @@
                 </strong>
 
                 <span class="rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-[#0b78bd]">
-                    <x-portal.icon name="trending" :size="10" />
                     +{{ number_format($presensi->tren, 1) }}%
                 </span>
             </div>
@@ -355,7 +354,6 @@
                 </h2>
 
                 <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
-                    <x-portal.icon name="check" :size="11" />
                     STS Ganjil Selesai
                 </span>
             </header>
@@ -480,20 +478,20 @@
             {{-- TES PSIKOLOGI DAN BK --}}
             <div class="grid gap-3 sm:grid-cols-2">
 
-                <div class="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                <!-- <div class="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                         <x-portal.icon name="bulb" :size="18" />
-                    </span>
+                    </span> -->
 
-                    <div>
+                    <!-- <div>
                         <p class="text-xs text-slate-500">Tes Psikologi</p>
                         <strong class="text-sm text-slate-900">
                             {{ $tes->status ?? 'Belum tersedia' }}
                         </strong>
-                    </div>
-                </div>
+                    </div> -->
+                <!-- </div> -->
 
-                <div class="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                <!-- <div class="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-600">
                         <x-portal.icon name="headset" :size="18" />
                     </span>
@@ -504,7 +502,7 @@
                             {{ $bk->status ?? 'Belum ada data' }}
                         </strong>
                     </div>
-                </div>
+                </div> -->
 
             </div>
 
@@ -593,7 +591,7 @@
 
     </section>
 
-    {{-- CTA KONSULTASI --}}
+    <!-- {{-- CTA KONSULTASI --}}
     <div class="bg-white rounded-xl p-5 shadow-[0px_3px_12px_0px_rgba(32,48,75,0.04)] outline outline-[0.80px] outline-offset-[-0.80px] outline-slate-200 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div class="flex items-start gap-3">
@@ -642,5 +640,5 @@
 
     </div>
 
-</div>
+</div> -->
 </x-layouts.admin>

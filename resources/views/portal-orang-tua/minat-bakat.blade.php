@@ -65,10 +65,10 @@
             </span>
         </div>
 
-        <a href="#" class="{{ $btnPrimary }}" data-pt-soon>
+        <!-- <a href="#" class="{{ $btnPrimary }}" data-pt-soon>
             <x-portal.icon name="calendar" :size="14" />
             Jadwalkan Konseling
-        </a>
+        </a> -->
     </div>
 
     {{-- Profil RIASEC dan Status Asesmen --}}

@@ -83,7 +83,7 @@
             <div class="dh-top">
                 <div class="dh-photo">
                     @if (filled($siswa->foto))
-                        <img src="{{ asset('storage/'.ltrim($siswa->foto, '/')) }}" alt="Foto {{ $siswa->nama }}" width="48" height="48">
+                        <img src="{{ \App\Support\Foto::url($siswa->foto) }}" alt="Foto {{ $siswa->nama }}" width="48" height="48">
                     @else
                         {{ $siswa->inisial }}
                     @endif

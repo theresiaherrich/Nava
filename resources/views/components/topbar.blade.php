@@ -24,7 +24,7 @@
     $userFoto = auth()->user()?->foto;
 
     $fotoUrl = $userFoto
-        ? asset('storage/' . $userFoto)
+        ? \App\Support\Foto::url($userFoto)
         : null;
 
     $isHalamanPengaturan = request()->routeIs('pengaturan.*');

@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'foto_disk' => env('FOTO_DISK', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

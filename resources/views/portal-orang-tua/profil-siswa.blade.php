@@ -46,7 +46,7 @@
             <div class="ps-photo-col">
                 <div class="ps-photo">
                     @if (filled($siswa->foto))
-                        <img src="{{ asset('storage/'.ltrim($siswa->foto, '/')) }}" alt="Foto {{ $siswa->nama }}">
+                        <img src="{{ \App\Support\Foto::url($siswa->foto) }}" alt="Foto {{ $siswa->nama }}">
                     @else
                         {{ $siswa->inisial }}
                     @endif
@@ -225,7 +225,7 @@
 
                 <div class="ps-bulat">
                     @if (filled($siswa->wali_kelas->foto))
-                        <img src="{{ asset('storage/'.ltrim($siswa->wali_kelas->foto, '/')) }}" alt="">
+                        <img src="{{ \App\Support\Foto::url($siswa->wali_kelas->foto) }}" alt="">
                     @else
                         {{ $siswa->wali_kelas->inisial }}
                     @endif
@@ -405,7 +405,7 @@
 
                     <div class="ps-bulat {{ $w->utama ? '' : 'ps-bulat--slate' }}">
                     @if (filled($w->foto))
-                        <img src="{{ asset('storage/'.ltrim($w->foto, '/')) }}" alt="">
+                        <img src="{{ \App\Support\Foto::url($w->foto) }}" alt="">
                     @else
                         {{ $w->inisial }}
                     @endif
@@ -605,7 +605,7 @@
     <div class="b">
         <div class="f">
             @if (filled($siswa->foto))
-                <img src="{{ asset('storage/'.ltrim($siswa->foto, '/')) }}" alt="">
+                <img src="{{ \App\Support\Foto::url($siswa->foto) }}" alt="">
             @else
                 {{ $siswa->inisial }}
             @endif

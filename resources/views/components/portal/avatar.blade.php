@@ -20,7 +20,7 @@
 >
     @if (filled($src))
         <img
-            src="{{ asset('storage/' . ltrim($src, '/')) }}"
+            src="{{ \App\Support\Foto::url($src) }}"
             alt="Foto profil siswa"
             style="
                 display: block;

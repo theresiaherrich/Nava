@@ -43,7 +43,7 @@
             <div class="rp-siswa">
                 <div class="rp-foto">
                     @if (filled($siswa->foto ?? null))
-                        <img src="{{ asset('storage/'.ltrim($siswa->foto, '/')) }}" alt="Foto {{ $siswa->nama }}" width="48" height="48">
+                        <img src="{{ \App\Support\Foto::url($siswa->foto) }}" alt="Foto {{ $siswa->nama }}" width="48" height="48">
                     @else
                         {{ $siswa->inisial }}
                     @endif

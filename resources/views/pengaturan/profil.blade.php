@@ -46,9 +46,7 @@
     $email = $email ?? null;
     $wa = $wa ?? null;
 
-    $fotoUrl = !empty($user->foto)
-        ? asset('storage/' . $user->foto)
-        : null;
+    $fotoUrl = \App\Support\Foto::url($user->foto);
 
     $adaEmail = $adaEmail ?? false;
     $adaWa = $adaWa ?? false;
@@ -746,7 +744,7 @@
 
 
 
-    <!-- {{-- =====================================================
+    {{-- =====================================================
          INFORMASI AKADEMIK ANAK
     ====================================================== --}}
 
@@ -830,7 +828,7 @@
     @endif
 
 </div>
- -->
+
 
 
 {{-- =========================================================

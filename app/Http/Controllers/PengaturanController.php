@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use App\Support\Foto;
 
 class PengaturanController extends Controller
 {
@@ -133,7 +134,7 @@ if ($user->hasRole('GURU', 'WALI_KELAS')) {
     $user = $request->user();
     $lama = $user->getAttribute(self::KOLOM_FOTO);
 
-    $baru = $request->file('foto')->store(self::DIR_FOTO, 'public');
+    $baru = $request->file('foto')->store(self::DIR_FOTO, Foto::disk());
 
     $user->setAttribute(self::KOLOM_FOTO, $baru);
     $user->save();
@@ -164,7 +165,7 @@ public function hapusFoto(Request $request)
 private function hapusFileFoto(?string $path): void
 {
     if ($path && Str::startsWith($path, self::DIR_FOTO.'/')) {
-        Storage::disk('public')->delete($path);
+        Storage::disk(Foto::disk())->delete($path);
     }
 }
 

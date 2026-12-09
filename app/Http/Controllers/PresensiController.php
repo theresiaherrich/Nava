@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Support\Foto;
 use Throwable;
 
 class PresensiController extends Controller
@@ -461,168 +462,189 @@ class PresensiController extends Controller
 
     public function tambahPresensiManual(Request $request): JsonResponse
     {
-        $user = $request->user();
+    $user = $request->user();
 
-        if (!$user || !in_array($user->role, ['ADMIN', 'BUDAYA_POSITIF'], true)) {
-            return response()->json([
-                'message' => 'Hanya Admin dan Budaya Positif yang dapat menambahkan presensi manual.',
-            ], 403);
+    if (!$user || !in_array($user->role, ['ADMIN', 'BUDAYA_POSITIF'], true)) {
+        return response()->json([
+            'message' => 'Hanya Admin dan Budaya Positif yang dapat menambahkan presensi manual.',
+        ], 403);
+    }
+
+    $validated = $request->validate([
+        'id_siswa' => ['required', 'integer', 'exists:siswa,id_siswa'],
+        'id_kelas' => ['required', 'integer', 'exists:kelas,id_kelas'],
+        'status' => ['required', Rule::in(['Hadir', 'Izin', 'Sakit'])],
+        'waktu_presensi' => ['required', 'date_format:H:i'],
+        'file_bukti' => [
+            Rule::requiredIf(fn () => in_array(
+                $request->input('status'),
+                ['Izin', 'Sakit'],
+                true
+            )),
+            'nullable',
+            'file',
+            'mimes:jpg,jpeg,png,pdf',
+        ],
+        'keterangan' => ['nullable', 'string'],
+    ]);
+
+    $waktuSekarang = now('Asia/Jakarta');
+    $tanggal = $waktuSekarang->toDateString();
+    $fileBukti = null;
+
+    $statusPresensi = $validated['status'];
+
+    if ($statusPresensi === 'Hadir') {
+        $statusPresensi = $validated['waktu_presensi'] <= '07:00'
+            ? 'Hadir'
+            : 'Terlambat';
+    }
+
+    try {
+        // Simpan file bukti menggunakan disk yang dikonfigurasi.
+        if ($request->hasFile('file_bukti')) {
+            $fileBukti = $request->file('file_bukti')
+                ->store('bukti-presensi', Foto::disk());
+
+            if (!$fileBukti) {
+                return response()->json([
+                    'message' => 'File bukti presensi gagal disimpan.',
+                ], 500);
+            }
         }
 
-        $validated = $request->validate([
-            'id_siswa' => ['required', 'integer', 'exists:siswa,id_siswa'],
-            'id_kelas' => ['required', 'integer', 'exists:kelas,id_kelas'],
-            'status' => ['required', Rule::in(['Hadir', 'Izin', 'Sakit'])],
-            'waktu_presensi' => ['required', 'date_format:H:i'],
-            'file_bukti' => [
-                Rule::requiredIf(fn () => in_array(
-                    $request->input('status'),
-                    ['Izin', 'Sakit'],
-                    true
-                )),
-                'nullable',
-                'file',
-                'mimes:jpg,jpeg,png,pdf',
-            ],
-            'keterangan' => ['nullable', 'string'],
-        ]);
+        $hasil = DB::transaction(function () use (
+            $validated,
+            $statusPresensi,
+            $user,
+            $waktuSekarang,
+            $tanggal,
+            $fileBukti
+        ) {
+            $siswa = Siswa::where('id_siswa', $validated['id_siswa'])
+                ->lockForUpdate()
+                ->first();
 
-        $waktuSekarang = now('Asia/Jakarta');
-        $tanggal = $waktuSekarang->toDateString();
-        $fileBukti = null;
-
-        $statusPresensi = $validated['status'];
-
-        if ($statusPresensi === 'Hadir') {
-            $statusPresensi = $validated['waktu_presensi'] <= '07:00'
-                ? 'Hadir'
-                : 'Terlambat';
-        }
-
-        try {
-            $hasil = DB::transaction(function () use (
-                $validated,
-                $statusPresensi,
-                $user,
-                $waktuSekarang,
-                $tanggal,
-                $request,
-                &$fileBukti
-            ) {
-                $siswa = Siswa::where('id_siswa', $validated['id_siswa'])
-                    ->lockForUpdate()
-                    ->first();
-
-                if (!$siswa) {
-                    return [
-                        'error' => true,
-                        'message' => 'Data siswa tidak ditemukan.',
-                        'status_code' => 404,
-                    ];
-                }
-
-                $semesterAktif = \App\Models\Semester::where('aktif', true)
-                    ->whereHas('tahunAjaran', function ($query) {
-                        $query->where('aktif', true);
-                    })
-                    ->first();
-
-                if (!$semesterAktif) {
-                    return [
-                        'error' => true,
-                        'message' => 'Semester dan tahun ajaran aktif belum dikonfigurasi.',
-                        'status_code' => 409,
-                    ];
-                }
-
-                $kelasSiswa = \App\Models\RiwayatKelas::where('id_siswa', $siswa->id_siswa)
-                    ->where('id_semester', $semesterAktif->id_semester)
-                    ->exists();
-
-                if (!$kelasSiswa) {
-                    return [
-                        'error' => true,
-                        'message' => 'Kelas yang dipilih tidak sesuai dengan kelas aktif siswa.',
-                        'status_code' => 422,
-                    ];
-                }
-
-                $presensiTerakhir = Presensi::where('id_siswa', $siswa->id_siswa)
-                    ->whereDate('tanggal', $tanggal)
-                    ->orderByDesc('waktu_presensi')
-                    ->orderByDesc('id_presensi')
-                    ->lockForUpdate()
-                    ->first();
-
-                if (
-                    $presensiTerakhir &&
-                    $presensiTerakhir->status === $statusPresensi
-                ) {
-                    return [
-                        'error' => true,
-                        'message' => 'Presensi dengan status tersebut sudah tercatat sebagai status terakhir siswa hari ini.',
-                        'status_code' => 409,
-                    ];
-                }
-
-                $presensi = Presensi::create([
-                    'id_siswa' => $siswa->id_siswa,
-                    'metode' => 'Geofencing',
-                    'status' => $statusPresensi,
-                    'tanggal' => $tanggal,
-                    'waktu_presensi' => $validated['waktu_presensi'] . ':00',
-                    'file_bukti' => $fileBukti,
-                    'keterangan' => $validated['keterangan'] ?? null,
-                ]);
-
-                $pesan = 'Catatan presensi berhasil ditambahkan.';
-                $statusCode = 201;
-
-                if ($validated['status'] === 'Izin') {
-                    $presensi->izin()->firstOrCreate(
-                        ['id_presensi' => $presensi->id_presensi],
-                        [
-                            'file_bukti' => $fileBukti,
-                            'alasan' => $validated['keterangan'] ?? null,
-                        ]
-                    );
-                }
-
-                if ($validated['status'] === 'Sakit') {
-                    $presensi->sakit()->firstOrCreate(
-                        ['id_presensi' => $presensi->id_presensi],
-                        [
-                            'file_bukti' => $fileBukti,
-                        ]
-                    );
-                }
-
+            if (!$siswa) {
                 return [
-                    'error' => false,
-                    'data' => $presensi->load(['siswa', 'izin', 'sakit']),
-                    'message' => $pesan,
-                    'status_code' => $statusCode,
+                    'error' => true,
+                    'message' => 'Data siswa tidak ditemukan.',
+                    'status_code' => 404,
                 ];
-            });
-        } catch (Throwable $e) {
-            if ($fileBukti) {
-                Storage::disk('public')->delete($fileBukti);
             }
 
-            throw $e;
+            $semesterAktif = \App\Models\Semester::where('aktif', true)
+                ->whereHas('tahunAjaran', function ($query) {
+                    $query->where('aktif', true);
+                })
+                ->first();
+
+            if (!$semesterAktif) {
+                return [
+                    'error' => true,
+                    'message' => 'Semester dan tahun ajaran aktif belum dikonfigurasi.',
+                    'status_code' => 409,
+                ];
+            }
+
+            $kelasSiswa = \App\Models\RiwayatKelas::where(
+                'id_siswa',
+                $siswa->id_siswa
+            )
+                ->where('id_semester', $semesterAktif->id_semester)
+                ->exists();
+
+            if (!$kelasSiswa) {
+                return [
+                    'error' => true,
+                    'message' => 'Kelas yang dipilih tidak sesuai dengan kelas aktif siswa.',
+                    'status_code' => 422,
+                ];
+            }
+
+            $presensiTerakhir = Presensi::where('id_siswa', $siswa->id_siswa)
+                ->whereDate('tanggal', $tanggal)
+                ->orderByDesc('waktu_presensi')
+                ->orderByDesc('id_presensi')
+                ->lockForUpdate()
+                ->first();
+
+            if (
+                $presensiTerakhir &&
+                $presensiTerakhir->status === $statusPresensi
+            ) {
+                return [
+                    'error' => true,
+                    'message' => 'Presensi dengan status tersebut sudah tercatat sebagai status terakhir siswa hari ini.',
+                    'status_code' => 409,
+                ];
+            }
+
+            $presensi = Presensi::create([
+                'id_siswa' => $siswa->id_siswa,
+                'metode' => 'Geofencing',
+                'status' => $statusPresensi,
+                'tanggal' => $tanggal,
+                'waktu_presensi' => $validated['waktu_presensi'] . ':00',
+                'file_bukti' => $fileBukti,
+                'keterangan' => $validated['keterangan'] ?? null,
+            ]);
+
+            $pesan = 'Catatan presensi berhasil ditambahkan.';
+            $statusCode = 201;
+
+            if ($validated['status'] === 'Izin') {
+                $presensi->izin()->firstOrCreate(
+                    ['id_presensi' => $presensi->id_presensi],
+                    [
+                        'file_bukti' => $fileBukti,
+                        'alasan' => $validated['keterangan'] ?? null,
+                    ]
+                );
+            }
+
+            if ($validated['status'] === 'Sakit') {
+                $presensi->sakit()->firstOrCreate(
+                    ['id_presensi' => $presensi->id_presensi],
+                    [
+                        'file_bukti' => $fileBukti,
+                    ]
+                );
+            }
+
+            return [
+                'error' => false,
+                'data' => $presensi->load(['siswa', 'izin', 'sakit']),
+                'message' => $pesan,
+                'status_code' => $statusCode,
+            ];
+        });
+    } catch (Throwable $e) {
+        // Hapus file jika proses transaksi mengalami exception.
+        if ($fileBukti) {
+            Storage::disk(Foto::disk())->delete($fileBukti);
         }
 
-        if ($hasil['error']) {
-            return response()->json([
-                'message' => $hasil['message'],
-            ], $hasil['status_code']);
+        throw $e;
+    }
+
+    // Hapus file jika transaksi selesai tetapi menghasilkan error.
+    if ($hasil['error']) {
+        if ($fileBukti) {
+            Storage::disk(Foto::disk())->delete($fileBukti);
         }
 
         return response()->json([
             'message' => $hasil['message'],
-            'data' => $hasil['data'],
         ], $hasil['status_code']);
     }
+
+    return response()->json([
+        'message' => $hasil['message'],
+        'data' => $hasil['data'],
+    ], $hasil['status_code']);
+}
+
 
     public function update(Request $request, int $id_presensi): JsonResponse
     {
